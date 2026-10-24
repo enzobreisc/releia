@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Enums\StoreType;
 use App\Http\Presenters\BookPresenter;
 use App\Http\Presenters\QueuePresenter;
+use App\Http\Requests\AmountRequest;
+use App\Http\Requests\ShoppingBuyRequest;
 use App\Http\Requests\ShoppingItemRequest;
 use App\Http\Requests\ShoppingPriceRequest;
 use App\Models\Book;
 use App\Models\QueueItem;
 use App\Models\ShoppingItem;
 use App\Services\BookLookupService;
+use App\Services\ShoppingBudget;
 use App\Services\ShoppingService;
 use App\Services\UndoService;
 use App\Support\AmazonLink;
@@ -50,7 +53,7 @@ class ShoppingController extends Controller
     public function __construct(private readonly ShoppingService $shopping) {}
 
     /** Shopping list (filtered by store) and estimated total of pending items. */
-    public function index(Request $request, BookLookupService $lookup): Response
+    public function index(Request $request, BookLookupService $lookup, ShoppingBudget $budget): Response
     {
         $store = StoreType::tryFrom($request->string('store')->toString());
 
@@ -105,6 +108,7 @@ class ShoppingController extends Controller
                 'pending_cents' => (int) $pending->sum('estimated_price_cents'),
             ],
             'queue_count' => $queuedBookIds->count(),
+            'budget' => $budget->summary(now()),
         ]);
     }
 
@@ -145,7 +149,7 @@ class ShoppingController extends Controller
         return back();
     }
 
-    /** "Look up price": the edition's lowest price on Estante Virtual, with undo. */
+    /** "Look up price": the edition's lowest price across the stores, with undo. */
     public function lookupPrice(ShoppingItem $shoppingItem, UndoService $undo): RedirectResponse
     {
         if ($shoppingItem->isbn === null) {
@@ -155,20 +159,40 @@ class ShoppingController extends Controller
         }
 
         $snapshot = $undo->capture([UndoService::scope('shopping_items', ['id' => $shoppingItem->id])]);
-        $cents = $this->shopping->lookupPrice($shoppingItem);
+        $quote = $this->shopping->lookupPrice($shoppingItem);
 
-        if ($cents === null) {
-            Toast::error(__('Não achei o preço dessa edição'), __('Não está à venda na Estante Virtual, ou o site não respondeu. Anote à mão.'));
+        if ($quote === null) {
+            Toast::error(__('Não achei o preço dessa edição'), __('Não está à venda na Amazon nem na Estante Virtual, ou os sites não responderam. Anote à mão.'));
 
             return back();
         }
 
         Toast::success(
-            __('A partir de :price', ['price' => Money::format($cents)]),
-            $shoppingItem->title.' · '.__('menor preço na Estante Virtual (inclui usados)'),
+            __('A partir de :price', ['price' => Money::format($quote->cents)]),
+            $shoppingItem->title.' · '.__('menor preço, na :store', ['store' => $quote->source->label()]),
             null,
             $undo->remember($snapshot),
         );
+
+        return back();
+    }
+
+    public function target(AmountRequest $request, ShoppingItem $shoppingItem): RedirectResponse
+    {
+        $cents = $request->cents();
+        $this->shopping->updateTarget($shoppingItem, $cents);
+
+        Toast::success(
+            $cents === null ? __('Aviso de preço desligado') : __('Aviso abaixo de :price', ['price' => Money::format($cents)]),
+            $shoppingItem->title,
+        );
+
+        return back();
+    }
+
+    public function budget(AmountRequest $request): RedirectResponse
+    {
+        ShoppingBudget::setMonthly($request->cents());
 
         return back();
     }
@@ -202,15 +226,15 @@ class ShoppingController extends Controller
     }
 
     /** Buys the item: creates the book in the library and, per the saved preference, queues it. */
-    public function buy(Request $request, ShoppingItem $shoppingItem, UndoService $undo): RedirectResponse
+    public function buy(ShoppingBuyRequest $request, ShoppingItem $shoppingItem, UndoService $undo): RedirectResponse
     {
-        $queue = $request->has('queue') ? $request->boolean('queue') : ShoppingService::queueOnBuy();
+        $queue = $request->addToQueue();
         $snapshot = $undo->capture([
             UndoService::scope('shopping_items', ['id' => $shoppingItem->id]),
             UndoService::scope('queue_items'),
         ]);
 
-        $this->shopping->buy($shoppingItem, $queue);
+        $this->shopping->buy($shoppingItem, $queue, $request->paidCents());
         $shoppingItem->refresh();
 
         // Undo restores the item as not bought, but keeps the link to the book already created.

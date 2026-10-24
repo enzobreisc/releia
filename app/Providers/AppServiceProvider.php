@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Events\QuickLogShortcutPressed;
+use App\Native\PriceAlertNotification;
 use App\Native\ShowQuickLogWindow;
+use App\Services\PriceLookup\PriceAlert;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(PriceAlert::class, PriceAlertNotification::class);
     }
 
     /**
@@ -28,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        // O atalho chega por HTTP (_native/api/events), então o listener vale em todo request.
+        // The shortcut arrives over HTTP (_native/api/events), so the listener is needed on every request.
         Event::listen(QuickLogShortcutPressed::class, ShowQuickLogWindow::class);
     }
 

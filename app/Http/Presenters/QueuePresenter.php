@@ -32,7 +32,7 @@ final class QueuePresenter
     }
 
     /**
-     * @param  Collection<int, int>  $queuedBookIds  livros que estão na fila agora
+     * @param  Collection<int, int>  $queuedBookIds  books in the queue right now
      * @return array<string, mixed>
      */
     public static function shoppingItem(ShoppingItem $item, Collection $queuedBookIds): array
@@ -54,6 +54,12 @@ final class QueuePresenter
             'store_type' => $item->store_type->value,
             'store_label' => $item->store_type->label(),
             'estimated_price_cents' => $item->estimated_price_cents,
+            'price_source_label' => $item->price_source?->label(),
+            'target_price_cents' => $item->target_price_cents,
+            'at_target' => $item->target_price_cents !== null
+                && $item->estimated_price_cents !== null
+                && $item->estimated_price_cents <= $item->target_price_cents,
+            'paid_price_cents' => $item->paid_price_cents,
             'price_checked_on' => $item->price_checked_at?->toDateString(),
             // Price noted more than PRICE_STALE_DAYS ago: worth checking again.
             'price_stale' => $item->bought_at === null

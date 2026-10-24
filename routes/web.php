@@ -100,6 +100,8 @@ Route::post('/library/{book}/shopping', [ShoppingController::class, 'fromBook'])
 Route::post('/shopping/{shoppingItem}/buy', [ShoppingController::class, 'buy'])->whereNumber('shoppingItem')->name('shopping.buy');
 Route::post('/shopping/{shoppingItem}/unbuy', [ShoppingController::class, 'unbuy'])->whereNumber('shoppingItem')->name('shopping.unbuy');
 Route::put('/shopping/preference', [ShoppingController::class, 'preference'])->name('shopping.preference');
+Route::put('/shopping/budget', [ShoppingController::class, 'budget'])->name('shopping.budget');
+Route::patch('/shopping/{shoppingItem}/target', [ShoppingController::class, 'target'])->whereNumber('shoppingItem')->name('shopping.target');
 
 Route::get('/suggestions', [SuggestionController::class, 'index'])->name('suggestions.index');
 Route::post('/suggestions/generate', [SuggestionController::class, 'generate'])->name('suggestions.generate');

@@ -2,35 +2,38 @@
 
 namespace App\Services\PriceLookup;
 
+use App\Enums\PriceSource;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Menor preço de uma edição na Estante Virtual (novos e usados). Não há API:
- * lê o estado que a página de busca embute no HTML, então pode parar de
- * funcionar se o site mudar. Nesse caso devolve null e o preço segue manual.
+ * Lowest price of an edition on Estante Virtual (new and used). There is no API:
+ * it reads the state the search page embeds in the HTML, so it may stop working
+ * if the site changes. Then it returns null and the price stays manual.
  */
-class EstanteVirtualProvider
+class EstanteVirtualProvider implements PriceProvider
 {
+    private const SEARCH_URL = 'https://www.estantevirtual.com.br/busca';
+
     private const STATE_MARKER = 'window.__INITIAL_STATE__=';
 
-    /** Preço em centavos, ou null se a edição não está à venda ou a página mudou. */
+    public function source(): PriceSource
+    {
+        return PriceSource::EstanteVirtual;
+    }
+
     public function lowestPriceCents(string $isbn13): ?int
     {
         try {
-            $response = Http::timeout(15)
-                ->withUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36')
-                ->withHeaders(['Accept-Language' => 'pt-BR,pt;q=0.9'])
-                ->get('https://www.estantevirtual.com.br/busca', ['q' => $isbn13]);
+            $response = StorePage::request()->get(self::SEARCH_URL, ['q' => $isbn13]);
         } catch (ConnectionException $e) {
-            Log::warning('Estante Virtual indisponível', ['error' => $e->getMessage()]);
+            Log::warning('Estante Virtual unavailable', ['error' => $e->getMessage()]);
 
             return null;
         }
 
         if (! $response->successful()) {
-            Log::warning('Estante Virtual respondeu com erro', ['status' => $response->status()]);
+            Log::warning('Estante Virtual answered with an error', ['status' => $response->status()]);
 
             return null;
         }
@@ -43,12 +46,12 @@ class EstanteVirtualProvider
         $start = strpos($html, self::STATE_MARKER);
 
         if ($start === false) {
-            Log::warning('Estante Virtual: página sem o estado esperado');
+            Log::warning('Estante Virtual: page without the expected state');
 
             return null;
         }
 
-        // O JSON vem seguido de mais código; raw_decode lê só o objeto.
+        // The JSON is followed by more code; leadingObject() reads just the object.
         $json = substr($html, $start + strlen(self::STATE_MARKER));
         $state = json_decode($json, true, 512, JSON_INVALID_UTF8_SUBSTITUTE);
 
@@ -59,13 +62,13 @@ class EstanteVirtualProvider
         $products = is_array($state) ? ($state['SearchPage']['parentSkus'] ?? null) : null;
 
         if (! is_array($products)) {
-            Log::warning('Estante Virtual: formato da busca mudou');
+            Log::warning('Estante Virtual: search format changed');
 
             return null;
         }
 
-        // A entrada "-BK" é o livro do catálogo, com o menor preço entre as ofertas.
-        // As demais são anúncios de vendedores, muitas vezes de outros livros.
+        // The "-BK" entry is the catalog book, with the lowest price among the offers.
+        // The others are seller listings, often of other books.
         foreach ($products as $product) {
             if (! is_array($product) || ! str_ends_with((string) ($product['code'] ?? ''), '-BK')) {
                 continue;
@@ -82,7 +85,7 @@ class EstanteVirtualProvider
     }
 
     /**
-     * O objeto do estado, ignorando o que vem depois dele no script.
+     * The state object, ignoring whatever follows it in the script.
      *
      * @return array<mixed>|null
      */

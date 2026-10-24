@@ -19,6 +19,7 @@ import type { TranslationKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index as queueIndex } from '@/routes/queue';
 import {
+    budget as updateBudget,
     buy,
     destroy as destroyShopping,
     index,
@@ -26,12 +27,14 @@ import {
     preference,
     price as lookupPrice,
     store as storeShopping,
+    target as updateTarget,
     unbuy,
     update as updateShopping,
 } from '@/routes/shopping';
 import type { Option } from '@/types';
 import type { Candidate } from '@/types/library';
 import type {
+    ShoppingBudget,
     ShoppingEntry,
     ShoppingMatches,
     StoreOption,
@@ -45,6 +48,7 @@ type ShoppingProps = {
     queue_on_buy: boolean;
     queue_count: number;
     matches?: ShoppingMatches;
+    budget: ShoppingBudget | null;
 };
 
 type ShoppingFilters = {
@@ -70,6 +74,17 @@ const SORT_OPTIONS: { value: string; label: TranslationKey }[] = [
 
 const actionButtonClass = 'h-10 px-4 text-[13px]';
 
+/** 3490 becomes "34,90" (or "34.90" in English), ready to edit in a text field. */
+function centsToInput(cents: number | null, locale: string): string {
+    if (cents === null) {
+        return '';
+    }
+
+    const amount = (cents / 100).toFixed(2);
+
+    return locale === 'en' ? amount : amount.replace('.', ',');
+}
+
 export default function Shopping({
     shopping,
     stores,
@@ -78,6 +93,7 @@ export default function Shopping({
     queue_on_buy,
     queue_count,
     matches,
+    budget,
 }: ShoppingProps) {
     const { t } = useTranslation();
 
@@ -111,6 +127,7 @@ export default function Shopping({
                 totals={totals}
                 queueOnBuy={queue_on_buy}
                 matches={matches}
+                budget={budget}
             />
         </div>
     );
@@ -123,6 +140,7 @@ function ShoppingSection({
     totals,
     queueOnBuy,
     matches,
+    budget,
 }: {
     shopping: ShoppingEntry[];
     stores: StoreOption[];
@@ -130,6 +148,7 @@ function ShoppingSection({
     totals: { pending_count: number; pending_cents: number };
     queueOnBuy: boolean;
     matches?: ShoppingMatches;
+    budget: ShoppingBudget | null;
 }) {
     const { t, plural, formatBRL } = useTranslation();
     // With a search in progress (?match=), the form comes back open.
@@ -193,6 +212,7 @@ function ShoppingSection({
                         })}
                     </span>
                 </div>
+                <BudgetCard budget={budget} />
                 {/* Saved preference: applies to every purchase until changed. */}
                 <button
                     type="button"
@@ -316,7 +336,14 @@ function ShoppingSection({
             ) : (
                 <ul className={cardClass('flex flex-col overflow-hidden')}>
                     {shopping.map((item) => (
-                        <ShoppingRow key={item.id} item={item} />
+                        <ShoppingRow
+                            key={item.id}
+                            item={item}
+                            fitsBudget={
+                                budget?.affordable_ids.includes(item.id) ??
+                                false
+                            }
+                        />
                     ))}
                 </ul>
             )}
@@ -324,8 +351,16 @@ function ShoppingSection({
     );
 }
 
-function ShoppingRow({ item }: { item: ShoppingEntry }) {
+function ShoppingRow({
+    item,
+    fitsBudget,
+}: {
+    item: ShoppingEntry;
+    fitsBudget: boolean;
+}) {
     const { t } = useTranslation();
+    // Marking as bought first asks what was paid, prefilled with the estimate.
+    const [confirmingBuy, setConfirmingBuy] = useState(false);
 
     return (
         <li
@@ -343,11 +378,13 @@ function ShoppingRow({ item }: { item: ShoppingEntry }) {
                 })}
                 // A purchase can be undone: unmarking removes from the queue what entered through it.
                 onClick={() =>
-                    router.post(
-                        item.bought ? unbuy.url(item.id) : buy.url(item.id),
-                        {},
-                        { preserveScroll: true },
-                    )
+                    item.bought
+                        ? router.post(
+                              unbuy.url(item.id),
+                              {},
+                              { preserveScroll: true },
+                          )
+                        : setConfirmingBuy(!confirmingBuy)
                 }
                 className={cn(
                     'size-6.5 shrink-0 rounded-[8px] text-sm font-extrabold text-bg inset-ring-[1.5px]',
@@ -378,6 +415,16 @@ function ShoppingRow({ item }: { item: ShoppingEntry }) {
                             {t('na fila')}
                         </span>
                     )}
+                    {item.at_target && !item.bought && (
+                        <span className="inline-flex h-5.5 items-center rounded-full bg-active px-2.5 text-[11px] font-bold text-accent">
+                            {t('no preço-alvo')}
+                        </span>
+                    )}
+                    {fitsBudget && (
+                        <span className="inline-flex h-5.5 items-center rounded-full px-2.5 text-[11px] font-bold text-secondary inset-ring inset-ring-border">
+                            {t('cabe no orçamento')}
+                        </span>
+                    )}
                 </span>
                 <span className="text-[13px] font-medium text-muted">
                     {item.author || t('Autor não informado')} ·{' '}
@@ -389,13 +436,38 @@ function ShoppingRow({ item }: { item: ShoppingEntry }) {
                     </span>
                 )}
             </div>
-            <PriceEditor item={item} />
+            {confirmingBuy && !item.bought ? (
+                <AmountForm
+                    field="paid_price"
+                    label={t('Paguei (R$)')}
+                    initialCents={item.estimated_price_cents}
+                    submitLabel={t('Comprado')}
+                    onSubmit={(form) =>
+                        form.post(buy.url(item.id), {
+                            preserveScroll: true,
+                            onSuccess: () => setConfirmingBuy(false),
+                        })
+                    }
+                    onCancel={() => setConfirmingBuy(false)}
+                />
+            ) : (
+                <div className="flex flex-col items-end gap-0.5">
+                    <PriceEditor item={item} />
+                    {!item.bought &&
+                        item.isbn &&
+                        item.store_type === 'online' && (
+                            <TargetEditor item={item} />
+                        )}
+                </div>
+            )}
             <div className="flex items-center gap-1.5">
                 {!item.bought && <BuyMenu item={item} />}
                 {!item.bought && item.isbn && (
                     <Button
                         variant="ghost"
-                        title={t('menor preço na Estante Virtual')}
+                        title={t(
+                            'menor preço entre a Amazon e a Estante Virtual',
+                        )}
                         onClick={() =>
                             router.post(
                                 lookupPrice.url(item.id),
@@ -537,12 +609,7 @@ function PriceEditor({ item }: { item: ShoppingEntry }) {
     const { t, shortDate, formatBRL, locale } = useTranslation();
     const [editing, setEditing] = useState(false);
     const form = useForm({
-        estimated_price:
-            item.estimated_price_cents === null
-                ? ''
-                : (item.estimated_price_cents / 100)
-                      .toFixed(2)
-                      .replace('.', locale === 'en' ? '.' : ','),
+        estimated_price: centsToInput(item.estimated_price_cents, locale),
     });
 
     function save(event: FormEvent) {
@@ -595,9 +662,11 @@ function PriceEditor({ item }: { item: ShoppingEntry }) {
             className="flex min-w-27.5 shrink-0 flex-col items-end gap-0.5 rounded-sm px-2 py-1 hover:bg-active disabled:hover:bg-transparent"
         >
             <span className="text-lg font-extrabold">
-                {item.estimated_price_cents === null
-                    ? t('sem preço')
-                    : formatBRL(item.estimated_price_cents)}
+                {item.bought && item.paid_price_cents !== null
+                    ? formatBRL(item.paid_price_cents)
+                    : item.estimated_price_cents === null
+                      ? t('sem preço')
+                      : formatBRL(item.estimated_price_cents)}
             </span>
             {item.price_checked_on && (
                 <span
@@ -612,9 +681,181 @@ function PriceEditor({ item }: { item: ShoppingEntry }) {
                         : t('em :date', {
                               date: shortDate(item.price_checked_on),
                           })}
+                    {item.price_source_label && ` · ${item.price_source_label}`}
                 </span>
             )}
         </button>
+    );
+}
+
+/**
+ * Price you are waiting for. Online items with an ISBN are looked up daily, and
+ * a macOS notification arrives when the price reaches it.
+ */
+function TargetEditor({ item }: { item: ShoppingEntry }) {
+    const { t, formatBRL } = useTranslation();
+    const [editing, setEditing] = useState(false);
+
+    if (editing) {
+        return (
+            <AmountForm
+                field="amount"
+                label={t('Avisar abaixo de (R$)')}
+                initialCents={item.target_price_cents}
+                submitLabel={t('Salvar')}
+                onSubmit={(form) =>
+                    form.patch(updateTarget.url(item.id), {
+                        preserveScroll: true,
+                        onSuccess: () => setEditing(false),
+                    })
+                }
+                onCancel={() => setEditing(false)}
+            />
+        );
+    }
+
+    return (
+        <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="px-2 font-mono text-[11px] text-link hover:underline"
+        >
+            {item.target_price_cents === null
+                ? t('avisar quando baixar')
+                : t('alvo :price', {
+                      price: formatBRL(item.target_price_cents),
+                  })}
+        </button>
+    );
+}
+
+/** Monthly budget in the summary: paid this month against the limit. Clicking edits it. */
+function BudgetCard({ budget }: { budget: ShoppingBudget | null }) {
+    const { t, formatBRL } = useTranslation();
+    const [editing, setEditing] = useState(false);
+
+    if (editing) {
+        return (
+            <AmountForm
+                field="amount"
+                label={t('Orçamento do mês (R$)')}
+                initialCents={budget?.budget ?? null}
+                submitLabel={t('Salvar')}
+                onSubmit={(form) =>
+                    form.put(updateBudget.url(), {
+                        preserveScroll: true,
+                        onSuccess: () => setEditing(false),
+                    })
+                }
+                onCancel={() => setEditing(false)}
+            />
+        );
+    }
+
+    return (
+        <button
+            type="button"
+            onClick={() => setEditing(true)}
+            title={t('Clique para mudar o orçamento')}
+            className="flex min-w-52 flex-col items-start gap-1.5 rounded-[16px] bg-bg px-4.5 py-3.5 text-left inset-ring inset-ring-strong hover:bg-surface"
+        >
+            <span className="text-xs font-bold text-muted">
+                {t('orçamento do mês')}
+            </span>
+            {budget === null ? (
+                <span className="text-[15px] font-extrabold">
+                    {t('definir')}
+                </span>
+            ) : (
+                <>
+                    <span className="text-[15px] font-extrabold">
+                        {t(':spent de :budget', {
+                            spent: formatBRL(budget.spent),
+                            budget: formatBRL(budget.budget),
+                        })}
+                    </span>
+                    <span className="h-1.5 w-full overflow-hidden rounded-full bg-border">
+                        <span
+                            className={cn(
+                                'block h-full rounded-full',
+                                budget.spent > budget.budget
+                                    ? 'bg-danger'
+                                    : 'bg-text',
+                            )}
+                            style={{
+                                width: `${Math.min(100, (budget.spent / budget.budget) * 100)}%`,
+                            }}
+                        />
+                    </span>
+                    <span className="font-mono text-[11px] text-muted">
+                        {t('sobram :amount', {
+                            amount: formatBRL(budget.remaining),
+                        })}
+                    </span>
+                </>
+            )}
+        </button>
+    );
+}
+
+type AmountFormData = Record<string, string>;
+
+/** One amount in reais with save and cancel; empty clears it. */
+function AmountForm({
+    field,
+    label,
+    initialCents,
+    submitLabel,
+    onSubmit,
+    onCancel,
+}: {
+    field: string;
+    label: string;
+    initialCents: number | null;
+    submitLabel: string;
+    onSubmit: (form: ReturnType<typeof useForm<AmountFormData>>) => void;
+    onCancel: () => void;
+}) {
+    const { t, locale } = useTranslation();
+    const form = useForm<AmountFormData>({
+        [field]: centsToInput(initialCents, locale),
+    });
+
+    function save(event: FormEvent) {
+        event.preventDefault();
+        onSubmit(form);
+    }
+
+    return (
+        <form
+            onSubmit={save}
+            onKeyDown={(event) => event.key === 'Escape' && onCancel()}
+            className="flex flex-wrap items-center gap-2"
+        >
+            <Input
+                aria-label={label}
+                title={label}
+                value={form.data[field]}
+                onChange={(event) => form.setData(field, event.target.value)}
+                placeholder={t('34,90')}
+                inputMode="decimal"
+                autoFocus
+                className="h-10 w-24 font-mono"
+            />
+            <Button
+                type="submit"
+                variant="ghost"
+                disabled={form.processing}
+                className={actionButtonClass}
+            >
+                {submitLabel}
+            </Button>
+            {form.errors[field] && (
+                <span className="text-xs font-semibold text-danger">
+                    {form.errors[field]}
+                </span>
+            )}
+        </form>
     );
 }
 

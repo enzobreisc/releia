@@ -13,3 +13,10 @@ Artisan::command('inspire', function () {
 Schedule::call(fn (MenuBarTimer $menuBarTimer) => $menuBarTimer->refresh())
     ->name('menu-bar-timer')
     ->everyMinute();
+
+// Hourly rather than daily: the app is often closed at any fixed time, and each item is only
+// looked up again after a day (ShoppingPriceWatcher). The lock expires quickly, because quitting
+// the app mid-run would otherwise block the refresh for a day.
+Schedule::command('releia:refresh-shopping-prices')
+    ->hourly()
+    ->withoutOverlapping(expiresAt: 15);
