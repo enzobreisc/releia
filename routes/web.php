@@ -57,9 +57,9 @@ Route::patch('/readings/{reading}/dates', [ReadingController::class, 'dates'])->
 Route::delete('/readings/{reading}', [ReadingController::class, 'destroy'])->whereNumber('reading')->name('readings.destroy');
 Route::post('/undo/{token}', UndoController::class)->where('token', '[A-Za-z0-9]+')->name('undo');
 
-// Fase 2
 Route::put('/goal', [GoalController::class, 'update'])->name('goal.update');
 Route::post('/library/{book}/sessions', [ReadingSessionController::class, 'store'])->whereNumber('book')->name('sessions.store');
+Route::get('/sessions/day/{date}', [ReadingSessionController::class, 'day'])->where('date', '\d{4}-\d{2}-\d{2}')->name('sessions.day');
 Route::patch('/sessions/{session}', [ReadingSessionController::class, 'update'])->whereNumber('session')->name('sessions.update');
 Route::delete('/sessions/{session}', [ReadingSessionController::class, 'destroy'])->whereNumber('session')->name('sessions.destroy');
 Route::get('/quick-log', [QuickLogController::class, 'show'])->name('quick-log');
@@ -71,7 +71,6 @@ Route::post('/quick-log/timer/finish', [QuickLogController::class, 'finish'])->n
 Route::delete('/quick-log/timer', [QuickLogController::class, 'discard'])->name('quick-log.timer.discard');
 Route::post('/quick-log/books', [QuickLogController::class, 'startBook'])->name('quick-log.books');
 
-// Fase 4
 Route::put('/locale', [LocaleController::class, 'update'])->name('locale.update');
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
 Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -81,7 +80,6 @@ Route::get('/timeline', [TimelineController::class, 'index'])->name('timeline.in
 Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
 Route::get('/wrapped', [WrappedController::class, 'show'])->name('wrapped.show');
 
-// Fase 3
 Route::post('/notes', [NoteController::class, 'store'])->name('notes.store');
 Route::patch('/notes/{note}', [NoteController::class, 'update'])->whereNumber('note')->name('notes.update');
 Route::delete('/notes/{note}', [NoteController::class, 'destroy'])->whereNumber('note')->name('notes.destroy');
@@ -103,7 +101,6 @@ Route::post('/shopping/{shoppingItem}/buy', [ShoppingController::class, 'buy'])-
 Route::post('/shopping/{shoppingItem}/unbuy', [ShoppingController::class, 'unbuy'])->whereNumber('shoppingItem')->name('shopping.unbuy');
 Route::put('/shopping/preference', [ShoppingController::class, 'preference'])->name('shopping.preference');
 
-// Fase 5
 Route::get('/suggestions', [SuggestionController::class, 'index'])->name('suggestions.index');
 Route::post('/suggestions/generate', [SuggestionController::class, 'generate'])->name('suggestions.generate');
 Route::get('/suggestions/{recommendation}/editions', [SuggestionController::class, 'editions'])->whereNumber('recommendation')->name('suggestions.editions');

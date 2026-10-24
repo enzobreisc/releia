@@ -10,6 +10,7 @@ use App\Models\ReadingSession;
 use App\Services\ReadingService;
 use App\Services\UndoService;
 use App\Support\Toast;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
 
@@ -31,6 +32,23 @@ class ReadingSessionController extends Controller
         Toast::success(__('Sessão registrada'), "{$data['hash']} · ".__('p. :page', ['page' => "{$session->page_from} → {$session->page_to}"]).' · '.__('+:pages págs', ['pages' => $data['pages']]));
 
         return back();
+    }
+
+    /** Sessions read on one day, for the heat maps; fetched when a day is clicked. */
+    public function day(string $date): JsonResponse
+    {
+        $sessions = ReadingSession::query()
+            ->with('reading.book')
+            ->whereRaw('date(read_on) = ?', [$date])
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ReadingSession $session) => [
+                ...ReadingPresenter::session($session),
+                'book_id' => $session->reading->book->id,
+                'title' => $session->reading->book->title,
+            ]);
+
+        return response()->json($sessions->values());
     }
 
     public function update(UpdateSessionRequest $request, ReadingSession $session): RedirectResponse

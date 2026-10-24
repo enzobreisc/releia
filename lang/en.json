@@ -537,7 +537,6 @@
     "Parei na página": "I stopped at page",
     "parei na página": "I stopped on page",
     "Parou na p. :page; ao começar, continua dela.": "You stopped on p. :page; when you start, it continues from there.",
-    "passe o mouse sobre um dia": "hover over a day",
     "pausado": "paused",
     "Perfil": "Profile",
     "perfil": "profile",
@@ -827,5 +826,8 @@
     "deixado de lado": "set aside",
     "até hoje": "up to today",
     "quando tudo começou": "when it all began",
-    "parou em :month": "stopped in :month"
+    "parou em :month": "stopped in :month",
+    "passe o mouse ou clique num dia": "hover over or click a day",
+    "Carregando sessões…": "Loading sessions…",
+    "Não foi possível carregar as sessões.": "Could not load the sessions."
 }

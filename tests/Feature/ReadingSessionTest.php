@@ -213,3 +213,20 @@ test('a rota corrige e apaga sessões', function () {
 
     expect(ReadingSession::count())->toBe(0);
 });
+
+test('day endpoint lists only the sessions read on that day, with the book', function () {
+    $reading = readingAt(0);
+    $service = app(ReadingService::class);
+
+    $service->registerSession($reading, 20, 30, Carbon::parse('2026-10-13'));
+    $service->registerSession($reading->refresh(), 45, null, Carbon::today());
+
+    $this->getJson(route('sessions.day', '2026-10-14'))
+        ->assertOk()
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.title', $reading->book->title)
+        ->assertJsonPath('0.book_id', $reading->book_id)
+        ->assertJsonPath('0.page_from', 21)
+        ->assertJsonPath('0.page_to', 45)
+        ->assertJsonPath('0.minutes', null);
+});

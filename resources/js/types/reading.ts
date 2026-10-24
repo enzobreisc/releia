@@ -1,9 +1,9 @@
-/** Progresso de uma leitura, calculado no servidor (ReadingService::progress). */
+/** Progress of a reading, computed on the server (ReadingService::progress). */
 export type ReadingProgress = {
     current_page: number;
     pages: number | null;
     percent: number | null;
-    /** Páginas por dia em que houve leitura. */
+    /** Pages per day with reading. */
     pace: number | null;
     days_left: number | null;
     finish_suggested: boolean;
@@ -17,9 +17,9 @@ export type ReadingSummary = ReadingProgress & {
     cover_url: string | null;
 };
 
-/** Mini cartão "lendo agora" da barra lateral (dado compartilhado). */
+/** Sidebar "reading now" mini card (shared prop). */
 export type SidebarReading = ReadingSummary & {
-    /** Níveis 0 a 4 dos últimos sete dias, do mais antigo ao de hoje. */
+    /** Levels 0 to 4 for the last seven days, oldest to today. */
     week: number[];
     streak: number;
 };
@@ -34,6 +34,12 @@ export type ReadingSession = {
     minutes: number | null;
 };
 
+/** A session in the day list opened from the heat maps. */
+export type DaySession = ReadingSession & {
+    book_id: number;
+    title: string;
+};
+
 export type YearGoal = {
     year: number;
     goal: number | null;
@@ -41,10 +47,10 @@ export type YearGoal = {
     projected: number;
 };
 
-/** Uma leitura do histórico do livro (aba Leituras). */
+/** A reading in the book's history (Readings tab). */
 export type ReadingHistory = {
     id: number;
-    /** 1 para a primeira leitura, 2 para a releitura… */
+    /** 1 for the first reading, 2 for the reread… */
     number: number;
     status: string;
     status_label: string;

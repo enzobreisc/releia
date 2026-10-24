@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { BookCover } from '@/components/book-cover';
 import { cardClass } from '@/components/card';
+import { DaySessions } from '@/components/day-sessions';
 import { Button, Field, IconButton, Select } from '@/components/form';
 import { heatClass } from '@/components/heat-map';
 import { SectionTitle } from '@/components/page-header';
@@ -230,47 +231,95 @@ export default function QuickLog({
     );
 }
 
+/** Date (Y-m-d) of each of the last seven days, oldest first, in local time. */
+function lastWeekDates(): string[] {
+    return Array.from({ length: 7 }, (_, index) => {
+        const date = new Date();
+        date.setDate(date.getDate() - (6 - index));
+
+        return date.toLocaleDateString('sv-SE');
+    });
+}
+
 function WeekCard({ week, streak }: { week: number[]; streak: number }) {
-    const { t, plural } = useTranslation();
+    const { t, plural, shortDate } = useTranslation();
+    const [pinned, setPinned] = useState<string | null>(null);
     const readingDays = week.filter((level) => level > 0).length;
+    const dates = lastWeekDates();
 
     return (
-        <div
-            className={cardClass(
-                'flex items-center justify-between rounded-sm px-3.5 py-3',
-            )}
-        >
-            <div className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-bold text-muted">
-                    {t('Últimos 7 dias')}
-                </span>
-                <div
-                    role="img"
-                    aria-label={t(':count de 7 dias com leitura', {
-                        count: readingDays,
-                    })}
-                    className="flex gap-1"
-                >
-                    {week.map((level, index) => (
-                        <span
-                            key={index}
-                            className={cn(
-                                heatClass(level),
-                                'size-4 rounded-[4px]',
-                                index === week.length - 1 &&
-                                    (level > 0
-                                        ? 'ring-2 ring-heat-3'
-                                        : 'ring-1 ring-primary ring-inset'),
-                            )}
-                        />
-                    ))}
+        <div className="relative">
+            <div
+                className={cardClass(
+                    'flex items-center justify-between rounded-sm px-3.5 py-3',
+                )}
+            >
+                <div className="flex flex-col gap-1.5">
+                    <span className="text-[11px] font-bold text-muted">
+                        {t('Últimos 7 dias')}
+                    </span>
+                    <div
+                        role="group"
+                        aria-label={t(':count de 7 dias com leitura', {
+                            count: readingDays,
+                        })}
+                        className="flex gap-1"
+                    >
+                        {week.map((level, index) => (
+                            <button
+                                key={dates[index]}
+                                type="button"
+                                disabled={level === 0}
+                                aria-label={shortDate(dates[index])}
+                                aria-pressed={pinned === dates[index]}
+                                onClick={() =>
+                                    setPinned(
+                                        pinned === dates[index]
+                                            ? null
+                                            : dates[index],
+                                    )
+                                }
+                                className={cn(
+                                    heatClass(level),
+                                    'size-4 rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-accent enabled:hover:scale-125',
+                                    index === week.length - 1 &&
+                                        (level > 0
+                                            ? 'ring-2 ring-heat-3'
+                                            : 'ring-1 ring-primary ring-inset'),
+                                    pinned === dates[index] &&
+                                        'ring-2 ring-accent',
+                                )}
+                            />
+                        ))}
+                    </div>
                 </div>
+                <span className="text-[13px] font-extrabold">
+                    {t(':days seguidos', {
+                        days: plural(streak, 'dia', 'dias'),
+                    })}
+                </span>
             </div>
-            <span className="text-[13px] font-extrabold">
-                {t(':days seguidos', {
-                    days: plural(streak, 'dia', 'dias'),
-                })}
-            </span>
+            {pinned && (
+                <div
+                    className={cardClass(
+                        'absolute inset-x-0 top-full z-10 mt-1.5 flex max-h-56 flex-col gap-2 overflow-y-auto rounded-sm bg-bg px-3.5 py-3 shadow-lg',
+                    )}
+                >
+                    <div className="flex items-baseline justify-between">
+                        <span className="text-[11px] font-bold text-muted">
+                            {shortDate(pinned)}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => setPinned(null)}
+                            className="text-[11px] font-bold text-link hover:underline"
+                        >
+                            {t('Fechar')}
+                        </button>
+                    </div>
+                    <DaySessions date={pinned} linkBooks={false} />
+                </div>
+            )}
         </div>
     );
 }

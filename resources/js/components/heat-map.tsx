@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { DaySessions } from '@/components/day-sessions';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TranslationKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -40,6 +41,7 @@ export function heatClass(level: number): string {
  * Heat map of reading days.
  *
  * Default: GitHub style, one column per week and one row per weekday.
+ * Clicking a day with reading lists its sessions below the map.
  * `compact`: a single row, no labels and no padding (e.g. 7 days in the sidebar).
  */
 export function HeatMap({
@@ -54,6 +56,7 @@ export function HeatMap({
     className?: string;
 }) {
     const [selected, setSelected] = useState<string | null>(null);
+    const [pinned, setPinned] = useState<string | null>(null);
     const { t, plural, languageTag } = useTranslation();
 
     function formatDate(date: string) {
@@ -123,7 +126,8 @@ export function HeatMap({
     }
 
     const today = new Date().toLocaleDateString('sv-SE');
-    const active = days.find((day) => day.date === selected);
+    const active = days.find((day) => day.date === (selected ?? pinned));
+    const pinnedDay = days.find((day) => day.date === pinned);
 
     return (
         <div className={cn('flex flex-col gap-3', className)}>
@@ -175,7 +179,14 @@ export function HeatMap({
                                     aria-label={dayTitle(day)}
                                     onMouseEnter={() => setSelected(day.date)}
                                     onFocus={() => setSelected(day.date)}
-                                    onClick={() => setSelected(day.date)}
+                                    onClick={() =>
+                                        setPinned(
+                                            pinned === day.date
+                                                ? null
+                                                : day.date,
+                                        )
+                                    }
+                                    aria-pressed={pinned === day.date}
                                     onMouseLeave={() => setSelected(null)}
                                     onBlur={() => setSelected(null)}
                                     className={cn(
@@ -183,6 +194,8 @@ export function HeatMap({
                                         heatClass(day.level),
                                         day.date === today &&
                                             'ring-1 ring-text ring-offset-1 ring-offset-surface',
+                                        day.date === pinned &&
+                                            'ring-2 ring-accent',
                                     )}
                                 />
                             );
@@ -196,7 +209,7 @@ export function HeatMap({
                         ? active.pages > 0
                             ? dayTitle(active)
                             : `${formatDate(active.date)} · ${t('sem leitura')}`
-                        : t('passe o mouse sobre um dia')}
+                        : t('passe o mouse ou clique num dia')}
                 </span>
                 {showLegend && (
                     <span className="flex items-center gap-1.5 text-muted">
@@ -215,6 +228,9 @@ export function HeatMap({
                     </span>
                 )}
             </div>
+            {pinnedDay && pinnedDay.pages > 0 && (
+                <DaySessions date={pinnedDay.date} />
+            )}
             {showLegend && (
                 <p className="font-mono text-[11px] text-faint">
                     {t('1–20 · 21–40 · 41–70 · 71+ páginas por dia')}
