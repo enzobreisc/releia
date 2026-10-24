@@ -829,5 +829,13 @@
     "parou em :month": "stopped in :month",
     "passe o mouse ou clique num dia": "hover over or click a day",
     "Carregando sessões…": "Loading sessions…",
-    "Não foi possível carregar as sessões.": "Could not load the sessions."
+    "Não foi possível carregar as sessões.": "Could not load the sessions.",
+    ":weekday é o seu dia: :pages págs em média": ":weekday is your day: :pages pp on average",
+    "Você lê :percent% mais rápido :part (:pace págs/h)": "You read :percent% faster :part (:pace pp/h)",
+    ":fast rende :fastPace págs/h; :slow, :slowPace págs/h": ":fast reads at :fastPace pp/h; :slow, :slowPace pp/h",
+    "seu ritmo": "your pace",
+    "de madrugada": "late at night",
+    "de manhã": "in the morning",
+    "à tarde": "in the afternoon",
+    "à noite": "in the evening"
 }

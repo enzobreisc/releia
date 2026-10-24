@@ -31,6 +31,12 @@ final class DateLabel
         return now()->setDate(2000, $month, 1)->translatedFormat('F');
     }
 
+    /** "domingo" in Portuguese, "Sunday" in English; 1 = Monday, as in ISO. */
+    public static function weekdayName(int $isoWeekday): string
+    {
+        return now()->startOfWeek(CarbonInterface::MONDAY)->addDays($isoWeekday - 1)->translatedFormat('l');
+    }
+
     private static function isEnglish(): bool
     {
         return app()->getLocale() === Locale::En->value;

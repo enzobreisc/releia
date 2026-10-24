@@ -14,6 +14,7 @@ import type {
     Indicators,
     MonthlyBar,
     NamedCount,
+    PaceInsights,
     ReadingRef,
     Streak,
 } from '@/types';
@@ -33,6 +34,7 @@ type StatsProps = {
     streak: Streak;
     calendar: CalendarDay[];
     forecast: ForecastData | null;
+    insights: PaceInsights;
 };
 
 const MONTH_BAR_MAX_HEIGHT = 140;
@@ -241,6 +243,52 @@ function Forecast({ forecast }: { forecast: ForecastData }) {
     );
 }
 
+/** "Sunday is your day", "you read 35% faster in the evening", fastest and slowest author. */
+function Insights({ insights }: { insights: PaceInsights }) {
+    const { t } = useTranslation();
+    const { weekday, day_part, authors } = insights;
+    const lines = [
+        weekday &&
+            t(':weekday é o seu dia: :pages págs em média', {
+                weekday: weekday.label,
+                pages: Math.round(weekday.pages),
+            }),
+        day_part &&
+            t('Você lê :percent% mais rápido :part (:pace págs/h)', {
+                percent: day_part.difference_percent,
+                part: day_part.label,
+                pace: day_part.pages_per_hour,
+            }),
+        authors &&
+            t(':fast rende :fastPace págs/h; :slow, :slowPace págs/h', {
+                fast: authors.fastest.name,
+                fastPace: authors.fastest.pages_per_hour,
+                slow: authors.slowest.name,
+                slowPace: authors.slowest.pages_per_hour,
+            }),
+    ].filter((line): line is string => Boolean(line));
+
+    if (lines.length === 0) {
+        return null;
+    }
+
+    return (
+        <section className={cardClass('flex flex-col gap-3 rounded-lg p-6')}>
+            <SectionTitle>{t('seu ritmo')}</SectionTitle>
+            <ul className="flex flex-col gap-1.5">
+                {lines.map((line) => (
+                    <li
+                        key={line}
+                        className="text-[15px] font-semibold text-secondary first-letter:uppercase"
+                    >
+                        {line}
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
 const sectionClass = 'flex flex-col gap-4 rounded-lg p-6';
 
 export default function Stats({
@@ -255,6 +303,7 @@ export default function Stats({
     streak,
     calendar,
     forecast,
+    insights,
 }: StatsProps) {
     const { t, plural, languageTag } = useTranslation();
     const formatNumber = (value: number | null, digits = 0) =>
@@ -341,6 +390,8 @@ export default function Stats({
             </div>
 
             {forecast && <Forecast forecast={forecast} />}
+
+            <Insights insights={insights} />
 
             <section className={cardClass(sectionClass)}>
                 <div className="flex items-baseline justify-between">

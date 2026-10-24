@@ -1,4 +1,4 @@
-/** Leitura concluída (ou fixada) com os dados do livro, como o Inertia envia. */
+/** Finished (or pinned) reading with the book's data, as Inertia sends it. */
 export type ReadingRef = {
     id: number;
     title: string;
@@ -29,7 +29,7 @@ export type MonthlyBar = {
 
 export type Indicators = {
     books_read: number;
-    /** Releituras já contadas em books_read. */
+    /** Rereads, already counted in books_read. */
     rereads: number;
     pages_read: number;
     pages_per_day: number | null;
@@ -47,4 +47,20 @@ export type Forecast = {
     projection: number;
     goal: number | null;
     books: number;
+};
+
+export type AuthorPace = {
+    name: string;
+    pages_per_hour: number;
+};
+
+/** Reading patterns; each one is null until there is enough data for it. */
+export type PaceInsights = {
+    weekday: { label: string; pages: number } | null;
+    day_part: {
+        label: string;
+        pages_per_hour: number;
+        difference_percent: number;
+    } | null;
+    authors: { fastest: AuthorPace; slowest: AuthorPace } | null;
 };
