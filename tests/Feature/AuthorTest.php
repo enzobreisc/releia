@@ -235,3 +235,35 @@ test('o ISBN listado só num cadastro com grafia errada também traz o cadastro 
 
     expect($author->refresh()->open_library_key)->toBe('OL14308067A,OL93286A');
 });
+
+test('authors list shows one card for spellings that share an Open Library key', function () {
+    $tolstoi = authorWithBook('Lev Tolstói', 'A Morte de Ivan Ilitch', null);
+    $tolstoi->update(['open_library_key' => 'OL26783A']);
+    $liev = authorWithBook('Liev Tolstói', 'Guerra e Paz', null);
+    $liev->update(['open_library_key' => 'OL26783A,OL9999999A']);
+    Book::factory()->withAuthors(['Liev Tolstói'])->create(['title' => 'Anna Kariênina']);
+
+    $this->get(route('authors.index'))->assertInertia(fn ($page) => $page
+        ->has('authors', 1)
+        ->where('authors.0.id', $liev->id)
+        ->where('authors.0.name', 'Liev Tolstói')
+        ->where('authors.0.owned', 3));
+});
+
+test('authors list merges names that differ only in accents, and the page agrees', function () {
+    $junior = authorWithBook('Itamar Vieira Junior');
+    authorWithBook('Itamar Vieira Júnior', 'Salvar o Fogo', '9786559211111');
+
+    $this->get(route('authors.index'))->assertInertia(fn ($page) => $page
+        ->has('authors', 1)
+        ->where('authors.0.owned', 2));
+
+    $this->get(route('authors.show', $junior))->assertInertia(fn ($page) => $page->has('books', 2));
+});
+
+test('a key that only contains another one does not merge different authors', function () {
+    authorWithBook('Machado de Assis', 'Dom Casmurro', null)->update(['open_library_key' => 'OL12A']);
+    authorWithBook('Clarice Lispector', 'A Hora da Estrela', null)->update(['open_library_key' => 'OL123A']);
+
+    $this->get(route('authors.index'))->assertInertia(fn ($page) => $page->has('authors', 2));
+});

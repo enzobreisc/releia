@@ -21,7 +21,7 @@ class AuthorController extends Controller
         return Inertia::render('authors', $index->build());
     }
 
-    /** Os livros do autor na biblioteca. As outras obras chegam à parte (`works`), por serem de rede. */
+    /** The author's books in the library, all spellings together. Other works arrive separately (`works`), from the network. */
     public function show(Author $author): Response
     {
         $books = Book::query()
@@ -37,7 +37,7 @@ class AuthorController extends Controller
         ]);
     }
 
-    /** Obras do autor que faltam na biblioteca; `verified` falso quando não foi possível identificar o autor. */
+    /** The author's works missing from the library; `verified` is false when the author could not be identified. */
     public function works(Author $author): JsonResponse
     {
         return response()->json($this->authors->works($author));

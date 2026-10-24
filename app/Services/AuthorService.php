@@ -13,29 +13,30 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Obras de um autor. A identidade vem das chaves da Open Library, não do nome: a chave sai
- * do ISBN de um livro seu (sem ambiguidade) e, só quando não há ISBN, de um nome que não
- * deixa dúvida. Se nenhuma das duas identifica o autor, não mostramos obras (melhor nada
- * que obras de um homônimo).
+ * An author's works. Identity comes from Open Library keys, not the name: the key comes
+ * from the ISBN of one of their books you own (unambiguous) and, only without an ISBN, from
+ * a name that leaves no doubt. If neither identifies the author, no works are shown (better
+ * nothing than the works of a namesake).
  */
 class AuthorService
 {
     private const CACHE_DAYS = 7;
 
-    /** Quantas obras a página resolve para o português (uma ou mais chamadas cada). */
+    /** How many works the page resolves to Portuguese (one or more calls each). */
     private const MAX_WORKS = 30;
 
-    /** Edições brasileiras tentadas por obra até uma ter título na BrasilAPI. */
+    /** Brazilian editions tried per work until one has a title on BrasilAPI. */
     private const ISBN_TRIES = 3;
 
     public function __construct(
         private readonly OpenLibraryProvider $openLibrary,
         private readonly BrasilApiProvider $brasilApi,
         private readonly BookLookupService $lookup,
+        private readonly AuthorGroups $groups,
     ) {}
 
     /**
-     * Chaves do autor, guardadas depois da primeira vez. Vazio: não deu para ter certeza.
+     * The author's keys, stored after the first time. Empty: there was no way to be sure.
      *
      * @return list<string>
      */
@@ -55,7 +56,7 @@ class AuthorService
             $keys = $this->confirmedByLibrary($author);
         }
 
-        // Falha de rede não pode virar "autor sem identidade" para sempre: só guarda o que achou.
+        // A network failure must not become "author without identity" forever: only what was found is stored.
         if ($keys !== []) {
             $author->update(['open_library_key' => implode(',', $keys)]);
         }
@@ -64,8 +65,8 @@ class AuthorService
     }
 
     /**
-     * Chaves pelo que o autor escreveu e você tem: ISBN primeiro, título quando a Open Library
-     * não conhece a edição. O livro é a âncora, então homônimos não entram.
+     * Keys from what the author wrote and you own: ISBN first, title when Open Library does
+     * not know the edition. The book is the anchor, so namesakes stay out.
      *
      * @return list<string>
      */
@@ -89,8 +90,8 @@ class AuthorService
     }
 
     /**
-     * Último recurso: cadastros com exatamente o nome do autor (comum em autores famosos, que a
-     * Open Library duplica). Só vale se algum livro seu aparece nas obras deles, por ISBN.
+     * Last resort: records with exactly the author's name (common for famous authors, whom
+     * Open Library duplicates). Only counts when one of your books is among their works, by ISBN.
      *
      * @return list<string>
      */
@@ -116,26 +117,17 @@ class AuthorService
     }
 
     /**
-     * Autores da biblioteca que são a mesma pessoa (mesma chave), contando o próprio.
+     * Authors in the library that are the same person, the author included.
      *
      * @return Collection<int, Author>
      */
     public function sameAuthors(Author $author): Collection
     {
-        $keys = $author->open_library_key === null ? [] : explode(',', $author->open_library_key);
-
-        return Author::query()
-            ->where('id', $author->id)
-            ->when($keys !== [], function ($query) use ($keys) {
-                foreach ($keys as $key) {
-                    $query->orWhere('open_library_key', 'like', "%{$key}%");
-                }
-            })
-            ->get();
+        return $this->groups->containing($author);
     }
 
     /**
-     * Obras do autor que ainda não estão na biblioteca, as mais queridas primeiro.
+     * The author's works not in the library yet, most popular first.
      *
      * @return array{verified: bool, items: list<array<string, mixed>>}
      */
@@ -158,7 +150,7 @@ class AuthorService
                 break;
             }
 
-            // A Open Library lista traduções como obras à parte: só vale a que tem edição brasileira.
+            // Open Library lists translations as separate works: only one with a Brazilian edition counts.
             $brazilian = array_values(array_filter($work['isbns'], Isbn::isBrazilian(...)));
 
             if (! $work['portuguese'] || $brazilian === []) {
@@ -179,7 +171,7 @@ class AuthorService
 
             $title = BookIdentity::normalizeTitle($edition->title);
 
-            // Sem título, título que é o nome do autor, repetido (mesma obra em edições diferentes) ou já na biblioteca.
+            // No title, a title that is the author's name, a repeat (same work in other editions) or already in the library.
             if ($title === '' || isset($seen[$title]) || in_array('title:'.$title, $owned, true) || in_array($title, array_map(BookIdentity::normalize(...), $work['candidate']->authors), true)) {
                 continue;
             }
@@ -226,10 +218,10 @@ class AuthorService
     }
 
     /**
-     * Edição em português pelo ISBN: BrasilAPI primeiro (catálogo brasileiro, título certo) e,
-     * se ela não conhece, as outras fontes.
+     * Portuguese edition by ISBN: BrasilAPI first (Brazilian catalog, right title) and,
+     * when it does not know it, the other sources.
      *
-     * @param  list<string>  $isbns  ISBNs brasileiros da obra
+     * @param  list<string>  $isbns  the work's Brazilian ISBNs
      */
     private function portugueseEdition(array $isbns): ?BookCandidate
     {
@@ -250,12 +242,12 @@ class AuthorService
             }
         }
 
-        // lookup->findByIsbn guarda o próprio cache.
+        // lookup->findByIsbn keeps its own cache.
         return $this->lookup->findByIsbn($isbns[0]);
     }
 
     /**
-     * Chaves do que o usuário já tem desses autores: ISBNs (13 e 10) e títulos.
+     * Keys of what you already own by these authors: ISBNs (13 and 10) and titles.
      *
      * @param  Collection<int, Author>  $authors
      * @return list<string>
