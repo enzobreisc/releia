@@ -3,6 +3,7 @@
 use App\Enums\ReadingStatus;
 use App\Models\Book;
 use App\Models\ReadingSession;
+use App\Native\MenuBarTimer;
 use App\Services\ReadingTimer;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -11,7 +12,7 @@ beforeEach(function () {
     Carbon::setTestNow('2026-10-14 20:00:00');
 });
 
-/** Livro na estante "lendo", parado na página indicada. */
+/** A book on the "reading" shelf, stopped at the given page. */
 function timerBookAt(int $page, int $pages = 300): Book
 {
     $book = Book::factory()->onShelf(ReadingStatus::Reading)->create(['pages' => $pages]);
@@ -78,7 +79,7 @@ test('timer recusa página inicial antes da registrada e página final que não 
     $this->post(route('quick-log.timer.finish'), ['page_to' => 40])->assertSessionHasErrors('page_to');
     $this->post(route('quick-log.timer.finish'), ['page_to' => 120])->assertSessionHasErrors('page_to');
 
-    // Nada foi gravado: nem sessão nem o avanço até a página inicial.
+    // Nothing was saved: neither the session nor the advance to the starting page.
     expect(ReadingSession::count())->toBe(0)
         ->and($book->currentReading->refresh()->current_page)->toBe(32)
         ->and(app(ReadingTimer::class)->current())->not->toBeNull();
@@ -107,4 +108,24 @@ test('a leitura do dia oferece livros de quero ler e começa um', function () {
     $this->post(route('quick-log.books'), ['book_id' => $want->id])->assertRedirect(route('quick-log'));
 
     expect($want->currentReading->refresh()->status)->toBe(ReadingStatus::Reading);
+});
+
+test('menu bar label shows the minutes read and marks a paused timer', function () {
+    $book = timerBookAt(10);
+    $label = app(MenuBarTimer::class);
+
+    expect($label->label())->toBe('');
+
+    $this->post(route('quick-log.timer.start'), ['book_id' => $book->id, 'start_page' => 10]);
+    Carbon::setTestNow('2026-10-14 20:23:40');
+
+    expect($label->label())->toBe('23 min');
+
+    $this->post(route('quick-log.timer.pause'));
+
+    expect($label->label())->toBe('❚❚ 23 min');
+
+    $this->delete(route('quick-log.timer.discard'));
+
+    expect($label->label())->toBe('');
 });

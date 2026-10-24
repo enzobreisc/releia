@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Native\MenuBarTimer;
 use App\Native\QuickLog;
 use Native\Desktop\Contracts\ProvidesPhpIni;
 use Native\Desktop\Facades\Window;
@@ -23,8 +24,9 @@ class NativeAppServiceProvider implements ProvidesPhpIni
             ->titleBarHiddenInset()
             ->rememberState();
 
-        // Ícone da barra de menu e atalho global do registro rápido (app/Native/QuickLog.php).
         QuickLog::install();
+        // A timer left running before the app was closed shows up again next to the icon.
+        app(MenuBarTimer::class)->refresh();
     }
 
     /**

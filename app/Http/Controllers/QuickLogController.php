@@ -8,6 +8,7 @@ use App\Http\Requests\QuickLogRequest;
 use App\Models\Book;
 use App\Models\QueueItem;
 use App\Models\ReadingSession;
+use App\Native\MenuBarTimer;
 use App\Native\QuickLog;
 use App\Services\DashboardService;
 use App\Services\ReadingActivity;
@@ -20,8 +21,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Leitura do dia, na janela da barra de menu: escolher o livro, contar o
- * tempo com o timer e registrar a página final.
+ * The day's reading in the menu bar window: pick the book, time the session
+ * and log the page where it stopped.
  */
 class QuickLogController extends Controller
 {
@@ -29,6 +30,7 @@ class QuickLogController extends Controller
         private readonly DashboardService $dashboard,
         private readonly ReadingService $readings,
         private readonly ReadingTimer $timer,
+        private readonly MenuBarTimer $menuBarTimer,
     ) {}
 
     public function show(Request $request, ReadingActivity $activity): Response
@@ -38,7 +40,7 @@ class QuickLogController extends Controller
 
         return Inertia::render('quick-log', [
             'readings' => $this->dashboard->readingNow(),
-            // Livros em "quero ler", para começar um por aqui.
+            // "Want to read" books, so one can be started from here.
             'available' => Book::query()
                 ->whereHas('currentReading', fn ($query) => $query->where('status', ReadingStatus::WantToRead->value))
                 ->orderByRaw('title COLLATE NOCASE')
@@ -54,12 +56,12 @@ class QuickLogController extends Controller
             'week' => $activity->lastWeekLevels($today),
             'streak' => $this->dashboard->streak($today),
             'shortcut' => QuickLog::shortcut(),
-            // Resumo da sessão que acabou de ser salva (uma vez só).
+            // Summary of the session just saved (flashed once).
             'saved' => $request->session()->get('quick_log_saved'),
         ]);
     }
 
-    /** Registro sem timer: página final e minutos digitados. */
+    /** Logging without the timer: final page and typed minutes. */
     public function store(QuickLogRequest $request): RedirectResponse
     {
         $book = Book::query()->findOrFail($request->integer('book_id'));
@@ -76,7 +78,7 @@ class QuickLogController extends Controller
         return to_route('quick-log');
     }
 
-    /** Começa o timer num livro, a partir da página em que você está. */
+    /** Starts the timer on a book, from the page you are on. */
     public function start(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -85,6 +87,7 @@ class QuickLogController extends Controller
         ]);
 
         $this->timer->start(Book::query()->whereKey($data['book_id'])->firstOrFail(), (int) $data['start_page']);
+        $this->menuBarTimer->refresh();
 
         return to_route('quick-log');
     }
@@ -92,6 +95,7 @@ class QuickLogController extends Controller
     public function pause(): RedirectResponse
     {
         $this->timer->pause();
+        $this->menuBarTimer->refresh();
 
         return to_route('quick-log');
     }
@@ -99,11 +103,12 @@ class QuickLogController extends Controller
     public function resume(): RedirectResponse
     {
         $this->timer->resume();
+        $this->menuBarTimer->refresh();
 
         return to_route('quick-log');
     }
 
-    /** Para o timer e salva a sessão com a página final. */
+    /** Stops the timer and saves the session with the final page. */
     public function finish(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -111,6 +116,7 @@ class QuickLogController extends Controller
         ]);
 
         $session = $this->timer->finish((int) $data['page_to']);
+        $this->menuBarTimer->refresh();
 
         if ($session !== null) {
             $this->flashSaved($request, $session);
@@ -120,8 +126,8 @@ class QuickLogController extends Controller
     }
 
     /**
-     * Resumo para a tela "feito". Se a sessão chegou à última página, o livro
-     * termina aqui mesmo (data de hoje) e a tela oferece a nota e o próximo da fila.
+     * Summary for the "done" screen. When the session reached the last page the book
+     * is finished right here (dated today) and the screen offers a rating and the next in the queue.
      */
     private function flashSaved(Request $request, ReadingSession $session): void
     {
@@ -149,11 +155,12 @@ class QuickLogController extends Controller
     public function discard(): RedirectResponse
     {
         $this->timer->discard();
+        $this->menuBarTimer->refresh();
 
         return to_route('quick-log');
     }
 
-    /** Passa um livro de "quero ler" para "lendo", para aparecer na leitura do dia. */
+    /** Moves a book from "want to read" to "reading", so it shows up in the day's reading. */
     public function startBook(Request $request): RedirectResponse
     {
         $data = $request->validate([
