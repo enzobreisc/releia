@@ -417,7 +417,7 @@ function EmptyPhase({
 }
 
 function IdlePhase({ book }: { book: ReadingSummary }) {
-    const { t } = useTranslation();
+    const { t, plural } = useTranslation();
     const form = useForm({
         book_id: book.book_id,
         start_page: String(book.current_page),
@@ -440,6 +440,13 @@ function IdlePhase({ book }: { book: ReadingSummary }) {
             <p className="text-xs font-medium text-muted">
                 {t('cada quadrado acende a cada minuto lido')}
             </p>
+            {book.days_left !== null && (
+                <p className="font-mono text-xs text-secondary">
+                    {t('faltam :duration no seu ritmo', {
+                        duration: plural(book.days_left, 'dia', 'dias'),
+                    })}
+                </p>
+            )}
 
             <div className="mt-auto flex flex-col gap-2">
                 <label className="flex flex-col gap-2 text-xs font-bold text-muted">

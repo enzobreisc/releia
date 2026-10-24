@@ -18,6 +18,9 @@ use Illuminate\Validation\ValidationException;
  */
 class ReadingService
 {
+    /** How far back the forecast looks to learn how often you pick the book up. */
+    private const FREQUENCY_WINDOW_DAYS = 28;
+
     public function __construct(private readonly QueueService $queue) {}
 
     /**
@@ -375,7 +378,9 @@ class ReadingService
      * Progress for the screens: page, percentage, pace and days forecast.
      *
      * Pace is pages per day with reading, the same criterion as the statistics'
-     * average over reading days. Without sessions there is no forecast.
+     * average over reading days. The forecast also weighs how often you read
+     * the book, so skipping days pushes the finish date back. Without sessions
+     * there is no forecast.
      *
      * @return array{current_page: int, pages: int|null, percent: int|null, pace: float|null, days_left: int|null, finish_suggested: bool}
      */
@@ -392,18 +397,44 @@ class ReadingService
         $days = (int) ($totals->days ?? 0);
         $pace = $days > 0 ? (int) ($totals->pages_read ?? 0) / $days : null;
         $remaining = $pages === null ? null : $pages - $current;
+        $pagesPerCalendarDay = $pace === null ? null : $pace * $this->readingFrequency($reading);
 
         return [
             'current_page' => $current,
             'pages' => $pages,
             'percent' => $pages !== null && $pages > 0 ? min(100, (int) round($current / $pages * 100)) : null,
             'pace' => $pace === null ? null : round($pace, 1),
-            'days_left' => $remaining !== null && $remaining > 0 && $pace !== null && $pace > 0
-                ? (int) ceil($remaining / $pace)
+            'days_left' => $remaining !== null && $remaining > 0 && $pagesPerCalendarDay !== null && $pagesPerCalendarDay > 0
+                ? (int) ceil($remaining / $pagesPerCalendarDay)
                 : null,
             // Reached the last page: the screen offers to mark it as read, without changing anything on its own.
             'finish_suggested' => $reading->status === ReadingStatus::Reading && $pages !== null && $current >= $pages,
         ];
+    }
+
+    /**
+     * Share of days with a session for this reading, from its first session in
+     * the window up to today. A reading untouched for the whole window counts
+     * as daily, so the forecast falls back to the plain pace.
+     */
+    private function readingFrequency(Reading $reading): float
+    {
+        $today = Carbon::today();
+        $windowStart = $today->copy()->subDays(self::FREQUENCY_WINDOW_DAYS - 1)->toDateString();
+
+        $recent = $reading->sessions()
+            ->toBase()
+            ->whereRaw('date(read_on) >= ?', [$windowStart])
+            ->selectRaw('min(date(read_on)) as first_day, count(distinct date(read_on)) as days')
+            ->first();
+
+        if ($recent?->first_day === null) {
+            return 1.0;
+        }
+
+        $span = (int) Carbon::parse($recent->first_day)->diffInDays($today) + 1;
+
+        return min(1.0, (int) $recent->days / $span);
     }
 
     /**
