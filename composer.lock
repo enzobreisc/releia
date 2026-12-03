@@ -2663,16 +2663,16 @@
         },
         {
             "name": "nicebooks/isbn",
-            "version": "0.8.42",
+            "version": "0.8.44",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nicebooks-com/isbn.git",
-                "reference": "7a68a6d5e7a47ae501f7afd5dad0cd3f3b7d91ee"
+                "reference": "ee0be9a5ca944e405a76ca62f2be45ff66fcfbfe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nicebooks-com/isbn/zipball/7a68a6d5e7a47ae501f7afd5dad0cd3f3b7d91ee",
-                "reference": "7a68a6d5e7a47ae501f7afd5dad0cd3f3b7d91ee",
+                "url": "https://api.github.com/repos/nicebooks-com/isbn/zipball/ee0be9a5ca944e405a76ca62f2be45ff66fcfbfe",
+                "reference": "ee0be9a5ca944e405a76ca62f2be45ff66fcfbfe",
                 "shasum": ""
             },
             "require": {
@@ -2706,9 +2706,9 @@
             ],
             "support": {
                 "issues": "https://github.com/nicebooks-com/isbn/issues",
-                "source": "https://github.com/nicebooks-com/isbn/tree/0.8.42"
+                "source": "https://github.com/nicebooks-com/isbn/tree/0.8.44"
             },
-            "time": "2026-11-26T08:55:47+00:00"
+            "time": "2026-11-28T08:29:48+00:00"
         },
         {
             "name": "nikic/php-parser",
@@ -10477,5 +10477,5 @@
         "php": "^8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }
