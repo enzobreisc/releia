@@ -14,7 +14,7 @@ export function WeekCard({ week, streak }: { week: number[]; streak: number }) {
             )}
         >
             <div className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-bold text-muted">
+                <span className="text-label font-bold text-muted">
                     {t('Últimos 7 dias')}
                 </span>
                 <div
@@ -39,7 +39,7 @@ export function WeekCard({ week, streak }: { week: number[]; streak: number }) {
                     ))}
                 </div>
             </div>
-            <span className="text-[13px] font-extrabold">
+            <span className="text-caption font-extrabold">
                 {t(':days seguidos', {
                     days: plural(streak, 'dia', 'dias'),
                 })}

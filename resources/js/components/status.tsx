@@ -92,7 +92,7 @@ export function StatusBadge({
     label: string;
 }) {
     return (
-        <span className="inline-flex items-center gap-1.5 self-start text-xs font-bold text-secondary">
+        <span className="inline-flex items-center gap-1.5 self-start text-caption font-bold text-secondary">
             <StatusIcon status={status} size={10} />
             {label}
         </span>

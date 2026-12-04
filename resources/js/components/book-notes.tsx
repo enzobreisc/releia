@@ -24,7 +24,7 @@ export function BookNotes({
             {notes.length === 0 && (
                 <p
                     className={cardClass(
-                        'px-5 py-5.5 text-sm font-semibold text-muted',
+                        'px-5 py-5.5 text-body font-semibold text-muted',
                     )}
                 >
                     {t(
@@ -41,7 +41,7 @@ export function BookNotes({
                         'flex flex-col gap-3 p-5.5 text-left hover:inset-ring-strong',
                     )}
                 >
-                    <span className="flex gap-2.5 font-mono text-xs text-muted">
+                    <span className="flex gap-2.5 text-caption text-muted">
                         {note.page && (
                             <span className="text-link">
                                 {t('p. :page', { page: note.page })}
@@ -49,13 +49,13 @@ export function BookNotes({
                         )}
                         <span>{note.kind_label.toLowerCase()}</span>
                     </span>
-                    <span className="line-clamp-4 max-w-[60ch] text-xl leading-[1.45] font-semibold tracking-tight text-text">
+                    <span className="line-clamp-4 max-w-[60ch] text-title leading-[1.45] font-semibold text-text">
                         {note.body_md}
                     </span>
                 </button>
             ))}
             <Button
-                variant="ghost"
+                variant="secondary"
                 onClick={() => setEditing('new')}
                 className="self-start"
             >

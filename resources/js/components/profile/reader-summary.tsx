@@ -16,21 +16,21 @@ export function ReaderSummary({
     return (
         <>
             <div className="flex flex-col gap-1.5">
-                <h1 className="text-4xl leading-none font-extrabold tracking-tighter max-md:text-[32px]">
+                <h1 className="font-display text-display font-extrabold max-md:text-display">
                     {reader.name ?? t('Seu perfil')}
                 </h1>
-                <span className="font-mono text-xs text-muted">
-                    {t('leitor desde :date', {
+                <span className="text-caption text-muted">
+                    {t('Lendo desde :date', {
                         date: monthYear(`${since}-01`),
                     })}
                 </span>
             </div>
             {reader.bio && (
-                <p className="text-[15px] leading-relaxed font-medium text-secondary">
+                <p className="text-body font-medium text-secondary">
                     {reader.bio}
                 </p>
             )}
-            <Button variant="ghost" onClick={onEdit}>
+            <Button variant="secondary" onClick={onEdit}>
                 {t('Editar perfil')}
             </Button>
         </>

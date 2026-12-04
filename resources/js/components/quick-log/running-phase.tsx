@@ -27,7 +27,7 @@ export function RunningPhase({
             <div className="flex items-baseline justify-between">
                 <span
                     className={cn(
-                        'flex items-center gap-2 text-xs font-extrabold tracking-widest uppercase in-data-mobile:text-sm',
+                        'flex items-center gap-2 section-label',
                         stateColor,
                     )}
                 >
@@ -39,38 +39,40 @@ export function RunningPhase({
                     />
                     {timer.paused ? t('pausado') : t('lendo')}
                 </span>
-                <span className="font-mono text-xs text-muted in-data-mobile:text-sm">
+                <span className="text-caption text-muted in-data-mobile:text-body">
                     {t('desde a p. :page', { page: timer.start_page })}
                 </span>
             </div>
             <div
                 role="timer"
-                className="text-7xl leading-[0.9] font-extrabold tracking-[-0.05em] tabular-nums in-data-mobile:text-8xl"
+                className="font-display text-hero font-extrabold tabular-nums in-data-mobile:text-8xl"
             >
                 {Math.floor(seconds / SECONDS_PER_MINUTE)}
-                <span className="text-[22px] font-bold tracking-normal text-faint in-data-mobile:text-[28px]">
+                <span className="font-display text-heading font-bold text-faint">
                     {' '}
                     {t('min')}
                 </span>
             </div>
             <MinuteGrid seconds={seconds} live={!timer.paused} />
-            <span className="text-xs font-medium text-muted in-data-mobile:text-sm">
+            <span className="text-caption font-medium text-muted in-data-mobile:text-body">
                 {t('cada quadrado acende a cada minuto lido')}
             </span>
 
             <div className="mt-auto flex flex-col items-center gap-1">
                 <div className="flex w-full gap-2">
                     <Button
-                        variant="ghost"
+                        variant="secondary"
+                        size="lg"
                         onClick={() => toggleTimer(timer.paused)}
-                        className="h-12 flex-1 in-data-mobile:h-14 in-data-mobile:text-base"
+                        className="flex-1"
                     >
                         {timer.paused ? t('▶ Continuar') : t('❚❚ Pausar')}
                     </Button>
                     <Button
                         autoFocus
+                        size="lg"
                         onClick={onStop}
-                        className="h-12 flex-1 in-data-mobile:h-14 in-data-mobile:text-base"
+                        className="flex-1"
                     >
                         {t('Terminar')}
                     </Button>

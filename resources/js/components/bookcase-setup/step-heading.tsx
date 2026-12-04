@@ -7,10 +7,10 @@ export function StepHeading({
 }) {
     return (
         <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-[32px] leading-tight font-extrabold tracking-tighter">
+            <h1 className="font-display text-display font-extrabold">
                 {title}
             </h1>
-            <p className="max-w-110 text-[15px] font-medium text-muted">
+            <p className="max-w-110 text-body font-medium text-muted">
                 {description}
             </p>
         </div>

@@ -33,10 +33,9 @@ export function SessionControls({
             />
             <span className="flex-1" />
             <Button
-                variant="ghost"
+                variant="secondary"
                 disabled={progress.gained <= 0 || actions.isFinishing}
                 onClick={actions.requestFinish}
-                className="h-13 px-6 font-extrabold"
             >
                 {t('Terminar sessão')}
             </Button>

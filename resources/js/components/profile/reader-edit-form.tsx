@@ -38,7 +38,7 @@ export function ReaderEditForm({
                     {t('Salvar')}
                 </Button>
                 <Button
-                    variant="ghost"
+                    variant="secondary"
                     onClick={cancel}
                     className="bg-transparent"
                 >

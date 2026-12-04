@@ -16,7 +16,7 @@ export function OtherWorksBody({
 
     if (hasFailed) {
         return (
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
                 {t(
                     'Não foi possível buscar as obras agora. Tente de novo mais tarde.',
                 )}
@@ -26,15 +26,13 @@ export function OtherWorksBody({
 
     if (works === null) {
         return (
-            <p className="font-mono text-xs text-muted">
-                {t('buscando obras…')}
-            </p>
+            <p className="text-caption text-muted">{t('buscando obras…')}</p>
         );
     }
 
     if (!works.verified) {
         return (
-            <p className={cardClass('p-4 text-sm text-muted')}>
+            <p className={cardClass('p-4 text-body text-muted')}>
                 {t(
                     'Não foi possível identificar este autor com segurança (há homônimos ou a busca falhou), então não mostramos obras que poderiam ser de outra pessoa.',
                 )}
@@ -44,7 +42,7 @@ export function OtherWorksBody({
 
     if (works.items.length === 0) {
         return (
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
                 {works.owns_all
                     ? t('Você já tem todas as obras que encontramos.')
                     : t(

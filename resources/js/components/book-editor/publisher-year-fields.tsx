@@ -13,7 +13,6 @@ export function PublisherYearFields({ form }: { form: EditorForm }) {
                     onChange={(event) =>
                         form.setData('publisher', event.target.value)
                     }
-                    className="h-10 bg-bg text-sm"
                 />
             </Field>
             <Field label={t('Ano')} error={form.errors.published_year}>
@@ -23,7 +22,6 @@ export function PublisherYearFields({ form }: { form: EditorForm }) {
                     onChange={(event) =>
                         form.setData('published_year', event.target.value)
                     }
-                    className="h-10 bg-bg text-sm"
                 />
             </Field>
         </div>

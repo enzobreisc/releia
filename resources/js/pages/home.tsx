@@ -57,7 +57,6 @@ export default function Home({
             <PageHeader
                 title={reader_name ? `${hello}, ${reader_name}` : hello}
                 headTitle={t('Início')}
-                description={t('Um resumo rápido da sua leitura')}
                 actions={
                     liveSession && <LiveSessionPill session={liveSession} />
                 }

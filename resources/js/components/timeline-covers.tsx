@@ -46,10 +46,10 @@ function Book({ reading }: { reading: TimelineReading }) {
                     className="w-full"
                 />
                 {reading.is_reread && (
-                    <RereadMark className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-bg/85 text-[11px]" />
+                    <RereadMark className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-bg/85 text-label" />
                 )}
             </span>
-            <span className="font-mono text-[10px] text-faint">
+            <span className="font-mono text-label text-faint">
                 {whenLabel()}
             </span>
         </Link>

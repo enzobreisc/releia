@@ -32,7 +32,6 @@ export function SearchForm({ search }: { search: BookSearch }) {
             <Button
                 type="submit"
                 disabled={search.searching || search.term.trim() === ''}
-                className="px-5.5"
             >
                 {search.searching ? t('Buscando…') : t('Buscar')}
             </Button>

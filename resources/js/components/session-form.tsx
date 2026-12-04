@@ -55,16 +55,16 @@ export function SessionForm({
                     onChange={(event) =>
                         form.setData('page_to', event.target.value)
                     }
-                    className="h-12 w-37.5 bg-bg text-lg font-bold"
+                    className="w-37.5"
                 />
             </Field>
             <div className="flex gap-1.5">
                 {BUMPS.map((pages) => (
                     <Button
                         key={pages}
-                        variant="ghost"
+                        variant="secondary"
+                        size="sm"
                         onClick={() => bump(pages)}
-                        className="h-12 px-3.5 font-mono text-xs font-medium text-link"
                     >
                         +{pages}
                     </Button>
@@ -79,29 +79,26 @@ export function SessionForm({
                     onChange={(event) =>
                         form.setData('minutes', event.target.value)
                     }
-                    className="h-12 w-37.5 bg-bg text-lg font-bold"
+                    className="w-37.5"
                 />
             </Field>
             <Button
                 type="submit"
-                variant="outline"
+                variant="secondary"
                 disabled={form.processing}
-                className="h-12 px-5.5 font-extrabold"
             >
                 {form.processing ? t('Salvando…') : t('Registrar')}
-                <span className="font-mono text-[11px] font-normal text-muted">
-                    ↵
-                </span>
+                <span className="text-label font-normal text-muted">↵</span>
             </Button>
             {onFinish && (
-                <Button variant="ghost" onClick={onFinish} className="h-12">
+                <Button variant="secondary" onClick={onFinish}>
                     {t('Terminei')}
                 </Button>
             )}
             {(form.errors.page_to || form.errors.minutes) && (
                 <p
                     role="alert"
-                    className="basis-full text-[13px] font-semibold text-warn"
+                    className="basis-full text-caption font-semibold text-warn"
                 >
                     {form.errors.page_to ?? form.errors.minutes}
                 </p>

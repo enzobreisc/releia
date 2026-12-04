@@ -36,7 +36,7 @@ export function YearLabel({
     return (
         <span
             className={cn(
-                'text-[44px] leading-[0.9] font-extrabold tracking-tighter',
+                'font-display text-display font-extrabold',
                 yearTone(position),
             )}
         >
@@ -78,7 +78,7 @@ export function Legend() {
     const swatch = 'h-2 w-[22px] rounded-full';
 
     return (
-        <div className="flex flex-wrap gap-x-[22px] gap-y-2 text-xs font-semibold text-muted">
+        <div className="flex flex-wrap gap-x-[22px] gap-y-2 text-caption font-semibold text-muted">
             <span className="flex items-center gap-2">
                 <span className={cn(swatch, barClass('read'))} />
                 {t('lido')}
@@ -92,7 +92,7 @@ export function Legend() {
                 {t('deixado de lado')}
             </span>
             <span className="flex items-center gap-2">
-                <RereadMark className="text-[13px] text-link" />
+                <RereadMark className="text-caption text-link" />
                 {t('releitura')}
             </span>
         </div>
@@ -104,7 +104,7 @@ export function DateRange({ reading }: { reading: TimelineReading }) {
     const isLive = isOngoing(reading);
 
     return (
-        <span className="flex items-baseline gap-2 font-mono text-[13px] font-medium">
+        <span className="flex items-baseline gap-2 font-mono text-caption font-medium">
             <span>{shortDate(reading.started_at)}</span>
             <span className="text-accent">→</span>
             <span className={cn(isLive && 'text-link')}>
@@ -121,14 +121,14 @@ export function ReadingTag({ reading }: { reading: TimelineReading }) {
 
     if (reading.status === 'abandoned') {
         return (
-            <span className="text-[11px] font-bold text-warn">
+            <span className="text-label font-bold text-warn">
                 {t('deixado de lado')}
             </span>
         );
     }
 
     return reading.is_reread ? (
-        <span className="text-[11px] font-bold text-link">
+        <span className="text-label font-bold text-link">
             ↻ {t('releitura')}
         </span>
     ) : null;

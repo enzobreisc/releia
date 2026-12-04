@@ -48,18 +48,18 @@ export function PriceEditor({
                     placeholder={t('34,90')}
                     inputMode="decimal"
                     autoFocus
-                    className="h-10 w-24 font-mono"
+                    className="w-24 font-mono"
                 />
                 <Button
                     type="submit"
-                    variant="ghost"
+                    variant="secondary"
+                    size="sm"
                     disabled={form.processing}
-                    className="h-10 px-4 text-[13px]"
                 >
                     {t('Salvar')}
                 </Button>
                 {form.errors.estimated_price && (
-                    <span className="text-xs font-semibold text-danger">
+                    <span className="text-caption font-semibold text-danger">
                         {form.errors.estimated_price}
                     </span>
                 )}
@@ -78,7 +78,7 @@ export function PriceEditor({
                 className,
             )}
         >
-            <span className="text-lg font-extrabold">
+            <span className="font-display text-title font-extrabold">
                 {item.estimated_price_cents === null
                     ? t('sem preço')
                     : formatBRL(item.estimated_price_cents)}
@@ -86,7 +86,7 @@ export function PriceEditor({
             {item.price_checked_on && (
                 <span
                     className={cn(
-                        'flex items-center gap-1 font-mono text-[11px]',
+                        'flex items-center gap-1 font-mono text-label',
                         item.price_stale ? 'text-warn' : 'text-muted',
                     )}
                 >

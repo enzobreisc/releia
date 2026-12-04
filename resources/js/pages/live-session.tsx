@@ -59,7 +59,7 @@ export default function LiveSession({
                 <BookCover
                     src={reading.cover_url}
                     title={reading.title}
-                    className="w-[clamp(10rem,22vw,20rem)] rounded-[10px] shadow-hero"
+                    className="w-[clamp(10rem,22vw,20rem)] rounded-xs shadow-hero"
                 />
 
                 <SessionPanel

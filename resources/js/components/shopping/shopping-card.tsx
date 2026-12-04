@@ -40,7 +40,7 @@ export function ShoppingCard({
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'absolute bottom-2 left-2 flex size-6 items-center justify-center rounded-[7px] text-xs font-extrabold',
+                            'absolute bottom-2 left-2 flex size-6 items-center justify-center rounded-xs text-caption font-extrabold',
                             isSelected
                                 ? 'bg-text text-bg'
                                 : 'bg-bg/80 opacity-0 inset-ring-[1.5px] inset-ring-strong group-hover:opacity-100 group-focus-visible:opacity-100',
@@ -55,10 +55,10 @@ export function ShoppingCard({
                 />
             </div>
             <div className="flex min-w-0 flex-col gap-0.75">
-                <span className="line-clamp-2 text-sm leading-tight font-bold">
+                <span className="line-clamp-2 text-body leading-tight font-bold">
                     {item.title}
                 </span>
-                <span className="truncate text-[13px] font-medium text-muted">
+                <span className="truncate text-caption font-medium text-muted">
                     {item.author || t('Autor não informado')} ·{' '}
                     {item.store_label}
                 </span>

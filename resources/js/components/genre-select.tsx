@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
+import { Input } from '@/components/form';
 import { cn } from '@/lib/utils';
 
 function fold(text: string): string {
@@ -106,7 +107,7 @@ export function GenreSelect({
 
     return (
         <div ref={root} className="relative">
-            <input
+            <Input
                 role="combobox"
                 aria-expanded={open}
                 aria-controls={`${id}-list`}
@@ -129,10 +130,7 @@ export function GenreSelect({
                     setOpen(true);
                 }}
                 onKeyDown={onKeyDown}
-                className={cn(
-                    'h-11 w-full rounded-full border-0 bg-surface px-4.5 pr-10 text-sm font-semibold text-text inset-ring inset-ring-border placeholder:font-medium placeholder:text-faint focus:inset-ring-primary focus:outline-none',
-                    className,
-                )}
+                className={cn('pr-10', className)}
             />
             <button
                 type="button"
@@ -152,7 +150,7 @@ export function GenreSelect({
                     className="absolute top-full right-0 left-0 z-60 mt-1.5 max-h-60 overflow-y-auto overscroll-contain rounded-md bg-elevated p-1.5 shadow-float inset-ring inset-ring-strong"
                 >
                     {options.length === 0 && (
-                        <li className="px-3 py-2 text-xs text-muted">
+                        <li className="px-3 py-2 text-caption text-muted">
                             {shownValue.trim()
                                 ? t(
                                       'Nenhum gênero com “:genre”. Fica como você digitou.',
@@ -173,7 +171,7 @@ export function GenreSelect({
                             }}
                             onMouseEnter={() => setActive(index)}
                             className={cn(
-                                'flex cursor-pointer items-center justify-between rounded-sm px-3 py-2 text-sm font-semibold text-text',
+                                'flex cursor-pointer items-center justify-between rounded-sm px-3 py-2 text-body font-semibold text-text',
                                 index === active && 'bg-active',
                             )}
                         >

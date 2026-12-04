@@ -1,3 +1,4 @@
+import { Chip } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RequestFilters } from '@/types';
 
@@ -9,16 +10,13 @@ export function RequestTags({ filters }: { filters: RequestFilters }) {
 
     return (
         <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[13px] font-bold text-secondary">
+            <p className="text-caption font-bold text-secondary">
                 {t('Entendi:')}
             </p>
             {tags.map((tag) => (
-                <span
-                    key={tag.key}
-                    className="inline-flex h-7.5 items-center rounded-full bg-elevated px-3 text-[13px] font-bold text-link"
-                >
+                <Chip key={tag.key} tone="accent">
                     {tag.label}
-                </span>
+                </Chip>
             ))}
         </div>
     );

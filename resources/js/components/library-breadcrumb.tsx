@@ -8,7 +8,7 @@ export function LibraryBreadcrumb({ current }: { current: string }) {
     return (
         <Link
             href={libraryIndex.url()}
-            className="-mb-3 self-start text-[13px] font-semibold text-secondary hover:text-text"
+            className="-mb-3 self-start text-caption font-semibold text-secondary hover:text-text"
         >
             {t('Biblioteca')}
             <span className="text-muted"> / {current}</span>

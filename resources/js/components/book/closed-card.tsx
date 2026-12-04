@@ -30,7 +30,7 @@ export function ClosedCard({
         <section
             className={cardClass(
                 cn(
-                    'flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg px-6 py-5',
+                    'flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md px-6 py-5',
                     tone === 'abandoned' && 'inset-ring-warn-line',
                 ),
             )}
@@ -40,19 +40,19 @@ export function ClosedCard({
                     aria-hidden="true"
                     className={cn('size-1.5 rounded-full', STATUS_DOT[tone])}
                 />
-                <span className="text-[15px] font-extrabold">{title}</span>
+                <span className="text-body font-extrabold">{title}</span>
             </div>
             <button
                 type="button"
                 onClick={onEditDates}
                 title={t('Editar datas')}
-                className="font-mono text-[13px] text-secondary hover:text-text"
+                className="font-mono text-caption text-secondary hover:text-text"
             >
                 {reading.started_at ? shortDate(reading.started_at) : '—'} →{' '}
                 {reading.finished_at ? shortDate(reading.finished_at) : '—'}{' '}
                 <span className="text-link">✎</span>
             </button>
-            <span className="font-mono text-[13px] text-muted">
+            <span className="text-caption text-muted">
                 {details.join(' · ')}
             </span>
             {extra}

@@ -10,7 +10,7 @@ import { useShellCopy } from './use-shell-copy';
 
 const TOP_LINK_CLASS =
     'inline-flex h-9 items-center rounded-full px-3.5 text-[13px] font-bold text-secondary hover:bg-active hover:text-text';
-const DOWNLOAD_CLASS = buttonClass('primary', 'h-9 px-4 text-[13px]');
+const DOWNLOAD_CLASS = buttonClass({ variant: 'primary', size: 'sm' });
 
 export function DemoTopBar() {
     const copy = useShellCopy().topBar;

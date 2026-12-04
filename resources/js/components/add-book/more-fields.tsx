@@ -21,7 +21,7 @@ export function MoreFieldsSection({
                 type="button"
                 onClick={onToggle}
                 aria-expanded={expanded}
-                className="self-start text-[13px] font-bold text-link hover:text-text"
+                className="self-start text-caption font-bold text-link hover:text-text"
             >
                 {expanded ? '−' : '+'}{' '}
                 {t('editora, ano, série, ISBN e descrição')}

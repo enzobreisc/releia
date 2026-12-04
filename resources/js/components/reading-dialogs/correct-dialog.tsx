@@ -3,8 +3,8 @@ import { Dialog, DialogList } from '@/components/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { reopen } from '@/routes/readings';
 import type { ReadingHistory } from '@/types';
+import { Button } from '@/components/form';
 import { CancelButton } from './cancel-button';
-import { DangerButton } from './danger-button';
 import { requestOptions } from './request-options';
 
 /** Fix: the only path that clears the end date. */
@@ -19,8 +19,30 @@ export function CorrectDialog({
     const year = reading.finished_at?.slice(0, 4);
 
     return (
-        <Dialog title={`## ${t('desmarcar como lido?')}`} onClose={onClose}>
-            <p className="text-sm leading-relaxed text-secondary">
+        <Dialog
+            title={`## ${t('desmarcar como lido?')}`}
+            onClose={onClose}
+            footer={
+                <>
+                    <CancelButton autoFocus onClick={onClose} />
+                    <Button
+                        onClick={() =>
+                            router.post(
+                                reopen(reading.id).url,
+                                {},
+                                {
+                                    ...requestOptions,
+                                    onSuccess: onClose,
+                                },
+                            )
+                        }
+                    >
+                        {t('Desmarcar como lido')}
+                    </Button>
+                </>
+            }
+        >
+            <p className="text-body text-secondary">
                 {t('A leitura volta para Lendo, na p. :page. Isto apaga:', {
                     page: reading.current_page,
                 })}
@@ -37,28 +59,11 @@ export function CorrectDialog({
                     }),
                 ]}
             />
-            <p className="text-xs text-muted">
+            <p className="text-caption text-muted">
                 {t(
                     'Nota, resenha e sessões continuam. Para ler o livro outra vez, use "Ler de novo".',
                 )}
             </p>
-            <div className="flex justify-end gap-2">
-                <CancelButton autoFocus onClick={onClose} />
-                <DangerButton
-                    onClick={() =>
-                        router.post(
-                            reopen(reading.id).url,
-                            {},
-                            {
-                                ...requestOptions,
-                                onSuccess: onClose,
-                            },
-                        )
-                    }
-                >
-                    {t('Desmarcar como lido')}
-                </DangerButton>
-            </div>
         </Dialog>
     );
 }

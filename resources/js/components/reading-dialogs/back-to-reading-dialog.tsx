@@ -28,8 +28,9 @@ export function BackToReadingDialog({
         <Dialog
             title={`## ${t('voltar a ler :title?', { title })}`}
             onClose={onClose}
+            footer={<CancelButton onClick={onClose} />}
         >
-            <p className="text-sm leading-relaxed text-secondary">
+            <p className="text-body text-secondary">
                 {reading.finished_at
                     ? t(
                           'Você terminou este livro em :date. O que quer fazer?',
@@ -62,9 +63,6 @@ export function BackToReadingDialog({
                 )}
                 onClick={onCorrect}
             />
-            <div className="flex justify-end">
-                <CancelButton onClick={onClose} />
-            </div>
         </Dialog>
     );
 }

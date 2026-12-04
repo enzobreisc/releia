@@ -54,7 +54,7 @@ export function SearchPanel({
                 <button
                     type="button"
                     onClick={onManual}
-                    className="self-start text-[13px] font-bold text-link hover:text-text"
+                    className="self-start text-caption font-bold text-link hover:text-text"
                 >
                     {t('Não achou? Cadastrar à mão')}
                 </button>

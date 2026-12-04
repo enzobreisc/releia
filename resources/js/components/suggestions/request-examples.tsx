@@ -1,3 +1,4 @@
+import { buttonClass } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { REQUEST_EXAMPLES } from './request-constants';
 
@@ -18,7 +19,10 @@ export function RequestExamples({
                     type="button"
                     disabled={isDisabled}
                     onClick={() => onPick(example)}
-                    className="h-9 rounded-full px-3.5 text-[13px] font-semibold text-secondary inset-ring inset-ring-strong hover:bg-elevated disabled:opacity-60"
+                    className={buttonClass({
+                        variant: 'secondary',
+                        size: 'sm',
+                    })}
                 >
                     {t(example)}
                 </button>

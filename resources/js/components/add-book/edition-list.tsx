@@ -27,7 +27,7 @@ export function EditionList({
 
     if (editions === null) {
         return (
-            <p className="px-4 pb-3 font-mono text-xs text-muted">
+            <p className="px-4 pb-3 text-caption text-muted">
                 {t('carregando edições…')}
             </p>
         );
@@ -35,7 +35,7 @@ export function EditionList({
 
     if (editions.length === 0) {
         return (
-            <p className="px-4 pb-3 text-sm text-muted">
+            <p className="px-4 pb-3 text-body text-muted">
                 {publisher
                     ? t('Nenhuma edição com ISBN da editora ":publisher".', {
                           publisher,
@@ -69,7 +69,7 @@ export function EditionList({
                     <button
                         type="button"
                         onClick={() => setShowAll(true)}
-                        className="py-2.5 text-[13px] font-bold text-secondary hover:text-text"
+                        className="py-2.5 text-caption font-bold text-secondary hover:text-text"
                     >
                         {t('+ Mostrar :editions de outros países', {
                             editions: plural(foreign, 'edição', 'edições'),
@@ -82,7 +82,7 @@ export function EditionList({
                     <button
                         type="button"
                         onClick={() => setExpanded(true)}
-                        className="py-2.5 text-[13px] font-bold text-secondary hover:text-text"
+                        className="py-2.5 text-caption font-bold text-secondary hover:text-text"
                     >
                         {t('+ Mostrar mais :count', { count: more })}
                     </button>
@@ -115,7 +115,7 @@ function EditionItem({
                     className="flex items-center gap-3 border-t py-2.5 hover:bg-active"
                 >
                     <EditionLabel edition={edition} meta={meta} />
-                    <span className="font-mono text-[11px] text-link">
+                    <span className="text-label text-link">
                         {t('na biblioteca')}
                     </span>
                 </Link>

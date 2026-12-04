@@ -40,13 +40,11 @@ function Fact({
 }) {
     return (
         <div className="flex min-w-0 flex-col gap-1.5 rounded-md bg-white/3 p-4.5 inset-ring inset-ring-border">
-            <span className="text-xs font-bold text-muted">{label}</span>
-            <span className="text-[22px] font-extrabold tracking-tight break-words">
+            <span className="text-caption font-bold text-muted">{label}</span>
+            <span className="font-display text-heading font-extrabold break-words">
                 {value}
             </span>
-            {note && (
-                <span className="font-mono text-[11px] text-muted">{note}</span>
-            )}
+            {note && <span className="text-label text-muted">{note}</span>}
         </div>
     );
 }
@@ -139,7 +137,7 @@ export default function Wrapped({
             />
 
             {exportError && (
-                <p role="alert" className="text-sm text-danger">
+                <p role="alert" className="text-body text-danger">
                     {exportError}
                 </p>
             )}
@@ -147,7 +145,7 @@ export default function Wrapped({
             <article
                 ref={exportRef}
                 aria-label={t('seu ano em livros')}
-                className="relative flex flex-col gap-10 overflow-hidden rounded-[28px] bg-surface p-[clamp(28px,4vw,56px)] inset-ring inset-ring-strong"
+                className="relative flex flex-col gap-10 overflow-hidden rounded-md bg-surface p-[clamp(28px,4vw,56px)] inset-ring inset-ring-strong"
             >
                 <div
                     aria-hidden="true"
@@ -156,16 +154,16 @@ export default function Wrapped({
                     {DECORATION_LEVELS.map((level, index) => (
                         <span
                             key={index}
-                            className={`h-11 rounded-[9px] ${DECORATION_CLASSES[level]}`}
+                            className={`h-11 rounded-xs ${DECORATION_CLASSES[level]}`}
                         />
                     ))}
                 </div>
 
                 <div className="relative flex max-w-190 flex-col gap-3.5">
-                    <span className="text-xs font-extrabold tracking-widest text-muted uppercase">
+                    <span className="section-label">
                         releia · {t('seu ano em livros')} · {year}
                     </span>
-                    <p className="text-[clamp(40px,5vw,68px)] leading-[0.98] font-extrabold tracking-[-0.045em]">
+                    <p className="font-display text-display font-extrabold">
                         {t('Você leu')}{' '}
                         <span className="text-link">
                             {plural(summary.books_read, 'livro', 'livros')}
@@ -242,7 +240,7 @@ export default function Wrapped({
                         {t('seus 5 melhores do ano (pela nota)')}
                     </SectionTitle>
                     {top.length === 0 ? (
-                        <p className="text-sm text-muted">
+                        <p className="text-body text-muted">
                             {t('Nenhum livro avaliado neste ano.')}
                         </p>
                     ) : (
@@ -260,16 +258,16 @@ export default function Wrapped({
                                         />
                                         <span
                                             aria-hidden="true"
-                                            className="absolute top-2 left-2.5 text-[34px] leading-none font-extrabold tracking-tighter text-text/90 [text-shadow:0_2px_12px_rgb(0_0_0/0.8)]"
+                                            className="absolute top-2 left-2.5 font-display text-display leading-none font-extrabold text-text/90 [text-shadow:0_2px_12px_rgb(0_0_0/0.8)]"
                                         >
                                             {index + 1}
                                         </span>
                                     </div>
                                     <span className="flex flex-col gap-0.5">
-                                        <span className="text-sm font-extrabold">
+                                        <span className="text-body font-extrabold">
                                             {reading.title}
                                         </span>
-                                        <span className="font-mono text-[11px] text-muted">
+                                        <span className="text-label text-muted">
                                             {t(':position · nota :rating', {
                                                 position: ordinal(index + 1),
                                                 rating: reading.rating ?? '',

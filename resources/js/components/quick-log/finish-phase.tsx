@@ -38,7 +38,7 @@ export function FinishPhase({
                 {t('sessão de :minutes min', { minutes: session.minutes })}
             </SectionTitle>
             <div className="flex flex-col gap-2">
-                <span className="text-xs font-bold text-muted in-data-mobile:text-sm">
+                <span className="text-caption font-bold text-muted in-data-mobile:text-body">
                     {t('parei na página')}
                 </span>
                 <div className="flex items-center gap-2.5">
@@ -46,7 +46,7 @@ export function FinishPhase({
                         label={t('Página anterior')}
                         onClick={() => session.moveTo(session.pageTo - 1)}
                         disabled={session.isAtFirstPage}
-                        className="size-12 text-xl in-data-mobile:size-14"
+                        className="size-12 font-display text-title in-data-mobile:size-14"
                     >
                         −
                     </IconButton>
@@ -65,11 +65,11 @@ export function FinishPhase({
                             aria-label={t('parei na página')}
                             className={cn(
                                 pageInputClass,
-                                'text-[56px] in-data-mobile:text-[72px]',
+                                'font-display text-hero',
                             )}
                         />
                         {book.pages !== null && (
-                            <span className="shrink-0 text-base font-bold text-faint">
+                            <span className="shrink-0 text-body font-bold text-faint">
                                 {t('de :pages', { pages: book.pages })}
                             </span>
                         )}
@@ -78,7 +78,7 @@ export function FinishPhase({
                         label={t('Próxima página')}
                         onClick={() => session.moveTo(session.pageTo + 1)}
                         disabled={session.isAtLastPage}
-                        className="size-12 text-xl in-data-mobile:size-14"
+                        className="size-12 font-display text-title in-data-mobile:size-14"
                     >
                         +
                     </IconButton>
@@ -87,11 +87,11 @@ export function FinishPhase({
                     {PAGE_JUMPS.map((pages) => (
                         <Button
                             key={pages}
-                            variant="ghost"
+                            variant="secondary"
+                            size="sm"
                             onClick={() =>
                                 session.moveTo(session.pageTo + pages)
                             }
-                            className="h-8 px-3 font-mono text-xs in-data-mobile:h-10 in-data-mobile:px-4 in-data-mobile:text-sm"
                         >
                             +{pages}
                         </Button>
@@ -100,7 +100,7 @@ export function FinishPhase({
             </div>
             <div
                 className={cardClass(
-                    'flex justify-between rounded-sm px-3.5 py-3 font-mono text-xs in-data-mobile:text-sm text-secondary',
+                    'flex justify-between rounded-sm px-3.5 py-3 font-mono text-caption in-data-mobile:text-body text-secondary',
                 )}
             >
                 <span>{t(':pages págs', { pages: session.gained })}</span>
@@ -110,18 +110,19 @@ export function FinishPhase({
                 </span>
             </div>
             {session.pageError && (
-                <p className="text-center text-xs font-semibold text-danger in-data-mobile:text-sm">
+                <p className="text-center text-caption font-semibold text-danger in-data-mobile:text-body">
                     {session.pageError}
                 </p>
             )}
 
             <Button
                 type="submit"
+                size="lg"
                 disabled={session.isSaveDisabled}
-                className="mt-auto h-12 in-data-mobile:h-14 in-data-mobile:text-base"
+                className="mt-auto"
             >
                 {session.isProcessing ? t('Salvando…') : t('Salvar sessão')}
-                <span className="font-mono text-[11px] font-medium opacity-60 in-data-mobile:hidden">
+                <span className="text-label font-medium opacity-60 in-data-mobile:hidden">
                     ↵
                 </span>
             </Button>
@@ -129,7 +130,7 @@ export function FinishPhase({
                 <button
                     type="button"
                     onClick={resumeReading}
-                    className="h-9 text-[13px] font-bold text-link hover:underline in-data-mobile:h-11 in-data-mobile:text-sm"
+                    className="h-9 text-caption font-bold text-link hover:underline in-data-mobile:h-11 in-data-mobile:text-body"
                 >
                     {t('voltar a ler')}
                 </button>

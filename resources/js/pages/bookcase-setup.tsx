@@ -59,12 +59,12 @@ export default function BookcaseSetup({
                     {setup.step === 'grouping' ? (
                         <Link
                             href={libraryIndex.url()}
-                            className={buttonClass('ghost')}
+                            className={buttonClass({ variant: 'secondary' })}
                         >
                             {t('Cancelar')}
                         </Link>
                     ) : (
-                        <Button variant="ghost" onClick={setup.goBack}>
+                        <Button variant="secondary" onClick={setup.goBack}>
                             {t('Voltar')}
                         </Button>
                     )}

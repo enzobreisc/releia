@@ -26,13 +26,13 @@ export function LookupSuggestions({
         <>
             {diffs.length > 0 && (
                 <div className="flex flex-col gap-2 rounded-md bg-active p-4 inset-ring inset-ring-primary">
-                    <span className="text-[13px] font-semibold">
+                    <span className="text-caption font-semibold">
                         {t('A fonte tem dados diferentes')}
                     </span>
                     {diffs.map((diff) => (
                         <label
                             key={diff.key}
-                            className="grid grid-cols-[18px_72px_minmax(0,1fr)] items-start gap-2 text-xs"
+                            className="grid grid-cols-[18px_72px_minmax(0,1fr)] items-start gap-2 text-caption"
                         >
                             <input
                                 type="checkbox"
@@ -52,26 +52,22 @@ export function LookupSuggestions({
                         </label>
                     ))}
                     <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-muted">
+                        <span className="text-label text-muted">
                             {t('Só aplica o marcado. Nada muda sem salvar.')}
                         </span>
-                        <Button
-                            variant="ghost"
-                            onClick={onApply}
-                            className="h-8 px-3 text-xs"
-                        >
+                        <Button variant="secondary" size="sm" onClick={onApply}>
                             {t('Aplicar')}
                         </Button>
                     </div>
                 </div>
             )}
             {lookup === null && !searching && !dismissed && (
-                <p className="text-xs text-muted">
+                <p className="text-caption text-muted">
                     {t('Nada encontrado para este ISBN.')}
                 </p>
             )}
             {lookup && diffs.length === 0 && !dismissed && (
-                <p className="text-xs text-muted">
+                <p className="text-caption text-muted">
                     {t('A fonte não tem nada diferente do que está aqui.')}
                 </p>
             )}

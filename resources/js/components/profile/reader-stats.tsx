@@ -35,10 +35,10 @@ export function ReaderStats({ totals }: { totals: ReaderTotals }) {
                     title={stat.title}
                     className={cardClass('rounded-sm p-3.5')}
                 >
-                    <dt className="text-[11px] font-bold text-muted">
+                    <dt className="text-label font-bold text-muted">
                         {stat.label}
                     </dt>
-                    <dd className="mt-1 text-2xl font-extrabold">
+                    <dd className="mt-1 font-display text-heading font-extrabold">
                         {stat.value}
                     </dd>
                 </div>

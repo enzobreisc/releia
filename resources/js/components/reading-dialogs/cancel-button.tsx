@@ -11,12 +11,7 @@ export function CancelButton({
     const { t } = useTranslation();
 
     return (
-        <Button
-            variant="ghost"
-            autoFocus={autoFocus}
-            onClick={onClick}
-            className="h-10 bg-elevated text-[13px]"
-        >
+        <Button variant="secondary" autoFocus={autoFocus} onClick={onClick}>
             {t('Cancelar')}
         </Button>
     );

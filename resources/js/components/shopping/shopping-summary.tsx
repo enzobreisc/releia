@@ -25,15 +25,15 @@ export function ShoppingSummary({
         <section
             aria-label={t('Resumo')}
             className={cardClass(
-                'flex flex-wrap items-center gap-6 rounded-lg p-6',
+                'flex flex-wrap items-center gap-6 rounded-md p-6',
             )}
         >
             <div className="flex flex-[1_1_260px] flex-col gap-1.5">
                 <SectionTitle>{t('Lista de compras')}</SectionTitle>
-                <span className="text-5xl leading-none font-extrabold tracking-tighter">
+                <span className="font-display text-display leading-none font-extrabold">
                     {formatBRL(totals.pending_cents)}
                 </span>
-                <span className="text-sm font-semibold text-muted">
+                <span className="text-body font-semibold text-muted">
                     {t(':items por comprar', {
                         items: plural(totals.pending_count, 'item', 'itens'),
                     })}
@@ -50,20 +50,16 @@ export function ShoppingSummary({
                     )
                 }
                 title={t('Clique para alternar')}
-                className="flex flex-col items-start gap-1 rounded-[16px] bg-bg px-4.5 py-3.5 text-left inset-ring inset-ring-strong hover:bg-surface"
+                className="flex flex-col items-start gap-1 rounded-md bg-bg px-4.5 py-3.5 text-left inset-ring inset-ring-strong hover:bg-surface"
             >
-                <span className="text-xs font-bold text-muted">
+                <span className="text-caption font-bold text-muted">
                     {t('ao comprar:')}
                 </span>
-                <span className="text-[15px] font-extrabold">
+                <span className="text-body font-extrabold">
                     {queueOnBuy ? t('quero ler + fila') : t('só quero ler')}
                 </span>
             </button>
-            <Button
-                aria-expanded={isAdding}
-                onClick={onToggleAdding}
-                className="h-11 px-5.5"
-            >
+            <Button aria-expanded={isAdding} onClick={onToggleAdding}>
                 <PlusIcon />
                 {t('Adicionar item')}
             </Button>

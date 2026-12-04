@@ -14,7 +14,7 @@ export function AuthorsField({ form }: { form: EditorForm }) {
                 {form.data.authors.map((name, index) => (
                     <span
                         key={`${index}:${name}`}
-                        className="inline-flex h-7 items-center gap-1.5 rounded-full bg-elevated pr-1 pl-2.5 text-[13px] text-text"
+                        className="inline-flex h-7 items-center gap-1.5 rounded-full bg-elevated pr-1 pl-2.5 text-caption text-text"
                     >
                         {name}
                         <button
@@ -45,7 +45,7 @@ export function AuthorsField({ form }: { form: EditorForm }) {
                             : t('Nome do autor')
                     }
                     aria-label={t('Adicionar autor')}
-                    className="h-7 min-w-24 flex-1 bg-transparent text-[13px] text-text outline-none placeholder:text-faint"
+                    className="h-7 min-w-24 flex-1 bg-transparent text-caption text-text outline-none placeholder:text-faint"
                 />
             </span>
         </Field>

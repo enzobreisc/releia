@@ -39,6 +39,27 @@ export function FinishDialog({
         <Dialog
             title={`## ${t('terminou :title', { title })}`}
             onClose={onClose}
+            footer={
+                <>
+                    <Button
+                        variant="secondary"
+                        onClick={skip}
+                        disabled={form.processing}
+                    >
+                        {t('Pular')}
+                    </Button>
+                    <Button
+                        autoFocus
+                        onClick={save}
+                        disabled={form.processing || clientError !== null}
+                    >
+                        {form.processing ? t('Salvando…') : t('Salvar')}
+                        <span className="text-label opacity-85 max-md:hidden">
+                            ⌘↵
+                        </span>
+                    </Button>
+                </>
+            }
         >
             <FinishStats
                 reading={reading}
@@ -48,7 +69,9 @@ export function FinishDialog({
             />
 
             <div className="flex flex-col gap-1.5">
-                <span className="text-xs text-muted">{t('Terminou em')}</span>
+                <span className="text-caption text-muted">
+                    {t('Terminou em')}
+                </span>
                 <div className="flex flex-wrap gap-1.5">
                     <Chip
                         label={t('hoje')}
@@ -85,28 +108,28 @@ export function FinishDialog({
                     />
                 )}
                 {undated && (
-                    <span className="text-[11px] text-faint">
+                    <span className="text-label text-faint">
                         {t(
                             'Fica como lido, mas não entra nas estatísticas por período nem na meta do ano.',
                         )}
                     </span>
                 )}
                 {(clientError ?? form.errors.finished_on) && (
-                    <span role="alert" className="text-xs text-danger">
+                    <span role="alert" className="text-caption text-danger">
                         {clientError ?? form.errors.finished_on}
                     </span>
                 )}
             </div>
 
             <div className="flex flex-col gap-1">
-                <span className="text-xs text-muted">{t('Sua nota')}</span>
+                <span className="text-caption text-muted">{t('Sua nota')}</span>
                 <StarRating
                     value={form.data.rating || null}
                     onChange={(value) => form.setData('rating', value ?? 0)}
                 />
             </div>
 
-            <label className="flex flex-col gap-1.5 text-xs text-muted">
+            <label className="flex flex-col gap-1.5 text-caption text-muted">
                 {t('Em uma linha (opcional)')}
                 <Input
                     value={form.data.line}
@@ -115,34 +138,14 @@ export function FinishDialog({
                         form.setData('line', event.target.value)
                     }
                     placeholder={t('O que ficou do livro?')}
-                    className="h-10.5 bg-bg text-sm"
+                    className="h-10.5 bg-bg text-body"
                 />
-                <span className="text-[11px] text-faint">
+                <span className="text-label text-faint">
                     {t(
                         'Vira o começo da resenha. A resenha completa fica na aba Resenha.',
                     )}
                 </span>
             </label>
-
-            <div className="flex items-center justify-between gap-2">
-                <Button
-                    variant="ghost"
-                    onClick={skip}
-                    disabled={form.processing}
-                    className="h-10 border-transparent bg-transparent text-[13px] text-muted"
-                >
-                    {t('Pular')}
-                </Button>
-                <Button
-                    autoFocus
-                    onClick={save}
-                    disabled={form.processing || clientError !== null}
-                    className="h-10 text-[13px]"
-                >
-                    {form.processing ? t('Salvando…') : t('Salvar')}
-                    <span className="font-mono text-[11px] opacity-85">⌘↵</span>
-                </Button>
-            </div>
         </Dialog>
     );
 }

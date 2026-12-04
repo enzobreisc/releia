@@ -28,7 +28,7 @@ export function PagesGenreFields({ form, genres }: PagesGenreFieldsProps) {
                     className="min-w-0 font-mono"
                 />
             </Field>
-            <div className="flex flex-[2_1_0] flex-col gap-1.5 text-xs font-bold text-muted">
+            <div className="flex flex-[2_1_0] flex-col gap-1.5 text-caption font-bold text-muted">
                 <span>{t('Gênero')}</span>
                 <GenreSelect
                     value={form.data.genre}
@@ -36,7 +36,7 @@ export function PagesGenreFields({ form, genres }: PagesGenreFieldsProps) {
                     genres={genres}
                 />
                 {form.errors.genre && (
-                    <span className="text-xs font-semibold text-danger">
+                    <span className="text-caption font-semibold text-danger">
                         {form.errors.genre}
                     </span>
                 )}

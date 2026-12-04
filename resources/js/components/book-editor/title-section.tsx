@@ -25,10 +25,10 @@ export function TitleSection({
                     className="w-24"
                 />
                 <Button
-                    variant="ghost"
+                    variant="secondary"
+                    size="sm"
                     onClick={onToggleCover}
                     aria-expanded={coverOpen}
-                    className="h-8 px-3 text-xs text-link"
                 >
                     {t('Trocar capa')}
                 </Button>
@@ -41,7 +41,7 @@ export function TitleSection({
                         onChange={(event) =>
                             form.setData('title', event.target.value)
                         }
-                        className="h-10 bg-bg font-semibold"
+                        className="font-semibold"
                     />
                 </Field>
                 <Field label={t('Subtítulo')} error={form.errors.subtitle}>
@@ -51,7 +51,6 @@ export function TitleSection({
                         onChange={(event) =>
                             form.setData('subtitle', event.target.value)
                         }
-                        className="h-10 bg-bg text-sm"
                     />
                 </Field>
             </div>

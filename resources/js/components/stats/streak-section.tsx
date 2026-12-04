@@ -17,7 +17,7 @@ export function StreakSection({
         <StatsCard>
             <div className="flex flex-wrap items-baseline justify-between gap-2.5">
                 <SectionTitle>{t('dias em que você leu')}</SectionTitle>
-                <span className="text-[13px] font-semibold text-muted">
+                <span className="text-caption font-semibold text-muted">
                     {t('Maior sequência:')}{' '}
                     <span className="text-text">
                         {plural(streak.longest, 'dia', 'dias')}

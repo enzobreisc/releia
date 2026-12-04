@@ -20,7 +20,7 @@ export function SelectCheckbox({
             aria-label={t('Selecionar :title', { title })}
             onClick={onToggle}
             className={cn(
-                'size-6.5 shrink-0 rounded-[8px] text-sm font-extrabold text-bg inset-ring-[1.5px]',
+                'size-6.5 shrink-0 rounded-xs text-body font-extrabold text-bg inset-ring-[1.5px]',
                 isSelected
                     ? 'bg-text inset-ring-text'
                     : 'bg-transparent inset-ring-strong hover:inset-ring-secondary',

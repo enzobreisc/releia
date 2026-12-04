@@ -14,7 +14,7 @@ export function DiscardButton() {
             onClick={() => (confirming ? discardTimer() : setConfirming(true))}
             onBlur={() => setConfirming(false)}
             className={cn(
-                'h-9 text-[13px] font-bold in-data-mobile:h-11 in-data-mobile:text-sm',
+                'h-9 text-caption font-bold in-data-mobile:h-11 in-data-mobile:text-body',
                 confirming ? 'text-danger' : 'text-muted hover:text-text',
             )}
         >

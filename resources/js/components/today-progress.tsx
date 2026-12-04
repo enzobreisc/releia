@@ -73,7 +73,7 @@ export function TodayProgress({
             <div className="flex justify-between gap-3">
                 <span
                     className={cn(
-                        'text-[13px] font-semibold text-secondary',
+                        'text-caption font-semibold text-secondary',
                         isGoalReached && 'text-link',
                     )}
                 >
@@ -81,7 +81,7 @@ export function TodayProgress({
                         ? averageComparison(referencePages)
                         : goalComparison(dailyGoal)}
                 </span>
-                <span className="font-mono text-xs text-muted">
+                <span className="text-caption text-muted">
                     {dailyGoal === null
                         ? t('média :average', {
                               average: Math.round(referencePages),

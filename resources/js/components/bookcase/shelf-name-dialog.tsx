@@ -5,6 +5,7 @@ import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { store, update } from '@/routes/bookshelves';
 
+const SHELF_NAME_FORM_ID = 'shelf-name-form';
 const MAX_NAME_LENGTH = 60;
 
 export function ShelfNameDialog({
@@ -36,8 +37,26 @@ export function ShelfNameDialog({
                 shelf === null ? t('Nova prateleira') : t('Renomear prateleira')
             }
             onClose={onClose}
+            footer={
+                <>
+                    <Button variant="secondary" onClick={onClose}>
+                        {t('Cancelar')}
+                    </Button>
+                    <Button
+                        type="submit"
+                        form={SHELF_NAME_FORM_ID}
+                        disabled={form.processing}
+                    >
+                        {t('Salvar')}
+                    </Button>
+                </>
+            }
         >
-            <form onSubmit={submit} className="flex flex-col gap-4">
+            <form
+                id={SHELF_NAME_FORM_ID}
+                onSubmit={submit}
+                className="flex flex-col gap-4"
+            >
                 <Field label={t('Nome')} error={form.errors.name}>
                     <Input
                         autoFocus
@@ -49,14 +68,6 @@ export function ShelfNameDialog({
                         }
                     />
                 </Field>
-                <div className="flex justify-end gap-2.5">
-                    <Button variant="ghost" onClick={onClose}>
-                        {t('Cancelar')}
-                    </Button>
-                    <Button type="submit" disabled={form.processing}>
-                        {t('Salvar')}
-                    </Button>
-                </div>
             </form>
         </Dialog>
     );

@@ -32,10 +32,10 @@ export function FinishBookPrompt({
             className={cardClass('flex flex-col gap-4 px-6 py-5.5')}
         >
             <div className="flex flex-col gap-1">
-                <p className="text-xl font-extrabold tracking-tight">
+                <p className="font-display text-title font-extrabold">
                     {t('Você chegou à última página de :title.', { title })}
                 </p>
-                <p className="text-sm font-semibold text-secondary">
+                <p className="text-body font-semibold text-secondary">
                     {t(
                         ':pages págs em :time nesta sessão. Quer marcar o livro como terminado?',
                         { pages, time: formatStopwatch(seconds) },
@@ -43,18 +43,13 @@ export function FinishBookPrompt({
                 </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-                <Button
-                    disabled={disabled}
-                    onClick={onFinishBook}
-                    className="h-13 px-6"
-                >
+                <Button disabled={disabled} onClick={onFinishBook}>
                     {t('Terminar sessão e o livro')}
                 </Button>
                 <Button
-                    variant="ghost"
+                    variant="secondary"
                     disabled={disabled}
                     onClick={onFinishSessionOnly}
-                    className="h-13 px-6 font-extrabold"
                 >
                     {t('Só a sessão')}
                 </Button>
@@ -62,7 +57,7 @@ export function FinishBookPrompt({
                 <button
                     type="button"
                     onClick={onBack}
-                    className="h-13 px-3 text-[13px] font-bold text-link hover:underline"
+                    className="h-13 px-3 text-caption font-bold text-link hover:underline"
                 >
                     {t('voltar')}
                 </button>

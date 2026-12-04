@@ -19,7 +19,7 @@ export function LiveSessionPill({ session }: { session: HomeLiveSession }) {
         >
             <span
                 className={cn(
-                    'flex items-center gap-1.75 text-[11px] font-extrabold tracking-widest uppercase',
+                    'flex items-center gap-1.75 section-label',
                     paused ? 'text-secondary' : 'text-accent',
                 )}
             >
@@ -31,16 +31,16 @@ export function LiveSessionPill({ session }: { session: HomeLiveSession }) {
                 />
                 {paused ? t('pausada') : t('lendo')}
             </span>
-            <span className="font-mono text-[15px] font-medium tabular-nums">
+            <span className="font-mono text-body font-medium tabular-nums">
                 {formatStopwatch(seconds)}
             </span>
-            <span className="hidden max-w-48 truncate text-[13px] font-bold text-secondary sm:block">
+            <span className="hidden max-w-48 truncate text-caption font-bold text-secondary sm:block">
                 {session.title}{' '}
                 <span className="font-mono font-normal text-muted">
                     {t('p. :page', { page })}
                 </span>
             </span>
-            <span className="flex h-7.5 items-center rounded-full bg-text px-3.5 text-xs font-extrabold text-bg">
+            <span className="flex h-7.5 items-center rounded-full bg-text px-3.5 text-caption font-extrabold text-bg">
                 {t('Abrir')}
             </span>
         </Link>

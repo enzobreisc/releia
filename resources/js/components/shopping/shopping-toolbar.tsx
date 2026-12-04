@@ -1,10 +1,8 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import { cardClass } from '@/components/card';
 import { Input, Segmented, Select } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TranslationKey } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
 import { index } from '@/routes/shopping';
 import type { StoreOption } from '@/types/queue';
 
@@ -71,44 +69,15 @@ export function ShoppingToolbar({
 
     return (
         <div className="flex flex-wrap items-end justify-between gap-3">
-            <div
-                role="tablist"
-                aria-label={t('Onde comprar')}
-                className={cardClass('flex flex-wrap p-1')}
-            >
-                {[
-                    { value: null, label: t('Todos'), count: allCount },
+            <Segmented
+                label={t('Onde comprar')}
+                value={filters.store ?? ''}
+                onChange={(store) => filterBy({ store: store || null })}
+                options={[
+                    { value: '', label: t('Todos'), count: allCount },
                     ...stores,
-                ].map((store) => {
-                    const isSelected = (filters.store ?? null) === store.value;
-
-                    return (
-                        <button
-                            key={store.label}
-                            type="button"
-                            role="tab"
-                            aria-selected={isSelected}
-                            onClick={() => filterBy({ store: store.value })}
-                            className={cn(
-                                'h-9 rounded-full px-4 text-[13px] font-bold whitespace-nowrap',
-                                isSelected
-                                    ? 'bg-text text-bg'
-                                    : 'text-secondary hover:bg-elevated hover:text-text',
-                            )}
-                        >
-                            {store.label}{' '}
-                            <span
-                                className={cn(
-                                    'font-mono text-[11px] font-normal',
-                                    isSelected ? 'text-bg/70' : 'text-faint',
-                                )}
-                            >
-                                {store.count}
-                            </span>
-                        </button>
-                    );
-                })}
-            </div>
+                ]}
+            />
             <div className="flex flex-wrap items-center gap-2.5">
                 <Input
                     type="search"

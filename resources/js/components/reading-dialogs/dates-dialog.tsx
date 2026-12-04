@@ -10,6 +10,8 @@ import { daysBetween } from './days-between';
 import { EarlySessionsNotice } from './early-sessions-notice';
 import { useReadingDates } from './use-reading-dates';
 
+const DATES_FORM_ID = 'reading-dates-form';
+
 /** Sessions outside the period do not block: the notice offers the fix. */
 export function DatesDialog({
     reading,
@@ -35,10 +37,27 @@ export function DatesDialog({
         <Dialog
             title={`## ${t('datas da :ordinal leitura', { ordinal: ordinal(reading.number, 'feminine') })}`}
             onClose={onClose}
+            footer={
+                <>
+                    <CancelButton onClick={onClose} />
+                    <Button
+                        type="submit"
+                        form={DATES_FORM_ID}
+                        autoFocus
+                        disabled={form.processing || error !== null}
+                    >
+                        {t('Salvar')}
+                    </Button>
+                </>
+            }
         >
-            <form onSubmit={save} className="flex flex-col gap-3.5">
+            <form
+                id={DATES_FORM_ID}
+                onSubmit={save}
+                className="flex flex-col gap-3.5"
+            >
                 <div className="grid grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1.5 text-xs text-muted">
+                    <div className="flex flex-col gap-1.5 text-caption text-muted">
                         {t('Começou em')}
                         <DatePicker
                             aria-label={t('Data de início')}
@@ -49,12 +68,12 @@ export function DatesDialog({
                                 form.setData('started_at', value)
                             }
                             className={cn(
-                                'h-10.5 bg-bg text-sm',
+                                'h-10.5 bg-bg text-body',
                                 earlySessions.length > 0 && 'inset-ring-warn',
                             )}
                         />
                     </div>
-                    <div className="flex flex-col gap-1.5 text-xs text-muted">
+                    <div className="flex flex-col gap-1.5 text-caption text-muted">
                         {t('Terminou em')}
                         <DatePicker
                             aria-label={t('Data de término')}
@@ -65,7 +84,7 @@ export function DatesDialog({
                                 form.setData('finished_at', value)
                             }
                             className={cn(
-                                'h-10.5 bg-bg text-sm',
+                                'h-10.5 bg-bg text-body',
                                 closed && error && 'inset-ring-danger-line',
                             )}
                         />
@@ -73,7 +92,7 @@ export function DatesDialog({
                 </div>
 
                 {canBeUndated && (
-                    <label className="flex items-center gap-2 text-xs text-muted">
+                    <label className="flex items-center gap-2 text-caption text-muted">
                         <input
                             type="checkbox"
                             checked={undated}
@@ -103,7 +122,7 @@ export function DatesDialog({
                 {(error ??
                     form.errors.started_at ??
                     form.errors.finished_at) && (
-                    <span role="alert" className="text-xs text-danger">
+                    <span role="alert" className="text-caption text-danger">
                         {error ??
                             form.errors.started_at ??
                             form.errors.finished_at}
@@ -111,7 +130,7 @@ export function DatesDialog({
                 )}
 
                 {!error && earlySessions.length === 0 && closed && (
-                    <span className="text-xs text-muted">
+                    <span className="text-caption text-muted">
                         {t(':days · :sessions dentro do período', {
                             days: plural(
                                 daysBetween(start, end),
@@ -126,18 +145,6 @@ export function DatesDialog({
                         })}
                     </span>
                 )}
-
-                <div className="flex justify-end gap-2">
-                    <CancelButton onClick={onClose} />
-                    <Button
-                        type="submit"
-                        autoFocus
-                        disabled={form.processing || error !== null}
-                        className="h-10 text-[13px]"
-                    >
-                        {t('Salvar datas')}
-                    </Button>
-                </div>
             </form>
         </Dialog>
     );

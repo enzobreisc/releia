@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { buttonClass } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { store } from '@/routes/queue';
@@ -21,7 +22,7 @@ export function QueueButton({
         <button
             type="button"
             aria-pressed={queued}
-            title={queued ? t('Tirar da fila') : t('Pôr no fim da fila')}
+            title={queued ? t('Remover da fila') : t('Pôr no fim da fila')}
             onClick={() =>
                 queued
                     ? router.delete(removeBook(bookId).url, {
@@ -33,13 +34,11 @@ export function QueueButton({
                           { preserveScroll: true },
                       )
             }
-            className={cn(
-                'h-9 self-start rounded-full px-3.5 text-xs font-bold',
-                queued
-                    ? 'bg-active text-link hover:text-text'
-                    : 'bg-elevated text-secondary inset-ring inset-ring-strong hover:text-text',
-                className,
-            )}
+            className={buttonClass({
+                variant: 'secondary',
+                size: 'sm',
+                className: cn('self-start', className),
+            })}
         >
             {queued
                 ? t('na fila · :position', { position: ordinal(position) })

@@ -11,7 +11,7 @@ import type { ShelfGroupingOption } from '@/types';
 const MAX_NAME_LENGTH = 60;
 const MIN_MERGEABLE_GROUPS = 2;
 const TEXT_ACTION_CLASS =
-    'text-[13px] font-semibold text-link hover:text-text disabled:text-faint';
+    'text-caption font-semibold text-link hover:text-text disabled:text-faint';
 
 export function ShelvesStep({
     grouping,
@@ -81,10 +81,10 @@ export function ShelvesStep({
                             className="flex items-center justify-between gap-4 px-5 py-3.5"
                         >
                             <span className="flex min-w-0 flex-col gap-0.5">
-                                <span className="truncate text-sm font-extrabold">
+                                <span className="truncate text-body font-extrabold">
                                     {merge.name}
                                 </span>
-                                <span className="truncate font-mono text-[11px] text-muted">
+                                <span className="truncate text-label text-muted">
                                     {merge.groupKeys
                                         .map(labelOf)
                                         .join(MERGED_NAME_SEPARATOR)}
@@ -112,7 +112,7 @@ export function ShelvesStep({
                         }
                     />
                 </Field>
-                <p className="font-mono text-xs text-muted">
+                <p className="text-caption text-muted">
                     {t(':shelves · :books no restante', {
                         shelves: plural(
                             setup.drafts.length + 1,

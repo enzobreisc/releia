@@ -27,7 +27,7 @@ export function YearShelf({
             {books.length > 0 ? (
                 <Bookcase sections={[unshelvedSection(books)]} />
             ) : (
-                <p className="font-mono text-xs text-faint">
+                <p className="text-caption text-faint">
                     {t('nenhum livro terminado em :year', { year })}
                 </p>
             )}

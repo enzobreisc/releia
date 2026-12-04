@@ -44,13 +44,13 @@ export function ReviewPanel({
             aria-label={t('Revisar livro')}
             onSubmit={onSubmit}
             className={cardClass(
-                'flex min-w-0 flex-[2_1_340px] flex-col gap-4.5 rounded-lg p-6',
+                'flex min-w-0 flex-[2_1_340px] flex-col gap-4.5 rounded-md p-6',
             )}
         >
             <div className="flex items-baseline justify-between gap-3">
                 <SectionTitle>{t('Revisar livro')}</SectionTitle>
                 {editing && (
-                    <span className="font-mono text-[11px] text-muted">
+                    <span className="text-label text-muted">
                         {form.data.source === MANUAL_SOURCE
                             ? t('manual')
                             : t('fonte: :source', { source: sourceName })}
@@ -83,16 +83,12 @@ export function ReviewPanel({
                 <EmptyReview />
             )}
 
-            <span className="text-[13px] font-medium text-muted">
+            <span className="text-caption font-medium text-muted">
                 {t('Tudo pode ser editado antes de salvar.')}
             </span>
-            <Button
-                type="submit"
-                disabled={!editing || form.processing}
-                className="h-12 text-sm"
-            >
-                {form.processing ? t('Salvando…') : t('Salvar na biblioteca')}
-                <span className="font-mono text-[11px] font-normal opacity-70">
+            <Button type="submit" disabled={!editing || form.processing}>
+                {form.processing ? t('Salvando…') : t('Adicionar livro')}
+                <span className="text-label font-normal opacity-70 max-md:hidden">
                     ⌘↵
                 </span>
             </Button>

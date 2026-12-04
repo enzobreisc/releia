@@ -70,14 +70,11 @@ export default function Shopping({
                 actions={
                     <Link
                         href={queueIndex.url()}
-                        className={buttonClass(
-                            'ghost',
-                            'h-10 gap-2 px-4 text-[13px]',
-                        )}
+                        className={buttonClass({ variant: 'secondary' })}
                     >
                         {t('Fila de leitura')}
                         {queue_count > 0 && (
-                            <span className="font-mono text-[11px] font-normal text-muted">
+                            <span className="font-mono text-label font-normal text-muted">
                                 {t(':count na fila', { count: queue_count })}
                             </span>
                         )}
@@ -109,7 +106,7 @@ export default function Shopping({
             />
 
             {shopping.length === 0 && (
-                <p className="text-[15px] font-semibold text-muted">
+                <p className="text-body font-semibold text-muted">
                     {isFiltered
                         ? t('Nenhum item com esses filtros.')
                         : t('Nenhum item nessa loja ainda.')}
@@ -124,7 +121,7 @@ export default function Shopping({
                     selection={selection}
                     aside={
                         <>
-                            <span className="font-mono text-[13px] text-secondary">
+                            <span className="font-mono text-caption text-secondary">
                                 {formatBRL(sumPrices(buyNow))}
                             </span>
                             <button
@@ -134,7 +131,7 @@ export default function Shopping({
                                         buyNow.map((item) => item.id),
                                     )
                                 }
-                                className="text-[13px] font-bold text-link hover:underline"
+                                className="text-caption font-bold text-link hover:underline"
                             >
                                 {t('Selecionar todos')}
                             </button>
@@ -144,7 +141,7 @@ export default function Shopping({
             )}
 
             {buyNow.length === 0 && pending.length > 0 && !isFiltered && (
-                <p className="flex items-center gap-3 rounded-md border border-dashed border-strong px-5 py-4 text-sm font-semibold text-muted">
+                <p className="flex items-center gap-3 rounded-md border border-dashed border-strong px-5 py-4 text-body font-semibold text-muted">
                     <StarIcon className="text-warn" />
                     {t(
                         'Marque com a estrela os livros que quer comprar agora: eles ficam aqui no topo.',
@@ -191,7 +188,7 @@ function ShoppingGroup({
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <span className="flex items-center gap-2">
                     <SectionTitle>{title}</SectionTitle>
-                    <span className="font-mono text-[11px] text-faint">
+                    <span className="font-mono text-label text-faint">
                         {items.length}
                     </span>
                 </span>

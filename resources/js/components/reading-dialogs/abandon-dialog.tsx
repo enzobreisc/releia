@@ -38,15 +38,29 @@ export function AbandonDialog({
         <Dialog
             title={`## ${t('abandonar :title?', { title })}`}
             onClose={onClose}
+            footer={
+                <>
+                    <CancelButton onClick={onClose} />
+                    <Button
+                        variant="secondary"
+                        autoFocus
+                        onClick={submit}
+                        disabled={processing}
+                        className="bg-warn-fill text-warn inset-ring-warn-line hover:bg-warn-fill/80"
+                    >
+                        {t('Abandonar')}
+                    </Button>
+                </>
+            }
         >
-            <p className="text-sm leading-relaxed text-secondary">
+            <p className="text-body text-secondary">
                 {t('Você parou na p. :page.', {
                     page: `${reading.current_page}${pages ? ` ${t('de')} ${pages}` : ''}${percent !== null ? ` (${percent}%)` : ''}`,
                 })}{' '}
                 {t('A página fica guardada para retomar.')}
             </p>
             <div className="flex flex-col gap-1.5">
-                <span className="text-xs text-muted">
+                <span className="text-caption text-muted">
                     {t('Por quê? (opcional)')}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -74,7 +88,7 @@ export function AbandonDialog({
                     />
                 )}
             </div>
-            <label className="flex items-center gap-2 text-[13px] text-secondary">
+            <label className="flex items-center gap-2 text-caption text-secondary">
                 <input
                     type="checkbox"
                     checked={rate}
@@ -84,18 +98,6 @@ export function AbandonDialog({
                 {t('Dar uma nota mesmo assim')}
             </label>
             {rate && <StarRating value={rating} onChange={setRating} />}
-            <div className="flex justify-end gap-2">
-                <CancelButton onClick={onClose} />
-                <Button
-                    variant="ghost"
-                    autoFocus
-                    onClick={submit}
-                    disabled={processing}
-                    className="h-10 bg-warn-fill text-[13px] text-warn inset-ring-warn-line hover:bg-warn-fill/80"
-                >
-                    {t('Abandonar')}
-                </Button>
-            </div>
         </Dialog>
     );
 }

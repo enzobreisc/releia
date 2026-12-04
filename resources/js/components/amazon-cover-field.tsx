@@ -63,7 +63,7 @@ export function AmazonCoverField({
     }
 
     return (
-        <div className="flex flex-col gap-1.5 text-xs font-bold text-muted">
+        <div className="flex flex-col gap-1.5 text-caption font-bold text-muted">
             <label htmlFor="amazon-cover-link">
                 {t('Capa pelo link da Amazon')}
             </label>
@@ -75,13 +75,12 @@ export function AmazonCoverField({
                     placeholder="https://www.amazon.com.br/dp/…"
                     onChange={(event) => setLink(event.target.value)}
                     onKeyDown={onKeyDown}
-                    className="h-9 min-w-0 flex-1 text-[13px]"
+                    className="min-w-0 flex-1"
                 />
                 <Button
-                    variant="outline"
+                    variant="secondary"
                     disabled={loading || link.trim() === ''}
                     onClick={() => void search()}
-                    className="h-9 px-3 text-[13px]"
                 >
                     {loading ? t('buscando…') : t('buscar capa')}
                 </Button>

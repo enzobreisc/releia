@@ -34,34 +34,31 @@ export function SelectionBar({
             role="region"
             aria-label={t('Seleção')}
             className={cardClass(
-                'sticky bottom-4 z-20 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg px-5 py-3.5 shadow-float inset-ring-strong',
+                'sticky bottom-4 z-20 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-md px-5 py-3.5 shadow-float inset-ring-strong',
             )}
         >
             <div className="flex flex-1 flex-col gap-0.5">
-                <span className="text-sm font-bold text-secondary">
+                <span className="text-body font-bold text-secondary">
                     {plural(items.length, 'selecionado', 'selecionados')}
                 </span>
                 <span className="flex items-baseline gap-2">
-                    <span className="text-2xl font-extrabold tracking-tight">
+                    <span className="font-display text-heading font-extrabold">
                         {formatBRL(totalCents)}
                     </span>
                     {withoutPrice > 0 && (
-                        <span className="text-xs font-semibold text-warn">
+                        <span className="text-caption font-semibold text-warn">
                             {t('+ :count sem preço', { count: withoutPrice })}
                         </span>
                     )}
                 </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-                <Button
-                    variant="ghost"
-                    onClick={onClear}
-                    className="h-10 bg-transparent px-4 text-[13px]"
-                >
+                <Button variant="secondary" size="sm" onClick={onClear}>
                     {t('Limpar')}
                 </Button>
                 <Button
                     variant="danger"
+                    size="sm"
                     disabled={isProcessing}
                     onClick={() =>
                         router.delete(destroyMany.url(), {
@@ -69,16 +66,15 @@ export function SelectionBar({
                             ...requestOptions,
                         })
                     }
-                    className="h-10 px-4 text-[13px]"
                 >
                     {t('Excluir')}
                 </Button>
                 <Button
+                    size="sm"
                     disabled={isProcessing}
                     onClick={() =>
                         router.post(buyMany.url(), { ids }, requestOptions)
                     }
-                    className="h-10 px-4.5 text-[13px]"
                 >
                     {t('Marcar como comprados')}
                 </Button>

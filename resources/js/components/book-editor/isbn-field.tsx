@@ -21,7 +21,7 @@ export function IsbnField({
 
     return (
         <>
-            <div className="flex flex-col gap-1.5 text-[13px] text-muted">
+            <div className="flex flex-col gap-1.5 text-caption text-muted">
                 <label htmlFor="book-editor-isbn">ISBN</label>
                 <span className="flex gap-1.5">
                     <Input
@@ -32,16 +32,15 @@ export function IsbnField({
                             form.setData('isbn_13', event.target.value)
                         }
                         className={cn(
-                            'h-10 flex-1 bg-bg font-mono text-sm',
+                            'flex-1 font-mono',
                             errors.isbn_13 && 'inset-ring-danger-line',
                         )}
                     />
                     <Button
-                        variant="ghost"
+                        variant="secondary"
                         onClick={onRefresh}
                         disabled={searching || form.data.isbn_13.trim() === ''}
                         title={t('Buscar os dados de novo por este ISBN')}
-                        className="h-10 shrink-0 px-3 text-xs text-accent"
                     >
                         {searching ? t('buscando…') : t('↻ buscar')}
                     </Button>

@@ -54,7 +54,7 @@ export function ReviewForm({
         <form onSubmit={save} className="flex flex-col gap-3">
             <label
                 htmlFor="review"
-                className="text-[13px] font-bold text-muted"
+                className="text-caption font-bold text-muted"
             >
                 {t('Resenha da :ordinal leitura · cada leitura tem a sua', {
                     ordinal: label,
@@ -67,13 +67,14 @@ export function ReviewForm({
                 placeholder={t(
                     'O que você achou do livro? Ideias, trechos, impressões.',
                 )}
-                className="min-h-44 p-5 text-base leading-[1.6]"
+                className="min-h-44 p-5"
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <span
                     className={cn(
-                        'font-mono text-xs',
+                        'text-caption',
                         form.isDirty ? 'text-warn' : 'text-muted',
+                        !form.recentlySuccessful && 'max-md:hidden',
                     )}
                 >
                     {form.recentlySuccessful
@@ -86,7 +87,7 @@ export function ReviewForm({
                     type="submit"
                     disabled={!form.isDirty || form.processing}
                 >
-                    {form.processing ? t('Salvando…') : t('Salvar resenha')}
+                    {form.processing ? t('Salvando…') : t('Salvar')}
                 </Button>
             </div>
         </form>

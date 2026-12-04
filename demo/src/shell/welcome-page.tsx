@@ -70,7 +70,7 @@ export function WelcomePage() {
                             <button
                                 type="button"
                                 onClick={openDemo}
-                                className={buttonClass('primary', 'h-12')}
+                                className={buttonClass({ size: 'lg' })}
                             >
                                 {copy.welcome.open}
                             </button>
@@ -78,7 +78,9 @@ export function WelcomePage() {
                                 href={DOWNLOAD_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={buttonClass('ghost', 'h-12')}
+                                className={buttonClass({
+                                    variant: 'secondary',
+                                })}
                             >
                                 {copy.welcome.download}
                             </a>

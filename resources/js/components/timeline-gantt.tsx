@@ -37,7 +37,7 @@ function GanttRow({
         <Link
             href={show.url(reading.book_id)}
             className={cn(
-                'grid h-14 items-center gap-5 rounded-xl px-1 hover:bg-surface',
+                'grid h-14 items-center gap-5 rounded-md px-1 hover:bg-surface',
                 ROW_COLUMNS,
             )}
         >
@@ -48,19 +48,19 @@ function GanttRow({
                     className="w-7"
                 />
                 <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="flex items-center gap-1.5 text-sm font-extrabold">
+                    <span className="flex items-center gap-1.5 text-body font-extrabold">
                         <span className="truncate">{reading.title}</span>
                         {reading.is_reread && (
                             <RereadMark className="text-link" />
                         )}
                     </span>
-                    <span className="truncate text-xs font-semibold text-secondary">
+                    <span className="truncate text-caption font-semibold text-secondary">
                         {reading.authors}
                     </span>
                 </span>
             </span>
             <span
-                className="relative h-14 rounded-lg"
+                className="relative h-14 rounded-md"
                 style={{ background: MONTH_GRID }}
             >
                 {todayLeft !== null && (
@@ -83,7 +83,7 @@ function GanttRow({
             </span>
             <span className="flex flex-col gap-0.5">
                 <DateRange reading={reading} />
-                <span className="flex items-center gap-2 font-mono text-xs text-muted">
+                <span className="flex items-center gap-2 font-mono text-caption text-muted">
                     {plural(readingDays(reading, today), 'dia', 'dias')}
                     <ReadingTag reading={reading} />
                 </span>
@@ -114,7 +114,7 @@ export function TimelineGantt({
                     <YearLabel year={year} position={position} />
                     <div
                         className={cn(
-                            'mt-2 grid gap-5 px-1 font-mono text-[10px] text-faint',
+                            'mt-2 grid gap-5 px-1 font-mono text-label text-faint',
                             ROW_COLUMNS,
                         )}
                     >

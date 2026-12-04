@@ -10,6 +10,7 @@ import type { ShelfGroup } from '@/types';
 
 const MAX_NAME_LENGTH = 60;
 const MIN_MERGED_GROUPS = 2;
+const MERGE_FORM_ID = 'merge-groups-form';
 
 export function MergeGroupsDialog({
     groups,
@@ -44,9 +45,30 @@ export function MergeGroupsDialog({
     }
 
     return (
-        <Dialog title={t('Unir prateleiras')} onClose={onClose}>
-            <form onSubmit={submit} className="flex flex-col gap-4">
-                <p className="text-[13px] font-medium text-secondary">
+        <Dialog
+            title={t('Unir prateleiras')}
+            onClose={onClose}
+            footer={
+                <>
+                    <Button variant="secondary" onClick={onClose}>
+                        {t('Cancelar')}
+                    </Button>
+                    <Button
+                        type="submit"
+                        form={MERGE_FORM_ID}
+                        disabled={pickedKeys.length < MIN_MERGED_GROUPS}
+                    >
+                        {t('Unir')}
+                    </Button>
+                </>
+            }
+        >
+            <form
+                id={MERGE_FORM_ID}
+                onSubmit={submit}
+                className="flex flex-col gap-4"
+            >
+                <p className="text-caption font-medium text-secondary">
                     {t('Marque os grupos que vão dividir a mesma prateleira.')}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -67,17 +89,6 @@ export function MergeGroupsDialog({
                         onChange={(event) => setName(event.target.value)}
                     />
                 </Field>
-                <div className="flex justify-end gap-2.5">
-                    <Button variant="ghost" onClick={onClose}>
-                        {t('Cancelar')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        disabled={pickedKeys.length < MIN_MERGED_GROUPS}
-                    >
-                        {t('Unir')}
-                    </Button>
-                </div>
             </form>
         </Dialog>
     );

@@ -34,11 +34,11 @@ export function TodaySuggestion({ suggestion }: { suggestion: Suggestion }) {
             <div className="flex min-w-0 flex-[1_1_180px] flex-col gap-1.5">
                 <h2
                     id="suggestion-title"
-                    className="text-xs font-bold text-muted"
+                    className="text-caption font-bold text-muted"
                 >
                     {t('Sugestão de hoje')}
                 </h2>
-                <p className="text-xl font-extrabold tracking-tight">
+                <p className="font-display text-title font-extrabold">
                     {suggestion.title}
                     {suggestion.authors && (
                         <span className="font-semibold text-secondary">
@@ -47,7 +47,7 @@ export function TodaySuggestion({ suggestion }: { suggestion: Suggestion }) {
                         </span>
                     )}
                 </p>
-                <p className="text-[13px] font-medium text-muted">
+                <p className="text-caption font-medium text-muted">
                     {suggestion.based_on === null
                         ? t('Por quê: :reason', { reason: suggestion.reason })
                         : t('Por quê: :reason · parecido com :book', {
@@ -58,7 +58,7 @@ export function TodaySuggestion({ suggestion }: { suggestion: Suggestion }) {
                 <div className="flex flex-wrap gap-4">
                     <Link
                         href={suggestionsIndex.url()}
-                        className="text-xs font-bold text-link hover:underline"
+                        className="text-caption font-bold text-link hover:underline"
                     >
                         {t('Ver mais sugestões')}
                     </Link>
@@ -67,7 +67,7 @@ export function TodaySuggestion({ suggestion }: { suggestion: Suggestion }) {
                             type="button"
                             aria-expanded={open}
                             onClick={() => setOpen(!open)}
-                            className="text-xs font-bold text-link hover:underline"
+                            className="text-caption font-bold text-link hover:underline"
                         >
                             {open
                                 ? t('− Esconder edições')
@@ -78,7 +78,7 @@ export function TodaySuggestion({ suggestion }: { suggestion: Suggestion }) {
             </div>
             <div className="flex flex-col gap-2">
                 <Button
-                    className="h-10 px-4 text-[13px]"
+                    size="sm"
                     onClick={() =>
                         suggestion.has_editions
                             ? setChoosing('want')
@@ -88,13 +88,13 @@ export function TodaySuggestion({ suggestion }: { suggestion: Suggestion }) {
                     {t('Quero ler')}
                 </Button>
                 <Button
-                    variant="ghost"
-                    className="h-10 px-4 text-[13px]"
+                    variant="secondary"
+                    size="sm"
                     onClick={() =>
                         router.visit(dismiss(suggestion.id), options)
                     }
                 >
-                    {t('Dispensar')}
+                    {t('Sem interesse')}
                 </Button>
             </div>
             {(open || choosing) && (

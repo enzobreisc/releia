@@ -23,8 +23,12 @@ export function RereadDialog({
     }
 
     return (
-        <Dialog title={`## ${t('ler de novo')}`} onClose={onClose}>
-            <p className="text-sm leading-relaxed text-secondary">
+        <Dialog
+            title={`## ${t('ler de novo')}`}
+            onClose={onClose}
+            footer={<CancelButton onClick={onClose} />}
+        >
+            <p className="text-body text-secondary">
                 {t(
                     'Uma nova leitura, com sessões, nota e resenha próprias. A anterior fica no histórico.',
                 )}
@@ -41,9 +45,6 @@ export function RereadDialog({
                 description={t('Vai para Quero ler e entra no fim da fila.')}
                 onClick={() => start('want_to_read')}
             />
-            <div className="flex justify-end">
-                <CancelButton onClick={onClose} />
-            </div>
         </Dialog>
     );
 }

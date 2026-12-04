@@ -23,8 +23,23 @@ export function DeleteReadingDialog({
         <Dialog
             title={`## ${t('apagar a :ordinal leitura?', { ordinal: readingOrdinal })}`}
             onClose={onClose}
+            footer={
+                <>
+                    <CancelButton autoFocus onClick={onClose} />
+                    <DangerButton
+                        onClick={() =>
+                            router.visit(destroyReading(reading.id), {
+                                ...requestOptions,
+                                onSuccess: onClose,
+                            })
+                        }
+                    >
+                        {t('Excluir leitura')}
+                    </DangerButton>
+                </>
+            }
         >
-            <p className="text-sm leading-relaxed text-secondary">
+            <p className="text-body text-secondary">
                 {t('A :ordinal leitura de :title sai do histórico com:', {
                     ordinal: readingOrdinal,
                     title,
@@ -41,19 +56,6 @@ export function DeleteReadingDialog({
                     reading.review ? t('a resenha') : t('sem resenha'),
                 ]}
             />
-            <div className="flex justify-end gap-2">
-                <CancelButton autoFocus onClick={onClose} />
-                <DangerButton
-                    onClick={() =>
-                        router.visit(destroyReading(reading.id), {
-                            ...requestOptions,
-                            onSuccess: onClose,
-                        })
-                    }
-                >
-                    {t('Apagar leitura')}
-                </DangerButton>
-            </div>
         </Dialog>
     );
 }

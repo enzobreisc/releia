@@ -12,14 +12,14 @@ export function KpiGrid({ indicators }: { indicators: Indicators }) {
                     key={kpi.label}
                     className={cardClass('flex flex-col gap-1.5 p-5')}
                 >
-                    <span className="text-xs font-bold text-muted">
+                    <span className="text-caption font-bold text-muted">
                         {kpi.label}
                     </span>
-                    <span className="text-[40px] leading-none font-extrabold tracking-tighter">
+                    <span className="font-display text-display leading-none font-extrabold">
                         {kpi.value}
                     </span>
                     {kpi.note && (
-                        <span className="font-mono text-xs text-muted">
+                        <span className="text-caption text-muted">
                             {kpi.note}
                         </span>
                     )}

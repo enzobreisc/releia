@@ -30,7 +30,7 @@ export function WeekSquares({ week }: { week: number[] }) {
                                     'outline outline-[1.5px] outline-offset-2 outline-link',
                             )}
                         />
-                        <span className="font-mono text-[10px] text-muted">
+                        <span className="font-mono text-label text-muted">
                             {weekdayInitial(day)}
                         </span>
                     </span>

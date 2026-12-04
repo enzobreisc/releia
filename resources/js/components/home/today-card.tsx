@@ -15,18 +15,21 @@ export function TodayCard({ today }: { today: HomeToday }) {
             )}
         >
             <div className="flex items-baseline justify-between gap-3">
-                <h2 id="today-title" className="text-xs font-bold text-muted">
+                <h2
+                    id="today-title"
+                    className="text-caption font-bold text-muted"
+                >
                     {t('Hoje')}
                 </h2>
-                <span className="font-mono text-xs text-muted">
+                <span className="font-mono text-caption text-muted">
                     {t('sequência')} {plural(today.streak, 'dia', 'dias')}
                 </span>
             </div>
             <p className="flex items-baseline gap-1.5">
-                <span className="text-4xl leading-none font-extrabold tracking-tight">
+                <span className="font-display text-display leading-none font-extrabold">
                     {today.pages}
                 </span>
-                <span className="text-[15px] font-semibold text-muted">
+                <span className="text-body font-semibold text-muted">
                     {t('págs')}
                 </span>
             </p>

@@ -25,14 +25,14 @@ export function HighlightBook({
                 />
             )}
             <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-xs font-bold text-muted first-letter:uppercase">
+                <span className="text-caption font-bold text-muted first-letter:uppercase">
                     {label}
                 </span>
-                <span className="text-[15px] font-extrabold">
+                <span className="text-body font-extrabold">
                     {reading?.title ?? EMPTY_VALUE}
                 </span>
                 {note && (
-                    <span className="font-mono text-xs text-muted">{note}</span>
+                    <span className="text-caption text-muted">{note}</span>
                 )}
             </span>
         </>

@@ -37,7 +37,7 @@ export function MoreMenu({
                 <div
                     role="menu"
                     className={cn(
-                        'absolute top-full z-30 mt-2.5 flex flex-col rounded-[16px] bg-elevated p-1.5 shadow-float inset-ring inset-ring-strong',
+                        'absolute top-full z-30 mt-2.5 flex flex-col rounded-md bg-elevated p-1.5 shadow-float inset-ring inset-ring-strong',
                         fitToParent ? 'inset-x-0' : 'right-0 w-67.5',
                     )}
                 >
@@ -52,11 +52,13 @@ export function MenuItem({
     children,
     onClick,
     hint,
+    shortcut,
     danger = false,
 }: {
     children: string;
     onClick: () => void;
     hint?: string;
+    shortcut?: string;
     danger?: boolean;
 }) {
     return (
@@ -65,15 +67,20 @@ export function MenuItem({
             role="menuitem"
             onClick={onClick}
             className={cn(
-                'flex h-11 items-center justify-between rounded-[10px] px-3 text-left text-sm font-semibold',
+                'flex h-11 items-center justify-between rounded-xs px-3 text-left text-body font-semibold',
                 danger
                     ? 'text-danger hover:bg-danger-fill/15'
                     : 'text-text hover:bg-active',
             )}
         >
             {children}
+            {shortcut && (
+                <span className="text-label font-normal text-muted max-md:hidden">
+                    {shortcut}
+                </span>
+            )}
             {hint && (
-                <span className="font-mono text-[11px] font-normal text-muted">
+                <span className="text-label font-normal text-muted">
                     {hint}
                 </span>
             )}

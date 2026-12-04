@@ -41,25 +41,32 @@ export function RemoveBookDialog({
     ].filter((item): item is string => typeof item === 'string');
 
     return (
-        <Dialog title={`## ${t('remover livro?')}`} onClose={onClose}>
-            <p className="text-sm leading-relaxed text-secondary">
+        <Dialog
+            title={`## ${t('remover livro?')}`}
+            onClose={onClose}
+            footer={
+                <>
+                    <CancelButton autoFocus onClick={onClose} />
+                    <DangerButton
+                        onClick={() => router.visit(destroyBook(bookId))}
+                    >
+                        {t('Remover livro')}
+                    </DangerButton>
+                </>
+            }
+        >
+            <p className="text-body text-secondary">
                 {t(
                     ':title sai da biblioteca junto com tudo o que foi registrado nele:',
                     { title },
                 )}
             </p>
             <DialogList items={items} />
-            <p className="text-xs text-muted">
+            <p className="text-caption text-muted">
                 {t('Não dá para desfazer.')}
                 {removal.finished > 0 &&
                     ` ${t('As estatísticas dos anos em que você leu este livro vão mudar.')}`}
             </p>
-            <div className="flex justify-end gap-2">
-                <CancelButton autoFocus onClick={onClose} />
-                <DangerButton onClick={() => router.visit(destroyBook(bookId))}>
-                    {t('Remover livro')}
-                </DangerButton>
-            </div>
         </Dialog>
     );
 }

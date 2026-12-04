@@ -44,7 +44,7 @@ export function SuggestionEditions({
     // Without a list to choose from, the suggested edition can still be added.
     const fallback = mode && (
         <Button
-            className="h-9 px-3 text-xs"
+            size="sm"
             disabled={disabled}
             onClick={() =>
                 router.visit(
@@ -76,7 +76,7 @@ export function SuggestionEditions({
 
     if (failed) {
         return (
-            <p className="flex basis-full flex-wrap items-center gap-3 text-sm text-muted">
+            <p className="flex basis-full flex-wrap items-center gap-3 text-body text-muted">
                 {t('Não foi possível carregar as edições.')}
                 {fallback}
             </p>
@@ -85,7 +85,7 @@ export function SuggestionEditions({
 
     if (items === null) {
         return (
-            <p className="basis-full font-mono text-xs text-muted">
+            <p className="basis-full text-caption text-muted">
                 {t('carregando edições…')}
             </p>
         );
@@ -99,7 +99,7 @@ export function SuggestionEditions({
 
     if (choosable.length === 0) {
         return (
-            <p className="flex basis-full flex-wrap items-center gap-3 text-sm text-muted">
+            <p className="flex basis-full flex-wrap items-center gap-3 text-body text-muted">
                 {t('Nenhuma edição com ISBN.')}
                 {fallback}
             </p>
@@ -112,7 +112,7 @@ export function SuggestionEditions({
             className="flex max-h-96 basis-full flex-col overflow-y-auto border-t"
         >
             {mode && (
-                <li className="flex items-center gap-3 py-2.5 text-sm font-semibold">
+                <li className="flex items-center gap-3 py-2.5 text-body font-semibold">
                     <span>
                         {mode === 'want'
                             ? t('Escolha a edição para adicionar a Quero ler')
@@ -122,7 +122,7 @@ export function SuggestionEditions({
                         <button
                             type="button"
                             onClick={onCancel}
-                            className="text-xs font-bold text-link hover:underline"
+                            className="text-caption font-bold text-link hover:underline"
                         >
                             {t('cancelar')}
                         </button>
@@ -147,7 +147,7 @@ export function SuggestionEditions({
                             title={edition.title}
                             className="w-9"
                         />
-                        <span className="min-w-48 flex-1 text-[13px]">
+                        <span className="min-w-48 flex-1 text-caption">
                             {edition.publisher ?? edition.title}
                             {meta.length > 0 && (
                                 <span className="text-muted">
@@ -155,19 +155,19 @@ export function SuggestionEditions({
                                     · {meta.join(' · ')}
                                 </span>
                             )}
-                            <span className="block font-mono text-[11px] text-faint">
+                            <span className="block font-mono text-label text-faint">
                                 {edition.isbn_13}
                                 {edition.isbn_13?.match(/^978(85|65)/) &&
                                     ' · pt-BR'}
                             </span>
                         </span>
                         {edition.library_id ? (
-                            <span className="font-mono text-[11px] text-link">
+                            <span className="text-label text-link">
                                 {t('na biblioteca')}
                             </span>
                         ) : mode ? (
                             <Button
-                                className="h-9 px-3 text-xs"
+                                size="sm"
                                 disabled={disabled}
                                 onClick={() =>
                                     router.visit(
@@ -183,7 +183,7 @@ export function SuggestionEditions({
                         ) : (
                             <>
                                 <Button
-                                    className="h-9 px-3 text-xs"
+                                    size="sm"
                                     disabled={disabled}
                                     onClick={() =>
                                         router.visit(accept(id), {
@@ -195,8 +195,8 @@ export function SuggestionEditions({
                                     {t('Quero ler esta')}
                                 </Button>
                                 <Button
-                                    variant="ghost"
-                                    className="h-9 px-3 text-xs"
+                                    variant="secondary"
+                                    size="sm"
                                     disabled={disabled}
                                     onClick={() =>
                                         router.visit(alreadyRead(id), {
@@ -217,7 +217,7 @@ export function SuggestionEditions({
                     <button
                         type="button"
                         onClick={() => setShowAll(true)}
-                        className="text-xs font-bold text-link hover:underline"
+                        className="text-caption font-bold text-link hover:underline"
                     >
                         {t('+ Mostrar :editions de outros países', {
                             editions: plural(foreign, 'edição', 'edições'),
@@ -230,7 +230,7 @@ export function SuggestionEditions({
                     <button
                         type="button"
                         onClick={() => setExpanded(true)}
-                        className="text-xs font-bold text-link hover:underline"
+                        className="text-caption font-bold text-link hover:underline"
                     >
                         {t('+ Mostrar mais :count', { count: more })}
                     </button>

@@ -44,14 +44,18 @@ export function ResultRow({
                     className="w-12"
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.75">
-                    <span className="line-clamp-2 text-base font-extrabold">
+                    <span className="line-clamp-2 text-body font-extrabold">
                         {result.title}
                     </span>
-                    <span className="line-clamp-1 text-[13px] font-medium text-muted">
+                    <span className="line-clamp-1 text-caption font-medium text-muted">
                         {meta.join(' · ')}
                     </span>
-                    <span className="flex flex-wrap gap-x-3 gap-y-1.5 font-mono text-[11px] text-muted">
-                        {result.isbn_13 && <span>ISBN {result.isbn_13}</span>}
+                    <span className="flex flex-wrap gap-x-3 gap-y-1.5 text-label text-muted">
+                        {result.isbn_13 && (
+                            <span className="font-mono">
+                                ISBN {result.isbn_13}
+                            </span>
+                        )}
                         {result.library_id !== null && (
                             <span className="text-link">
                                 {t('já na biblioteca')}
@@ -65,10 +69,10 @@ export function ResultRow({
                             type="button"
                             onClick={onToggleEditions}
                             aria-expanded={editionsOpen}
-                            className={buttonClass(
-                                'ghost',
-                                'h-10 bg-transparent px-4 text-[13px]',
-                            )}
+                            className={buttonClass({
+                                variant: 'secondary',
+                                size: 'sm',
+                            })}
                         >
                             {editionsOpen ? '−' : '+'}{' '}
                             {plural(
@@ -81,10 +85,10 @@ export function ResultRow({
                     {result.library_id ? (
                         <Link
                             href={show.url(result.library_id)}
-                            className={buttonClass(
-                                'ghost',
-                                'h-10 px-4 text-[13px]',
-                            )}
+                            className={buttonClass({
+                                variant: 'secondary',
+                                size: 'sm',
+                            })}
                         >
                             {t('Abrir')}
                         </Link>
@@ -93,10 +97,10 @@ export function ResultRow({
                             type="button"
                             onClick={onSelect}
                             aria-pressed={selected}
-                            className={buttonClass(
-                                selected ? 'outline' : 'ghost',
-                                'h-10 px-4 text-[13px]',
-                            )}
+                            className={buttonClass({
+                                variant: 'secondary',
+                                size: 'sm',
+                            })}
                         >
                             {selected ? t('✓ Escolhido') : t('Escolher')}
                         </button>

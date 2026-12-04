@@ -26,7 +26,7 @@ export default function Author({
             <Head title={author.name} />
             <Link
                 href={authorsIndex.url()}
-                className="self-start text-[13px] font-semibold text-secondary hover:text-text"
+                className="self-start text-caption font-semibold text-secondary hover:text-text"
             >
                 ← {t('Todos os autores')}
             </Link>

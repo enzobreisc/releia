@@ -49,7 +49,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                 >
                     <LogoMark size={22} />
                     {!collapsed && (
-                        <span className="font-brand text-[17px] font-bold">
+                        <span className="font-brand text-title font-bold">
                             releia
                         </span>
                     )}
@@ -85,7 +85,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                         (collapsed ? (
                             <div className="mx-2 my-2.5 h-px bg-border" />
                         ) : (
-                            <span className="px-3 pt-4.5 pb-1.5 text-xs font-bold text-faint">
+                            <span className="px-3 pt-4.5 pb-1.5 text-caption font-bold text-faint">
                                 {t(group.title)}
                             </span>
                         ))}
@@ -119,7 +119,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                 aria-label={t(addBookItem.title)}
                 title={t(addBookItem.title)}
                 className={cn(
-                    'mt-2 flex items-center justify-center gap-2 rounded-full bg-elevated text-sm font-bold text-text inset-ring inset-ring-strong hover:bg-active',
+                    'mt-2 flex items-center justify-center gap-2 rounded-full bg-elevated text-body font-bold text-text inset-ring inset-ring-strong hover:bg-active',
                     collapsed ? 'size-10 self-center' : 'h-11 px-3',
                 )}
             >
@@ -167,7 +167,7 @@ function SidebarLink({
             {!collapsed && count !== undefined && (
                 <span
                     className={cn(
-                        'ml-auto font-mono text-[11px] font-normal',
+                        'ml-auto font-mono text-label font-normal',
                         active ? 'text-muted' : 'text-faint',
                     )}
                 >
@@ -179,5 +179,5 @@ function SidebarLink({
 }
 
 export function Kbd({ children }: { children: string }) {
-    return <kbd className="font-mono text-[11px] text-muted">{children}</kbd>;
+    return <kbd className="text-label text-muted">{children}</kbd>;
 }

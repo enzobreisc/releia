@@ -25,4 +25,4 @@ export const START_PREFIX = 'start-';
 export const WIDGET_REFRESH_URL = 'scriptable:///run/releia';
 
 export const pageInputClass =
-    'w-28 in-data-mobile:w-36 [appearance:textfield] bg-transparent text-center font-extrabold tracking-tighter tabular-nums outline-none [&::-webkit-inner-spin-button]:appearance-none';
+    'w-28 in-data-mobile:w-36 [appearance:textfield] bg-transparent text-center font-extrabold tabular-nums outline-none [&::-webkit-inner-spin-button]:appearance-none';

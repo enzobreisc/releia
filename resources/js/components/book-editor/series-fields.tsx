@@ -13,7 +13,6 @@ export function SeriesFields({ form }: { form: EditorForm }) {
                     onChange={(event) =>
                         form.setData('series', event.target.value)
                     }
-                    className="h-10 bg-bg text-sm"
                 />
             </Field>
             <Field label={t('Volume')} error={form.errors.series_position}>
@@ -24,7 +23,6 @@ export function SeriesFields({ form }: { form: EditorForm }) {
                     onChange={(event) =>
                         form.setData('series_position', event.target.value)
                     }
-                    className="h-10 bg-bg text-sm"
                 />
             </Field>
         </div>

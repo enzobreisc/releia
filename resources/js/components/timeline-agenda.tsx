@@ -88,10 +88,10 @@ function AgendaRow({
                 className="w-9 max-md:row-span-2"
             />
             <span className="flex min-w-0 flex-col gap-0.5 max-md:col-span-2 max-md:col-start-2 max-md:row-start-1">
-                <span className="truncate text-[15px] font-extrabold">
+                <span className="truncate text-body font-extrabold">
                     {reading.title}
                 </span>
-                <span className="truncate text-xs font-semibold text-secondary">
+                <span className="truncate text-caption font-semibold text-secondary">
                     {reading.authors}
                 </span>
             </span>
@@ -99,7 +99,7 @@ function AgendaRow({
                 <ReadingTag reading={reading} />
             </span>
             <span className="flex items-center justify-end gap-3.5 max-md:col-span-2 max-md:col-start-2 max-md:row-start-3 max-md:justify-start">
-                <span className="font-mono text-xs text-muted">
+                <span className="font-mono text-caption text-muted">
                     {plural(readingDays(reading, today), 'dia', 'dias')}
                 </span>
                 <YearPosition reading={reading} year={year} today={today} />
@@ -129,7 +129,7 @@ export function TimelineAgenda({
                     {groupByEndMonth(readings, today).map(
                         ([month, monthReadings]) => (
                             <div key={month} className="flex flex-col gap-2">
-                                <h3 className="text-xs font-bold text-muted">
+                                <h3 className="text-caption font-bold text-muted">
                                     {monthNames[month - 1]}
                                 </h3>
                                 {monthReadings.map((reading) => (

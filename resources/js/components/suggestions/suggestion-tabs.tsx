@@ -93,7 +93,7 @@ export function SuggestionTabs({
                         tabIndex={isSelected ? 0 : -1}
                         onClick={() => onChange(option.value)}
                         className={cn(
-                            'h-10 rounded-full px-4 text-[13px] font-bold whitespace-nowrap',
+                            'h-10 rounded-full px-4 text-caption font-bold whitespace-nowrap',
                             isSelected
                                 ? 'bg-text text-bg'
                                 : 'text-secondary hover:bg-elevated hover:text-text',

@@ -42,14 +42,14 @@ export function RestoreDialog({ onClose }: { onClose: () => void }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        className={buttonClass('ghost')}
+                        className={buttonClass({ variant: 'secondary' })}
                     >
                         {copy.cancel}
                     </button>
                     <button
                         type="button"
                         onClick={restore}
-                        className={buttonClass('primary')}
+                        className={buttonClass()}
                     >
                         {copy.confirm}
                     </button>

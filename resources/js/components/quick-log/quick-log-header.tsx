@@ -13,11 +13,11 @@ export function QuickLogHeader({
 
     return (
         <header className="flex items-baseline justify-between">
-            <h1 className="text-lg font-extrabold tracking-tight in-data-mobile:text-2xl">
+            <h1 className="font-display text-title font-extrabold in-data-mobile:text-heading">
                 {t('Leitura do dia')}
             </h1>
             {native ? (
-                <span className="font-mono text-[11px] text-muted">
+                <span className="text-label text-muted max-md:hidden">
                     {t(':shortcut abre isto', {
                         shortcut: formatShortcut(shortcut),
                     })}
@@ -25,7 +25,7 @@ export function QuickLogHeader({
             ) : (
                 <a
                     href={WIDGET_REFRESH_URL}
-                    className="py-2 text-sm font-bold text-link"
+                    className="py-2 text-body font-bold text-link"
                 >
                     {t('atualizar widget')}
                 </a>

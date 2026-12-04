@@ -83,7 +83,7 @@ export default function Book({
     return (
         <div className="flex max-w-270 flex-col gap-12">
             <Head title={book.title} />
-            <div className="flex flex-wrap justify-between gap-3 text-[13px] font-semibold text-muted">
+            <div className="flex flex-wrap justify-between gap-3 text-caption font-semibold text-muted">
                 <span>
                     <Link
                         href={libraryIndex.url()}
@@ -94,7 +94,9 @@ export default function Book({
                     <span aria-hidden="true">/</span>{' '}
                     <span className="text-text">{book.title}</span>
                 </span>
-                <span className="font-mono text-[11px]">{t('⌘E edita')}</span>
+                <span className="text-label max-md:hidden">
+                    {t('⌘E edita')}
+                </span>
             </div>
 
             <BookHeader
@@ -147,7 +149,7 @@ export default function Book({
                     }
                     extra={
                         current.rating === null && (
-                            <span className="text-[13px] font-semibold text-warn">
+                            <span className="text-caption font-semibold text-warn">
                                 {t('sem nota ainda: dê estrelas acima')}
                             </span>
                         )
@@ -173,7 +175,7 @@ export default function Book({
                         openDialog({ kind: 'dates', reading: current })
                     }
                     extra={
-                        <span className="text-[13px] font-semibold text-muted">
+                        <span className="text-caption font-semibold text-muted">
                             {t('motivo: :reason', {
                                 reason:
                                     current.abandon_reason ??
@@ -205,7 +207,7 @@ export default function Book({
                 }
             />
 
-            <footer className="border-t border-border pt-4.5 font-mono text-[11px] text-faint">
+            <footer className="border-t border-border pt-4.5 text-label text-faint">
                 {t('dados: :source', { source: book.source_label })}
             </footer>
 

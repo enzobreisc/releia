@@ -38,9 +38,9 @@ export function SetupStepper({
                         >
                             <span
                                 className={cn(
-                                    'flex size-9 items-center justify-center rounded-full font-mono text-xs max-md:size-7',
+                                    'flex size-9 items-center justify-center rounded-full font-mono text-caption max-md:size-7',
                                     isCurrent && 'bg-text font-bold text-bg',
-                                    isDone && 'bg-primary text-sm text-text',
+                                    isDone && 'bg-primary text-body text-text',
                                     !isCurrent &&
                                         !isDone &&
                                         'bg-surface text-muted inset-ring inset-ring-strong',
@@ -50,7 +50,7 @@ export function SetupStepper({
                             </span>
                             <span
                                 className={cn(
-                                    'text-xs font-bold',
+                                    'text-caption font-bold',
                                     isCurrent ? 'text-text' : 'text-muted',
                                 )}
                             >

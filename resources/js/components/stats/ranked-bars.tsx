@@ -18,7 +18,7 @@ export function RankedBars({
 
     if (rows.length === 0) {
         return (
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
                 {t('Nada concluído neste período.')}
             </p>
         );
@@ -35,7 +35,7 @@ export function RankedBars({
                         gridTemplateColumns: `${labelWidth} 1fr ${COUNT_COLUMN_WIDTH}`,
                     }}
                 >
-                    <span className="truncate text-[13px] font-bold">
+                    <span className="truncate text-caption font-bold">
                         {row.label}
                     </span>
                     <span className="h-2.5 rounded-r-[4px] bg-active">
@@ -44,7 +44,7 @@ export function RankedBars({
                             style={{ width: `${row.widthPercent}%` }}
                         />
                     </span>
-                    <span className="text-right font-mono text-xs text-secondary">
+                    <span className="text-right font-mono text-caption text-secondary">
                         {row.count}
                     </span>
                 </div>

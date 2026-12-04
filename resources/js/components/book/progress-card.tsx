@@ -60,7 +60,7 @@ export function ProgressCard({
     return (
         <section
             aria-label={t('Progresso')}
-            className={cardClass('flex flex-col gap-6.5 rounded-lg p-7')}
+            className={cardClass('flex flex-col gap-6.5 rounded-md p-7')}
         >
             <div className="flex items-baseline justify-between gap-3">
                 <SectionTitle>
@@ -69,7 +69,7 @@ export function ProgressCard({
                     })}
                 </SectionTitle>
                 {progress.percent !== null && (
-                    <span className="font-mono text-[13px] text-link">
+                    <span className="font-mono text-caption text-link">
                         {progress.percent}%
                     </span>
                 )}
@@ -81,7 +81,7 @@ export function ProgressCard({
                         {progress.current_page}
                     </span>
                     {progress.pages !== null && (
-                        <span className="text-[22px] font-bold text-faint">
+                        <span className="font-display text-heading font-bold text-faint">
                             / {t(':pages págs', { pages: progress.pages })}
                         </span>
                     )}
@@ -109,7 +109,7 @@ export function ProgressCard({
                             type="button"
                             onClick={onEditDates}
                             aria-label={t('Editar data de início')}
-                            className="text-xs font-bold text-link hover:underline"
+                            className="text-caption font-bold text-link hover:underline"
                         >
                             {t('editar')}
                         </button>
@@ -119,11 +119,11 @@ export function ProgressCard({
             </dl>
 
             {progress.finish_suggested && (
-                <div className="flex flex-wrap items-center gap-3 rounded-sm bg-active px-4 py-3 text-sm font-semibold inset-ring inset-ring-primary">
+                <div className="flex flex-wrap items-center gap-3 rounded-sm bg-active px-4 py-3 text-body font-semibold inset-ring inset-ring-primary">
                     <span className="flex-1">
                         {t('Você chegou à última página.')}
                     </span>
-                    <Button onClick={onFinish} className="h-9 text-[13px]">
+                    <Button size="sm" onClick={onFinish}>
                         {t('Terminar e avaliar')}
                     </Button>
                 </div>
@@ -135,7 +135,8 @@ export function ProgressCard({
                         <SessionForm bookId={bookId} progress={progress} />
                         {!progress.finish_suggested && (
                             <Button
-                                variant="ghost"
+                                variant="secondary"
+                                size="sm"
                                 onClick={() =>
                                     router.post(startLiveSession.url(bookId))
                                 }
@@ -146,7 +147,7 @@ export function ProgressCard({
                         )}
                     </div>
                 ) : (
-                    <p className="text-sm font-medium text-muted">
+                    <p className="text-body font-medium text-muted">
                         {t(
                             'Para registrar sessões, a leitura precisa estar em andamento.',
                         )}
@@ -160,10 +161,12 @@ export function ProgressCard({
 function Stat({ label, children }: { label: string; children: ReactNode }) {
     return (
         <div className="flex flex-col gap-1">
-            <dt className="text-xs font-bold text-muted first-letter:uppercase">
+            <dt className="text-label font-bold text-muted first-letter:uppercase">
                 {label}
             </dt>
-            <dd className="text-[22px] font-extrabold">{children}</dd>
+            <dd className="font-display text-heading font-extrabold">
+                {children}
+            </dd>
         </div>
     );
 }

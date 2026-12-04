@@ -29,19 +29,19 @@ export function SuggestionCard({
                     className="w-16"
                 />
                 <div className="flex min-w-0 flex-col gap-1">
-                    <h3 className="text-[17px] font-extrabold">
+                    <h3 className="font-display text-title font-extrabold">
                         {suggestion.title}
                     </h3>
                     {suggestion.authors && (
-                        <p className="text-[13px] font-semibold text-secondary">
+                        <p className="text-caption font-semibold text-secondary">
                             {suggestion.authors}
                         </p>
                     )}
-                    <p className="text-[13px] leading-normal font-medium text-secondary">
+                    <p className="text-caption font-medium text-secondary">
                         {t('Por quê: :reason', { reason: suggestion.reason })}
                     </p>
                     {suggestion.based_on !== null && (
-                        <p className="text-xs font-medium text-muted">
+                        <p className="text-caption font-medium text-muted">
                             {t('Parecido com: :book', {
                                 book: suggestion.based_on,
                             })}

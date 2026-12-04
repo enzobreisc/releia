@@ -10,7 +10,7 @@ export function ReaderAvatar({ avatar }: { avatar: number[] }) {
             role="img"
             aria-label={t('Avatar: seus últimos 25 dias de leitura')}
             title={t('Seus últimos 25 dias de leitura')}
-            className="grid size-50 grid-cols-5 grid-rows-5 gap-1.5 rounded-[32px] bg-surface p-3.5 shadow-float inset-ring inset-ring-strong"
+            className="grid size-50 grid-cols-5 grid-rows-5 gap-1.5 rounded-md bg-surface p-3.5 shadow-float inset-ring inset-ring-strong"
         >
             {avatar.map((level, index) => (
                 <span

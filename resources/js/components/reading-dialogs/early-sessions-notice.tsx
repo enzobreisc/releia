@@ -15,7 +15,7 @@ export function EarlySessionsNotice({
     const { t, plural, shortDate } = useTranslation();
 
     return (
-        <div className="flex flex-col items-start gap-2 rounded-sm bg-warn-fill px-3.5 py-3 text-xs leading-relaxed text-warn inset-ring inset-ring-warn-line">
+        <div className="flex flex-col items-start gap-2 rounded-sm bg-warn-fill px-3.5 py-3 text-caption text-warn inset-ring inset-ring-warn-line">
             <span>
                 {t(':sessions antes do novo início (:date).', {
                     sessions: plural(
@@ -27,9 +27,10 @@ export function EarlySessionsNotice({
                 })}
             </span>
             <Button
-                variant="ghost"
+                variant="secondary"
+                size="sm"
                 onClick={onUseFirstSession}
-                className="h-8 px-3.5 text-xs text-warn inset-ring-warn-line"
+                className="text-warn inset-ring-warn-line"
             >
                 {t('Usar :date como início', {
                     date: shortDate(firstSessionOn),

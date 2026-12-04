@@ -40,12 +40,12 @@ export function BookPicker({
                 title={selected.title}
                 className="w-13 in-data-mobile:w-16"
             />
-            <Field label={t('Livro')} className="flex-1 text-[11px]">
+            <Field label={t('Livro')} className="flex-1 text-label">
                 <Select
                     value={String(selected.book_id)}
                     disabled={locked}
                     onChange={(event) => choose(event.target.value)}
-                    className="h-10 text-sm font-bold in-data-mobile:h-12 in-data-mobile:text-base"
+                    className="h-10 text-body font-bold in-data-mobile:h-12"
                 >
                     {readings.map((item) => (
                         <option key={item.book_id} value={item.book_id}>

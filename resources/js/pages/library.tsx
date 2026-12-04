@@ -118,7 +118,10 @@ export default function Library({
                     className="flex-[2_1_260px]"
                     label={
                         <span className="flex items-center gap-2">
-                            {t('Buscar')} <Kbd>⌘F</Kbd>
+                            {t('Buscar')}{' '}
+                            <span className="max-md:hidden">
+                                <Kbd>⌘F</Kbd>
+                            </span>
                         </span>
                     }
                 >
@@ -182,14 +185,14 @@ export default function Library({
                             aria-selected={selected}
                             onClick={() => apply({ shelf: shelf.value })}
                             className={cn(
-                                'flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-bold',
+                                'flex h-10 items-center gap-2 rounded-full px-4 text-caption font-bold',
                                 selected
                                     ? 'bg-text text-bg'
                                     : 'bg-surface text-secondary inset-ring inset-ring-border hover:bg-elevated hover:text-text',
                             )}
                         >
                             {shelf.label}{' '}
-                            <span className="font-mono text-[11px] font-normal opacity-75">
+                            <span className="font-mono text-label font-normal opacity-75">
                                 {shelf.count}
                             </span>
                         </button>
@@ -232,17 +235,17 @@ export default function Library({
                                                 'leitura',
                                                 'leituras',
                                             )}
-                                            className="absolute top-2 right-2 rounded-full bg-bg/85 px-2 py-0.75 font-mono text-[10px] text-text"
+                                            className="absolute top-2 right-2 rounded-full bg-bg/85 px-2 py-0.75 font-mono text-label text-text"
                                         >
                                             ↻ {book.readings_count}
                                         </span>
                                     )}
                                 </span>
                                 <span className="flex min-w-0 flex-col gap-0.75">
-                                    <span className="line-clamp-2 text-sm leading-tight font-bold">
+                                    <span className="line-clamp-2 text-body leading-tight font-bold">
                                         {book.title}
                                     </span>
-                                    <span className="truncate text-[13px] font-medium text-muted">
+                                    <span className="truncate text-caption font-medium text-muted">
                                         {book.authors ||
                                             t('Autor desconhecido')}
                                     </span>
@@ -276,13 +279,16 @@ function EmptyLibrary({ filtered }: { filtered: boolean }) {
 
     return (
         <div className={cardClass('flex flex-col items-start gap-4 p-6')}>
-            <p className="text-[15px] font-semibold text-muted">
+            <p className="text-body font-semibold text-muted">
                 {filtered
                     ? t('Nenhum livro com esses filtros.')
                     : t('Sua biblioteca está vazia.')}
             </p>
             {!filtered && (
-                <Link href={addBook.url()} className={buttonClass()}>
+                <Link
+                    href={addBook.url()}
+                    className={buttonClass({ size: 'sm' })}
+                >
                     <PlusIcon /> {t('Adicionar o primeiro livro')}
                 </Link>
             )}

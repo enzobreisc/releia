@@ -40,10 +40,7 @@ export function StatusActions({
 
     return (
         <div className="relative mt-1 flex flex-wrap items-center gap-3">
-            <Button
-                onClick={primaryAction.run}
-                className="h-12 px-6.5 text-[15px]"
-            >
+            <Button size="lg" onClick={primaryAction.run}>
                 {t(primaryAction.label)}
             </Button>
             <StatusPills status={status} number={number} onPick={pickStatus} />

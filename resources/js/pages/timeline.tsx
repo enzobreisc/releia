@@ -35,7 +35,6 @@ export default function Timeline({
         <div className="flex flex-col gap-8">
             <PageHeader
                 title={t('Linha do tempo')}
-                description={t('Os livros por onde você passou')}
                 actions={
                     <Segmented
                         className="w-md max-md:w-full"

@@ -22,13 +22,11 @@ export function FinishedPhase({
             aria-label={t('Sessão salva')}
             className="flex flex-1 flex-col items-start gap-3"
         >
-            <span className="text-xs font-extrabold tracking-widest text-link uppercase in-data-mobile:text-sm">
-                {t('Terminou!')}
-            </span>
-            <span className="text-[28px] leading-tight font-extrabold tracking-tight">
+            <span className="section-label text-link">{t('Terminou!')}</span>
+            <span className="font-display text-heading font-extrabold">
                 {saved.title}
             </span>
-            <span className="font-mono text-[13px] text-secondary in-data-mobile:text-sm">
+            <span className="text-caption text-secondary in-data-mobile:text-body">
                 {saved.days !== null &&
                     `${plural(saved.days, 'dia', 'dias')} · `}
                 +{t(':pages págs hoje', { pages: saved.pages })}
@@ -38,7 +36,7 @@ export function FinishedPhase({
                 size={RATING_STAR_SIZE}
                 onChange={rate}
             />
-            <span className="text-[13px] font-semibold text-muted in-data-mobile:text-sm">
+            <span className="text-caption font-semibold text-muted in-data-mobile:text-body">
                 {t('a data é hoje; ajuste no app se precisar')}
             </span>
             <div className="mt-auto flex w-full flex-col gap-2">
@@ -49,7 +47,6 @@ export function FinishedPhase({
                             startBook(next.id);
                             onClose();
                         }}
-                        className="h-12 in-data-mobile:h-14 in-data-mobile:text-base"
                     >
                         {t('Começar :title, o próximo', {
                             title: next.title,
@@ -57,10 +54,10 @@ export function FinishedPhase({
                     </Button>
                 )}
                 <Button
-                    variant="ghost"
+                    variant="secondary"
+                    size="lg"
                     autoFocus={!next}
                     onClick={onClose}
-                    className="h-12 in-data-mobile:h-14 in-data-mobile:text-base"
                 >
                     {t('Fechar')}
                 </Button>

@@ -13,14 +13,14 @@ export function PlannedReadingCard({
     const { t, plural, ordinal } = useTranslation();
 
     return (
-        <section className="flex flex-wrap items-center gap-4 rounded-lg border border-dashed border-strong p-6">
+        <section className="flex flex-wrap items-center gap-4 rounded-md border border-dashed border-strong p-6">
             <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1">
-                <p className="text-[15px] font-bold">
+                <p className="text-body font-bold">
                     {number > 1
                         ? t('Releitura planejada')
                         : t('Ainda não começou')}
                 </p>
-                <p className="text-[13px] font-medium text-muted">
+                <p className="text-caption font-medium text-muted">
                     {progress?.pages && progress.pace
                         ? `${t(
                               'No seu ritmo (:pace págs/dia), :pages páginas levam ~:duration.',

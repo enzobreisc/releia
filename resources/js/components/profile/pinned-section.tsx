@@ -36,9 +36,9 @@ export function PinnedSection({
                 <button
                     type="button"
                     onClick={() => setEditing(!editing)}
-                    className="text-[13px] font-bold text-link hover:underline"
+                    className="text-caption font-bold text-link hover:underline"
                 >
-                    {editing ? t('Concluir') : t('Organizar fixados')}
+                    {editing ? t('Pronto') : t('Organizar fixados')}
                 </button>
             </div>
 
@@ -48,7 +48,7 @@ export function PinnedSection({
                 ))}
 
                 {editing && canPin && (
-                    <label className="flex min-h-26.5 flex-col justify-center gap-2 rounded-md border border-dashed border-strong p-3.5 text-xs font-bold text-muted">
+                    <label className="flex min-h-26.5 flex-col justify-center gap-2 rounded-md border border-dashed border-strong p-3.5 text-caption font-bold text-muted">
                         {t('Fixar outro livro')}
                         <Select
                             defaultValue=""
@@ -76,14 +76,14 @@ export function PinnedSection({
             </div>
 
             {pinned.length === 0 && !canPin && (
-                <p className="text-sm text-muted">
+                <p className="text-body text-muted">
                     {t(
                         'Adicione livros à biblioteca para fixar os seus favoritos aqui.',
                     )}
                 </p>
             )}
             {errors?.book_id && (
-                <p className="text-sm text-danger">{errors.book_id}</p>
+                <p className="text-body text-danger">{errors.book_id}</p>
             )}
         </section>
     );

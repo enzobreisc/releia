@@ -89,10 +89,10 @@ export function Shelf({
             {section.name !== null && (
                 <header className="flex min-h-10 items-center justify-between gap-3">
                     <div className="flex min-w-0 items-baseline gap-2.5">
-                        <h2 className="truncate text-lg font-extrabold tracking-tight">
+                        <h2 className="truncate font-display text-title font-extrabold">
                             {translateText(section.name)}
                         </h2>
-                        <span className="shrink-0 font-mono text-[11px] text-muted">
+                        <span className="shrink-0 font-mono text-label text-muted">
                             {plural(section.books.length, 'livro', 'livros')}
                         </span>
                     </div>
@@ -121,7 +121,7 @@ export function Shelf({
             ))}
             {rows.length === 0 && (
                 <p
-                    className="flex items-center justify-center border-b-2 border-strong font-mono text-xs text-faint"
+                    className="flex items-center justify-center border-b-2 border-strong font-mono text-caption text-faint"
                     style={{ minHeight: EMPTY_ROW_HEIGHT }}
                 >
                     {drag ? t('Arraste livros para cá') : t('(vazio)')}

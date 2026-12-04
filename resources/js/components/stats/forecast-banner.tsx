@@ -14,9 +14,9 @@ export function ForecastBanner({ forecast }: { forecast: Forecast }) {
                 'flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-5',
             )}
         >
-            <span className="text-[15px] font-semibold text-secondary">
+            <span className="text-body font-semibold text-secondary">
                 {t('Previsão para o ano:')}{' '}
-                <span className="text-[22px] font-extrabold text-text">
+                <span className="font-display text-heading font-extrabold text-text">
                     {plural(forecast.projection, 'livro', 'livros')}
                 </span>{' '}
                 {t('no ritmo atual')}
@@ -33,8 +33,11 @@ export function ForecastBanner({ forecast }: { forecast: Forecast }) {
                             style={{ left: `${projectionPercent}%` }}
                         />
                     </span>
-                    <span className="font-mono text-xs text-muted">
-                        {t('meta de')} {forecast.goal}
+                    <span className="text-caption text-muted">
+                        {t('meta de')}{' '}
+                        <span className="font-mono tabular-nums">
+                            {forecast.goal}
+                        </span>
                     </span>
                 </>
             )}

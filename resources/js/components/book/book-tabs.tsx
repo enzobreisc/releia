@@ -52,11 +52,10 @@ export function BookTabs({
                         role="tab"
                         selected={tab === item.id}
                         onClick={() => onTabChange(item.id)}
-                        className="px-4.5 text-sm"
                     >
                         {t(item.label)}
                         {item.count !== undefined && (
-                            <span className="font-mono text-[11px] font-normal opacity-75">
+                            <span className="font-mono text-label font-normal opacity-75">
                                 {item.count}
                             </span>
                         )}

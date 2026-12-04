@@ -18,7 +18,7 @@ export function SessionHeading({
         <div className="flex flex-col gap-2.5">
             <span
                 className={cn(
-                    'flex items-center gap-2 text-xs font-extrabold tracking-widest uppercase',
+                    'flex items-center gap-2 section-label',
                     isPaused ? 'text-secondary' : 'text-accent',
                 )}
             >
@@ -30,10 +30,12 @@ export function SessionHeading({
                 />
                 {isPaused ? t('pausado') : t('lendo')}
             </span>
-            <h1 className="text-[clamp(2.5rem,4.5vw,4rem)] leading-[0.95] font-extrabold tracking-[-0.045em] max-md:text-[32px] max-md:leading-[1.05]">
+            <h1 className="font-display text-display font-extrabold max-md:text-display">
                 {title}
             </h1>
-            <p className="text-xl font-semibold text-secondary">{authors}</p>
+            <p className="font-display text-title font-semibold text-secondary">
+                {authors}
+            </p>
         </div>
     );
 }

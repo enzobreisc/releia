@@ -47,7 +47,7 @@ export function ActivitySection({ activity }: { activity: ActivityItem[] }) {
         >
             <SectionTitle>{t('Atividade recente')}</SectionTitle>
             {activity.length === 0 ? (
-                <p className="text-sm text-muted">
+                <p className="text-body text-muted">
                     {t('Nenhuma atividade ainda.')}
                 </p>
             ) : (
@@ -67,7 +67,7 @@ export function ActivitySection({ activity }: { activity: ActivityItem[] }) {
                                         ACTIVITY_DOT_CLASSES[item.type],
                                     )}
                                 />
-                                <span className="min-w-0 flex-1 text-sm font-medium text-secondary">
+                                <span className="min-w-0 flex-1 text-body font-medium text-secondary">
                                     {verb}{' '}
                                     <Link
                                         href={bookShow.url(item.book_id)}
@@ -77,7 +77,7 @@ export function ActivitySection({ activity }: { activity: ActivityItem[] }) {
                                     </Link>
                                     {extra}
                                 </span>
-                                <span className="shrink-0 font-mono text-[11px] text-muted">
+                                <span className="shrink-0 font-mono text-label text-muted">
                                     {shortDate(item.date)}
                                 </span>
                             </li>

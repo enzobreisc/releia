@@ -31,21 +31,21 @@ export function PagesGenreFields({
                             form.setData('pages', event.target.value)
                         }
                         className={cn(
-                            'h-10 bg-bg font-mono text-sm',
+                            'font-mono',
                             errors.pages && 'inset-ring-danger-line',
                         )}
                     />
                 </Field>
-                <div className="flex flex-col gap-1.5 text-[13px] text-muted">
+                <div className="flex flex-col gap-1.5 text-caption text-muted">
                     <span>{t('Gênero')}</span>
                     <GenreSelect
                         value={form.data.genre}
                         onChange={(value) => form.setData('genre', value)}
                         genres={genres}
-                        className="text-sm"
+                        className="text-body"
                     />
                     {form.errors.genre && (
-                        <span className="text-xs font-semibold text-danger">
+                        <span className="text-caption font-semibold text-danger">
                             {form.errors.genre}
                         </span>
                     )}

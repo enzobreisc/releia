@@ -59,7 +59,11 @@ export function BuyMenu({
                 aria-haspopup="menu"
                 aria-expanded={popover.isOpen}
                 onClick={popover.toggle}
-                className={buttonClass('ghost', 'h-10 w-full px-4 text-[13px]')}
+                className={buttonClass({
+                    variant: 'secondary',
+                    size: 'sm',
+                    className: 'w-full',
+                })}
             >
                 {t('Comprar')} {popover.isOpen ? '▴' : '▾'}
             </button>
@@ -81,7 +85,7 @@ export function BuyMenu({
                                 onClick={(event) =>
                                     openLink(event, entry.store)
                                 }
-                                className="flex items-center justify-between rounded-[8px] px-3 py-2 text-[13px] font-semibold text-text hover:bg-elevated"
+                                className="flex items-center justify-between rounded-xs px-3 py-2 text-caption font-semibold text-text hover:bg-elevated"
                             >
                                 {entry.label}
                                 <span className="text-muted">↗</span>
@@ -90,7 +94,7 @@ export function BuyMenu({
                     ))}
                     <li
                         role="none"
-                        className="px-3 pt-1 pb-1.5 text-[11px] leading-snug text-faint"
+                        className="px-3 pt-1 pb-1.5 text-label text-faint"
                     >
                         {item.isbn
                             ? t('Busca pelo ISBN da edição.')

@@ -13,7 +13,7 @@ export function MonthlySection({ bars }: { bars: MonthlyBar[] }) {
         <StatsCard>
             <div className="flex items-baseline justify-between">
                 <SectionTitle>{t('livros por mês')}</SectionTitle>
-                <span className="font-mono text-xs text-muted">
+                <span className="font-mono text-caption text-muted">
                     {totalLabel}
                 </span>
             </div>

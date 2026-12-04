@@ -29,8 +29,13 @@ export function MergeShelfDialog({
         <Dialog
             title={t('Unir com :name', { name: translateText(shelf.name) })}
             onClose={onClose}
+            footer={
+                <Button variant="secondary" autoFocus onClick={onClose}>
+                    {t('Cancelar')}
+                </Button>
+            }
         >
-            <p className="text-[13px] font-medium text-secondary">
+            <p className="text-caption font-medium text-secondary">
                 {t(
                     'Os livros da prateleira escolhida passam para esta, e os próximos livros do mesmo grupo também.',
                 )}
@@ -41,16 +46,11 @@ export function MergeShelfDialog({
                         key={other.id}
                         type="button"
                         onClick={() => absorb(other)}
-                        className="flex h-12 items-center rounded-md px-4 text-left text-sm font-bold inset-ring inset-ring-strong hover:bg-active"
+                        className="flex h-12 items-center rounded-md px-4 text-left text-body font-bold inset-ring inset-ring-strong hover:bg-active"
                     >
                         {translateText(other.name)}
                     </button>
                 ))}
-            </div>
-            <div className="flex justify-end">
-                <Button variant="ghost" autoFocus onClick={onClose}>
-                    {t('Cancelar')}
-                </Button>
             </div>
         </Dialog>
     );

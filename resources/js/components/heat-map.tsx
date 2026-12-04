@@ -139,7 +139,7 @@ export function HeatMap({
                 {Array.from({ length: weeks }, (_, week) => (
                     <span
                         key={`month-${week}`}
-                        className="relative h-3 font-mono text-[10px] leading-none text-muted"
+                        className="relative h-3 font-mono text-label text-muted"
                     >
                         <span className="absolute left-0 whitespace-nowrap">
                             {monthLabels.get(week)}
@@ -150,7 +150,7 @@ export function HeatMap({
                     <Fragment key={row}>
                         <span
                             className={cn(
-                                'flex items-center pr-2 font-mono text-[11px] leading-none text-muted',
+                                'flex items-center pr-2 font-mono text-label leading-none text-faint',
                             )}
                         >
                             {t(WEEKDAYS[row])}
@@ -188,7 +188,7 @@ export function HeatMap({
                     </Fragment>
                 ))}
             </div>
-            <div className="flex min-h-5 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 font-mono text-xs">
+            <div className="flex min-h-5 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-caption">
                 <span className={active ? 'text-text' : 'text-faint'}>
                     {active
                         ? active.pages > 0
@@ -214,7 +214,7 @@ export function HeatMap({
                 )}
             </div>
             {showLegend && (
-                <p className="font-mono text-[11px] text-faint">
+                <p className="font-mono text-label text-faint">
                     {t('1–20 · 21–40 · 41–70 · 71+ páginas por dia')}
                 </p>
             )}

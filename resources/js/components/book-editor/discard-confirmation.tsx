@@ -15,7 +15,7 @@ export function DiscardConfirmation({
     return (
         <div
             role="alert"
-            className="flex flex-wrap items-center gap-2 rounded-sm bg-warn-fill px-3.5 py-3 text-[13px] text-warn inset-ring inset-ring-warn-line"
+            className="flex flex-wrap items-center gap-2 rounded-sm bg-warn-fill px-3.5 py-3 text-caption text-warn inset-ring inset-ring-warn-line"
         >
             <span className="flex-1">
                 {changed === 1
@@ -25,18 +25,14 @@ export function DiscardConfirmation({
                       })}
             </span>
             <Button
-                variant="ghost"
+                variant="secondary"
+                size="sm"
                 autoFocus
                 onClick={onKeepEditing}
-                className="h-8 bg-elevated px-2.5 text-xs"
             >
                 {t('Continuar editando')}
             </Button>
-            <Button
-                variant="danger"
-                onClick={onDiscard}
-                className="h-8 px-3 text-xs"
-            >
+            <Button variant="danger" size="sm" onClick={onDiscard}>
                 {t('Descartar')}
             </Button>
         </div>

@@ -23,7 +23,10 @@ export function ReadingsSection({
 
     return (
         <section aria-labelledby="readings" className="flex flex-col gap-3.5">
-            <h2 id="readings" className="text-xl font-extrabold tracking-tight">
+            <h2
+                id="readings"
+                className="font-display text-title font-extrabold"
+            >
                 {t('Leituras')}
             </h2>
             {finished.length >= 2 && <Comparison readings={finished} />}
@@ -45,7 +48,7 @@ export function ReadingsSection({
                 ))}
             </div>
             {latest?.status === 'reading' && latest.number > 1 && (
-                <p className="text-[13px] font-semibold text-muted">
+                <p className="text-caption font-semibold text-muted">
                     {t(
                         'Quando a :ordinal leitura terminar, dias, ritmo e nota aparecem lado a lado.',
                         { ordinal: ordinal(latest.number, 'feminine') },
@@ -86,7 +89,7 @@ function Comparison({ readings }: { readings: ReadingHistory[] }) {
     return (
         <div
             className={cardClass(
-                'grid gap-x-4 gap-y-2 px-5 py-4 font-mono text-xs',
+                'grid gap-x-4 gap-y-2 px-5 py-4 font-mono text-caption',
             )}
             style={{
                 gridTemplateColumns: `110px repeat(${readings.length}, minmax(0, 1fr))`,

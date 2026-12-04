@@ -84,7 +84,8 @@ export function SuggestionBoard({
                         )}
                         {canDropPageLimit && (
                             <Button
-                                variant="ghost"
+                                variant="secondary"
+                                size="sm"
                                 disabled={isDisabled}
                                 onClick={onDropPageLimit}
                             >
@@ -110,10 +111,10 @@ function AnsweredPanel({ onAskAgain }: { onAskAgain: () => void }) {
 
     return (
         <div className={cardClass('flex flex-col items-start gap-3 p-4.5')}>
-            <p className="text-sm text-secondary">
+            <p className="text-body text-secondary">
                 {t('Você já respondeu a todos os livros deste pedido.')}
             </p>
-            <Button variant="ghost" onClick={onAskAgain}>
+            <Button variant="secondary" size="sm" onClick={onAskAgain}>
                 {t('Pedir de outro jeito')}
             </Button>
         </div>

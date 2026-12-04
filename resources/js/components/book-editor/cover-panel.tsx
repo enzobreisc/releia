@@ -20,13 +20,13 @@ export function CoverPanel({ form }: { form: EditorForm }) {
 
     return (
         <div className="flex flex-col gap-2 rounded-md bg-bg p-3.5 inset-ring inset-ring-border">
-            <span className="text-xs font-bold text-muted first-letter:uppercase">
+            <span className="text-label font-bold text-muted first-letter:uppercase">
                 {t('nova capa')}
             </span>
             <div
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={onDrop}
-                className="flex h-16 items-center justify-center gap-1 rounded-sm border border-dashed border-strong text-xs text-secondary"
+                className="flex h-16 items-center justify-center gap-1 rounded-sm border border-dashed border-strong text-caption text-secondary"
             >
                 {form.data.cover_file
                     ? form.data.cover_file.name
@@ -64,7 +64,6 @@ export function CoverPanel({ form }: { form: EditorForm }) {
                     onChange={(event) =>
                         form.setData('cover_url', event.target.value)
                     }
-                    className="h-9 text-[13px]"
                 />
             </Field>
             <AmazonCoverField
@@ -77,7 +76,7 @@ export function CoverPanel({ form }: { form: EditorForm }) {
                     }));
                 }}
             />
-            <span className="text-[11px] text-faint">
+            <span className="text-label text-faint">
                 {t(
                     'A imagem é guardada no Mac; não depende do link. Trocar a capa não tem desfazer.',
                 )}

@@ -32,13 +32,13 @@ export function PinnedCard({
                 <Link
                     href={bookShow.url(book.id)}
                     className={cn(
-                        'truncate text-[15px] font-extrabold hover:underline',
+                        'truncate text-body font-extrabold hover:underline',
                         editing && 'pr-8',
                     )}
                 >
                     {book.title}
                 </Link>
-                <span className="truncate text-xs font-medium text-muted">
+                <span className="truncate text-caption font-medium text-muted">
                     {book.authors || t('Autor desconhecido')}
                 </span>
                 {book.rating !== null && (
@@ -46,7 +46,7 @@ export function PinnedCard({
                         aria-label={t('Nota :rating de 5', {
                             rating: book.rating,
                         })}
-                        className="text-xs tracking-widest text-text"
+                        className="text-caption tracking-widest text-text"
                     >
                         {'★'.repeat(book.rating)}
                         {'☆'.repeat(5 - book.rating)}

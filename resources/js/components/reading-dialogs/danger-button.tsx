@@ -10,12 +10,7 @@ export function DangerButton({
     disabled?: boolean;
 }) {
     return (
-        <Button
-            variant="danger"
-            onClick={onClick}
-            disabled={disabled}
-            className="h-10 text-[13px]"
-        >
+        <Button variant="danger" onClick={onClick} disabled={disabled}>
             {children}
         </Button>
     );

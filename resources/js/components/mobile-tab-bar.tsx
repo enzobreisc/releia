@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
 const TAB_CLASS =
-    'flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-sm text-[11px] font-bold';
+    'flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-sm text-center text-label leading-none font-bold whitespace-nowrap';
 
 /** The most specific tab wins, so "Adicionar" beats "Biblioteca" on the add-book page. */
 function activeTabHref(currentUrl: string): string | null {

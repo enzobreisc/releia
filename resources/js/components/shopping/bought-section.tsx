@@ -1,5 +1,6 @@
 import { BookCover } from '@/components/book-cover';
 import { cardClass } from '@/components/card';
+import { Chip } from '@/components/form';
 import { ItemMenu } from '@/components/shopping/item-menu';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ShoppingEntry } from '@/types/queue';
@@ -10,10 +11,10 @@ export function BoughtSection({ items }: { items: ShoppingEntry[] }) {
 
     return (
         <details className="group flex flex-col">
-            <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-secondary hover:text-text [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-body font-bold text-secondary hover:text-text [&::-webkit-details-marker]:hidden">
                 <span className="transition group-open:rotate-90">▸</span>
                 {t('Comprados')}
-                <span className="font-mono text-[11px] font-normal text-faint">
+                <span className="font-mono text-label font-normal text-faint">
                     {items.length}
                 </span>
             </summary>
@@ -38,17 +39,13 @@ function BoughtRow({ item }: { item: ShoppingEntry }) {
             />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-sm font-bold text-secondary">
+                    <span className="truncate text-body font-bold text-secondary">
                         {item.title}
                     </span>
-                    {item.queued && (
-                        <span className="inline-flex h-5.5 items-center rounded-full bg-active px-2.5 text-[11px] font-bold text-link">
-                            {t('na fila')}
-                        </span>
-                    )}
+                    {item.queued && <Chip tone="accent">{t('na fila')}</Chip>}
                 </span>
                 {item.bought_on && (
-                    <span className="font-mono text-[11px] text-muted">
+                    <span className="font-mono text-label text-muted">
                         {t('comprado em :date', {
                             date: shortDate(item.bought_on),
                         })}
@@ -56,7 +53,7 @@ function BoughtRow({ item }: { item: ShoppingEntry }) {
                 )}
             </div>
             {item.estimated_price_cents !== null && (
-                <span className="font-mono text-[13px] text-muted">
+                <span className="font-mono text-caption text-muted">
                     {formatBRL(item.estimated_price_cents)}
                 </span>
             )}

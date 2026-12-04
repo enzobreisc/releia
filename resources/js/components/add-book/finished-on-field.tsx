@@ -8,7 +8,7 @@ export function FinishedOnField({ form }: { form: BookFormHandle }) {
 
     return (
         <div className="mt-1.5 flex flex-col gap-1.5">
-            <span className="text-xs font-bold text-muted">
+            <span className="text-caption font-bold text-muted">
                 {t('Terminou em')}
             </span>
             <div className="max-w-52">
@@ -21,7 +21,7 @@ export function FinishedOnField({ form }: { form: BookFormHandle }) {
                     className="h-11"
                 />
             </div>
-            <label className="flex items-center gap-2 text-xs text-muted">
+            <label className="flex items-center gap-2 text-caption text-muted">
                 <input
                     type="checkbox"
                     checked={form.data.undated}
@@ -33,7 +33,7 @@ export function FinishedOnField({ form }: { form: BookFormHandle }) {
                 {t('Não lembro / sem data de término')}
             </label>
             {form.errors.finished_on && (
-                <span className="text-xs text-danger">
+                <span className="text-caption text-danger">
                     {form.errors.finished_on}
                 </span>
             )}

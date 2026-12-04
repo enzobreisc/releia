@@ -57,18 +57,14 @@ export default function Queue({
         <div className="flex flex-col gap-8">
             <PageHeader
                 title={t('Fila')}
-                description={t('O que ler a seguir')}
                 actions={
                     <Link
                         href={shoppingIndex.url()}
-                        className={buttonClass(
-                            'ghost',
-                            'h-10 px-4 text-[13px]',
-                        )}
+                        className={buttonClass({ variant: 'secondary' })}
                     >
                         {t('Lista de compras')}
                         {shopping_pending > 0 && (
-                            <span className="font-mono text-[11px] font-normal text-muted">
+                            <span className="font-mono text-label font-normal text-muted">
                                 {t(':count por comprar', {
                                     count: shopping_pending,
                                 })}
@@ -104,18 +100,18 @@ function NextBook({ item }: { item: QueueEntry }) {
             <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-3.5 pb-1">
                 <SectionTitle>{t('Próximo')}</SectionTitle>
                 <DisplayTitle>{item.title}</DisplayTitle>
-                <p className="text-[17px] font-semibold text-secondary">
+                <p className="font-display text-title font-semibold text-secondary">
                     {item.authors || t('Autor desconhecido')}
                 </p>
-                <p className="font-mono text-[13px] text-muted">
+                <p className="text-caption text-muted">
                     {queueMeta(item, translator)}
                 </p>
                 <div className="flex items-center gap-2">
                     <Button
-                        className="h-12 px-6.5 text-[15px]"
+                        size="lg"
                         onClick={() => router.post(startBook.url(item.id))}
                     >
-                        {t('Começar')}
+                        {t('Começar a ler')}
                     </Button>
                     <RemoveButton item={item} />
                 </div>
@@ -197,14 +193,14 @@ function QueueList({
                     {t('próximos a ler · :count', { count: items.length })}
                 </SectionTitle>
                 {items.length > 1 && (
-                    <span className="text-xs font-semibold text-muted">
+                    <span className="text-caption font-semibold text-muted">
                         {t('arraste para reordenar')}
                     </span>
                 )}
             </div>
 
             {items.length === 0 && (
-                <p className={cardClass('p-5 text-sm text-muted')}>
+                <p className={cardClass('p-5 text-body text-muted')}>
                     {t(
                         'A fila está vazia. Adicione um livro da sua lista "quero ler" abaixo ou pelo botão "+ fila" na biblioteca.',
                     )}
@@ -229,7 +225,7 @@ function QueueList({
                                     dragging === index && 'opacity-50',
                                 )}
                             >
-                                <span className="w-7 font-mono text-[13px] text-faint">
+                                <span className="w-7 font-mono text-caption text-faint">
                                     {ordinal(index + 1)}
                                 </span>
                                 <BookCover
@@ -238,15 +234,15 @@ function QueueList({
                                     className="w-9"
                                 />
                                 <span className="flex min-w-0 flex-[1_1_200px] flex-col gap-0.5">
-                                    <span className="truncate text-[15px] font-extrabold">
+                                    <span className="truncate text-body font-extrabold">
                                         {item.title}
                                     </span>
-                                    <span className="truncate text-[13px] font-medium text-muted">
+                                    <span className="truncate text-caption font-medium text-muted">
                                         {item.authors ||
                                             t('Autor desconhecido')}
                                     </span>
                                 </span>
-                                <span className="font-mono text-xs text-muted">
+                                <span className="text-caption text-muted">
                                     {queueMeta(item, translator)}
                                 </span>
                                 <span className="flex gap-1.5">
@@ -287,7 +283,7 @@ function QueueList({
                         );
                     }}
                 >
-                    <label className="flex min-w-0 flex-[1_1_320px] flex-col gap-1.5 text-xs font-bold text-muted">
+                    <label className="flex min-w-0 flex-[1_1_320px] flex-col gap-1.5 text-caption font-bold text-muted">
                         {t('Adicionar da biblioteca')}
                         <Select
                             value={addId}
@@ -303,7 +299,7 @@ function QueueList({
                             />
                         </Select>
                     </label>
-                    <Button type="submit" variant="ghost">
+                    <Button type="submit" variant="secondary" size="sm">
                         {t('Adicionar')}
                     </Button>
                 </form>
@@ -335,10 +331,13 @@ function CandidateGroup({
 }
 
 /** "264 pp · ~9 days · ends ~Oct 23" */
-function queueMeta(item: QueueEntry, { t, plural, shortDate }: Translator) {
+function queueMeta(
+    item: QueueEntry,
+    { t, plural, number, shortDate }: Translator,
+) {
     const parts = [
         item.pages
-            ? t(':pages págs', { pages: item.pages })
+            ? t(':pages págs', { pages: number(item.pages) })
             : t('sem número de páginas'),
     ];
 
@@ -354,12 +353,11 @@ function queueMeta(item: QueueEntry, { t, plural, shortDate }: Translator) {
 }
 
 function PaceTiles({ pace }: { pace: Pace }) {
-    const { t } = useTranslation();
-    const perDay = Math.round(pace.pages_per_day * 10) / 10;
+    const { t, number } = useTranslation();
     const tiles = [
         {
             label: t('Seu ritmo'),
-            value: String(perDay),
+            value: number(pace.pages_per_day, 1),
             unit: t('págs/dia'),
             title: pace.from_sessions
                 ? t('Média dos dias lidos nos últimos 30 dias')
@@ -383,12 +381,12 @@ function PaceTiles({ pace }: { pace: Pace }) {
                         'flex flex-[1_1_220px] flex-col gap-1.5 p-4.5',
                     )}
                 >
-                    <dt className="text-xs font-bold text-muted">
+                    <dt className="text-caption font-bold text-muted">
                         {tile.label}
                     </dt>
-                    <dd className="text-[30px] font-extrabold tracking-tight">
+                    <dd className="font-display text-display font-extrabold">
                         {tile.value}{' '}
-                        <span className="text-sm font-semibold text-muted">
+                        <span className="text-body font-semibold text-muted">
                             {tile.unit}
                         </span>
                     </dd>

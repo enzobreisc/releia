@@ -9,7 +9,7 @@ export function NothingInProgress() {
     return (
         <section className="flex flex-col gap-3">
             <SectionTitle>{t('lendo agora')}</SectionTitle>
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
                 {t('Nenhum livro em andamento.')}{' '}
                 <Link
                     href={libraryIndex.url()}

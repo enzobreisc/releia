@@ -21,7 +21,7 @@ export function PreviewStep({
                 )}
             />
             {replacesShelves && (
-                <p className="rounded-full bg-warn-fill px-4 py-2 text-[13px] font-semibold text-warn inset-ring inset-ring-warn-line">
+                <p className="rounded-full bg-warn-fill px-4 py-2 text-caption font-semibold text-warn inset-ring inset-ring-warn-line">
                     {t(
                         'Aprovar substitui as prateleiras e a ordem que você montou à mão.',
                     )}

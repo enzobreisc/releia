@@ -20,11 +20,11 @@ export function AuthorHeader({
             <AuthorAvatar
                 name={name}
                 photoUrl={photoUrl}
-                className="size-30 text-[40px]"
+                className="size-30 font-display text-display"
             />
             <div className="flex min-w-0 flex-col gap-2">
                 <DisplayTitle>{name}</DisplayTitle>
-                <p className="text-[15px] font-medium text-muted">
+                <p className="text-body font-medium text-muted">
                     {t(':books na sua biblioteca', {
                         books: plural(bookCount, 'livro', 'livros'),
                     })}

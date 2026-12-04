@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { BookCover } from '@/components/book-cover';
+import { Chip } from '@/components/form';
 import { FIRST_READING_NUMBER } from '@/components/book/constants';
 import { StatusActions } from '@/components/book/status-actions';
 import { DisplayTitle } from '@/components/page-header';
@@ -47,8 +48,8 @@ export function BookHeader({
             />
             <div className="flex min-w-0 flex-[1_1_400px] flex-col gap-4.5 pb-1">
                 {number > 1 && previous && (
-                    <span className="inline-flex h-7.5 items-center gap-2 self-start rounded-full bg-elevated px-3 text-xs font-bold text-secondary inset-ring inset-ring-strong">
-                        <span className="font-mono">↻</span>
+                    <Chip tone="neutral" className="self-start">
+                        <span>↻</span>
                         {t(':ordinal leitura · a :previous foi em :date', {
                             ordinal: ordinal(number, 'feminine'),
                             previous: ordinal(previous.number, 'feminine'),
@@ -57,16 +58,16 @@ export function BookHeader({
                                 : '—',
                         })}
                         {previous.rating ? `, ★${previous.rating}` : ''}
-                    </span>
+                    </Chip>
                 )}
                 <div className="flex flex-col gap-2.5">
                     <DisplayTitle>{book.title}</DisplayTitle>
                     {book.subtitle && (
-                        <p className="text-[17px] font-medium text-muted">
+                        <p className="font-display text-title font-medium text-muted">
                             {book.subtitle}
                         </p>
                     )}
-                    <p className="text-xl font-semibold text-secondary">
+                    <p className="font-display text-title font-semibold text-secondary">
                         {book.author_links.length === 0
                             ? t('Autor desconhecido')
                             : book.author_links.map((author, index) => (
@@ -84,7 +85,7 @@ export function BookHeader({
                 </div>
 
                 {facts.length > 0 && (
-                    <p className="flex flex-wrap gap-x-4.5 gap-y-1.5 font-mono text-xs text-muted">
+                    <p className="flex flex-wrap gap-x-4.5 gap-y-1.5 text-caption text-muted">
                         {facts.map((fact, index) => (
                             <span key={index}>{fact}</span>
                         ))}

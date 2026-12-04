@@ -29,12 +29,12 @@ export function ReadingRow({
     return (
         <article className="border-b border-border last:border-b-0">
             <div className="grid grid-cols-[minmax(100px,1fr)_minmax(100px,0.9fr)_minmax(160px,2fr)_auto] items-center gap-3.5 px-5 py-4 max-md:grid-cols-1">
-                <span className="text-[15px] font-extrabold">
+                <span className="text-body font-extrabold">
                     {t(':ordinal leitura', {
                         ordinal: ordinal(reading.number, 'feminine'),
                     })}
                 </span>
-                <span className="flex items-center gap-1.75 text-[13px] font-bold text-secondary">
+                <span className="flex items-center gap-1.75 text-caption font-bold text-secondary">
                     <span
                         aria-hidden="true"
                         className={cn(
@@ -44,10 +44,10 @@ export function ReadingRow({
                     />
                     {reading.status_label}
                 </span>
-                <span className="font-mono text-xs text-muted">
+                <span className="font-mono text-caption text-muted">
                     {readingDetail(reading, pages, { t, plural, shortDate })}
                 </span>
-                <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+                <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption font-semibold">
                     <ReadingRating reading={reading} isCurrent={isCurrent} />
                     {hasDetails && (
                         <button
@@ -84,10 +84,10 @@ export function ReadingRow({
                     <SessionLog sessions={reading.sessions} readOnly />
                     {reading.review && (
                         <div className="flex flex-col gap-1.5">
-                            <span className="text-xs font-bold text-muted">
+                            <span className="text-caption font-bold text-muted">
                                 {t('Resenha')}
                             </span>
-                            <p className="text-sm leading-relaxed font-medium whitespace-pre-line text-secondary">
+                            <p className="text-body font-medium whitespace-pre-line text-secondary">
                                 {reading.review}
                             </p>
                         </div>
@@ -111,7 +111,7 @@ function ReadingRating({
         return (
             <span
                 aria-label={t('Nota :rating de 5', { rating: reading.rating })}
-                className="text-sm tracking-widest text-text"
+                className="text-body tracking-widest text-text"
             >
                 {'★'.repeat(reading.rating)}
                 <span className="text-strong">

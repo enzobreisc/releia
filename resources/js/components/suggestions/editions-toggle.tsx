@@ -14,7 +14,7 @@ export function EditionsToggle({
             type="button"
             aria-expanded={open}
             onClick={onToggle}
-            className="self-start text-[13px] font-bold text-link hover:underline"
+            className="self-start text-caption font-bold text-link hover:underline"
         >
             {open ? t('− Esconder edições') : t('+ Escolher edição')}
         </button>

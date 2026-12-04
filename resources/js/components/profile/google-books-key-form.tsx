@@ -44,7 +44,7 @@ export function GoogleBooksKeyForm({
             <div className="flex gap-2">
                 <Button
                     type="submit"
-                    variant="ghost"
+                    variant="secondary"
                     disabled={
                         form.processing || form.data.google_books_key === ''
                     }
@@ -87,7 +87,7 @@ function KeyStatus({ status }: { status: GoogleBooksKeyStatus }) {
     };
 
     return (
-        <p role="status" className="text-xs leading-normal text-muted">
+        <p role="status" className="text-caption text-muted">
             {message()}
         </p>
     );

@@ -39,14 +39,14 @@ export function SearchResults({
                           })}
                 </SectionTitle>
                 {publisher && (
-                    <span className="font-mono text-[11px] text-muted">
+                    <span className="text-label text-muted">
                         {t('editora:')} {publisher}
                     </span>
                 )}
                 <button
                     type="button"
                     onClick={onManual}
-                    className="text-[13px] font-bold text-link hover:text-text"
+                    className="text-caption font-bold text-link hover:text-text"
                 >
                     {t('Não achou? Cadastrar à mão')}
                 </button>
@@ -63,7 +63,7 @@ export function SearchResults({
                 />
             )}
             {!searching && results.length === 0 && (
-                <p className="text-sm text-muted">
+                <p className="text-body text-muted">
                     {t('Nada encontrado na Open Library nem no Google Books.')}
                 </p>
             )}

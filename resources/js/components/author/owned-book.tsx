@@ -18,7 +18,9 @@ export function OwnedBook({ book }: { book: SpineBook }) {
                 className="w-30"
             />
             <span className="flex min-w-0 flex-col gap-1 pb-1">
-                <span className="text-lg font-extrabold">{book.title}</span>
+                <span className="font-display text-title font-extrabold">
+                    {book.title}
+                </span>
                 {book.status && book.status_label && (
                     <span className="flex items-center gap-2">
                         <StatusBadge
@@ -28,7 +30,7 @@ export function OwnedBook({ book }: { book: SpineBook }) {
                         {stars > 0 && (
                             <span
                                 aria-label={`${stars}/${MAX_RATING}`}
-                                className="text-xs font-bold text-secondary"
+                                className="text-caption font-bold text-secondary"
                             >
                                 {STAR.repeat(stars)}
                             </span>

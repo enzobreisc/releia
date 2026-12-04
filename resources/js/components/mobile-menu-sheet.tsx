@@ -37,10 +37,12 @@ export function MobileMenuSheet({ onClose }: { onClose: () => void }) {
                 role="dialog"
                 aria-modal="true"
                 aria-label={t('Mais')}
-                className="flex max-h-[85dvh] w-full flex-col gap-5 overflow-y-auto rounded-t-lg border-t border-strong bg-elevated px-4.5 pt-5 pb-7"
+                className="flex max-h-[85dvh] w-full flex-col gap-5 overflow-y-auto rounded-t-md border-t border-strong bg-elevated px-4.5 pt-5 pb-7"
             >
                 <div className="flex items-center justify-between">
-                    <h2 className="text-[17px] font-extrabold">{t('Mais')}</h2>
+                    <h2 className="font-display text-title font-extrabold">
+                        {t('Mais')}
+                    </h2>
                     <IconButton
                         label={t('Fechar')}
                         variant="plain"
@@ -62,7 +64,7 @@ export function MobileMenuSheet({ onClose }: { onClose: () => void }) {
                         className="flex flex-col gap-2"
                     >
                         {group.title && (
-                            <h3 className="text-xs font-bold text-faint">
+                            <h3 className="text-caption font-bold text-faint">
                                 {t(group.title)}
                             </h3>
                         )}
@@ -107,7 +109,7 @@ function MenuLink({
             onClick={onNavigate}
             aria-current={active ? 'page' : undefined}
             className={cn(
-                'flex h-12 items-center gap-3 rounded-sm px-3 text-sm font-semibold inset-ring inset-ring-border',
+                'flex h-12 items-center gap-3 rounded-sm px-3 text-body font-semibold inset-ring inset-ring-border',
                 active ? 'bg-active font-bold text-white' : 'text-nav',
             )}
         >
@@ -119,7 +121,7 @@ function MenuLink({
             />
             <span className="truncate">{t(item.title)}</span>
             {count !== undefined && (
-                <span className="ml-auto font-mono text-[11px] font-normal text-faint">
+                <span className="ml-auto font-mono text-label font-normal text-faint">
                     {count}
                 </span>
             )}

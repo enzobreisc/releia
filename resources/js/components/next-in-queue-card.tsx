@@ -1,7 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { BookCover } from '@/components/book-cover';
 import { cardClass } from '@/components/card';
-import { Button } from '@/components/form';
+import { Button, buttonClass } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { index as queueIndex } from '@/routes/queue';
 import { start } from '@/routes/books';
@@ -30,12 +30,12 @@ export function NextInQueueCard({
             <div className="flex items-baseline justify-between gap-3">
                 <h2
                     id="next-in-queue-title"
-                    className="text-xs font-bold text-muted"
+                    className="text-caption font-bold text-muted"
                 >
                     {t('Próximo da fila')}
                 </h2>
                 {next && (
-                    <span className="font-mono text-xs text-muted">
+                    <span className="font-mono text-caption text-muted">
                         {t(':position de :total', {
                             position: ordinal(next.position),
                             total: next.total,
@@ -52,14 +52,14 @@ export function NextInQueueCard({
                             className="w-14"
                         />
                         <span className="flex min-w-0 flex-col gap-1">
-                            <span className="text-[15px] font-extrabold">
+                            <span className="text-body font-extrabold">
                                 {next.title}
                             </span>
-                            <span className="text-xs font-semibold text-secondary">
+                            <span className="text-caption font-semibold text-secondary">
                                 {next.authors}
                             </span>
                             {next.pages !== null && (
-                                <span className="font-mono text-xs text-muted">
+                                <span className="text-caption text-muted">
                                     {t(':pages págs', { pages: next.pages })}
                                     {days !== null &&
                                         ` · ${t('cerca de :duration no seu ritmo', { duration: plural(days, 'dia', 'dias') })}`}
@@ -69,14 +69,17 @@ export function NextInQueueCard({
                     </div>
                     <div className="flex gap-2">
                         <Button
-                            className="h-9 px-3.5 text-[13px]"
+                            size="sm"
                             onClick={() => router.post(start(next.book_id).url)}
                         >
-                            {t('Começar')}
+                            {t('Começar a ler')}
                         </Button>
                         <Link
                             href={queueIndex.url()}
-                            className="inline-flex h-9 items-center rounded-full bg-elevated px-3.5 text-[13px] font-bold text-text inset-ring inset-ring-strong hover:bg-active"
+                            className={buttonClass({
+                                variant: 'secondary',
+                                size: 'sm',
+                            })}
                         >
                             {t('Ver fila')}
                         </Link>
@@ -84,12 +87,12 @@ export function NextInQueueCard({
                 </>
             ) : (
                 <>
-                    <p className="text-[15px] font-bold">
+                    <p className="text-body font-bold">
                         {t('A fila está vazia')}
                     </p>
                     <Link
                         href={queueIndex.url()}
-                        className="text-xs font-bold text-link hover:underline"
+                        className="text-caption font-bold text-link hover:underline"
                     >
                         {t('Escolher o próximo')}
                     </Link>

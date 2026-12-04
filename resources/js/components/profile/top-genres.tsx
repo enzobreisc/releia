@@ -1,3 +1,4 @@
+import { Chip } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import type { GenreCount } from './types';
 
@@ -6,20 +7,21 @@ export function TopGenres({ genres }: { genres: GenreCount[] }) {
 
     return (
         <div className="flex flex-col gap-2.5">
-            <span className="text-xs font-bold text-muted">
+            <span className="text-caption font-bold text-muted">
                 {t('gêneros mais lidos')}
             </span>
             <div className="flex flex-wrap gap-1.5">
                 {genres.map((genre) => (
-                    <span
+                    <Chip
                         key={genre.label}
+                        tone="accent"
                         title={`${translateText(genre.label)}: ${genre.count}`}
-                        className="inline-flex h-7 max-w-full items-center rounded-full bg-active px-3 text-xs font-bold text-link"
+                        className="max-w-full"
                     >
                         <span className="truncate">
                             {translateText(genre.label)}
                         </span>
-                    </span>
+                    </Chip>
                 ))}
             </div>
         </div>

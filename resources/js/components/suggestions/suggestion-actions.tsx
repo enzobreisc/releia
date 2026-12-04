@@ -22,8 +22,8 @@ export function SuggestionActions({
     return (
         <div className="flex flex-wrap gap-2">
             <Button
+                size="sm"
                 disabled={disabled}
-                className="h-10"
                 onClick={() =>
                     suggestion.has_editions
                         ? onChoose('want')
@@ -33,9 +33,9 @@ export function SuggestionActions({
                 {t('Quero ler')}
             </Button>
             <Button
-                variant="ghost"
+                variant="secondary"
+                size="sm"
                 disabled={disabled}
-                className="h-10"
                 onClick={() =>
                     suggestion.has_editions
                         ? onChoose('read')
@@ -45,9 +45,9 @@ export function SuggestionActions({
                 {t('Já li')}
             </Button>
             <Button
-                variant="ghost"
+                variant="secondary"
+                size="sm"
                 disabled={disabled}
-                className="h-10 bg-transparent text-secondary inset-ring-0 hover:bg-elevated"
                 onClick={() => router.visit(dismiss(suggestion.id), options)}
             >
                 {t('Sem interesse')}

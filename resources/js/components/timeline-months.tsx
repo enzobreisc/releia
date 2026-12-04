@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
+import { Segmented } from '@/components/form';
 import { barClass } from '@/components/timeline-parts';
 import { useTranslation } from '@/hooks/use-translation';
 import { dayOf, daysInMonth, readingsInMonth } from '@/lib/timeline';
@@ -46,14 +47,14 @@ function MonthBlock({
             className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-4"
         >
             <div className="flex flex-col gap-0.5 pt-5.5">
-                <h3 className="text-base font-extrabold">{monthName}</h3>
-                <span className="font-mono text-[11px] text-faint">
+                <h3 className="text-body font-extrabold">{monthName}</h3>
+                <span className="font-mono text-label text-faint">
                     {plural(readings.length, 'livro', 'livros')}
                 </span>
             </div>
             <div className="flex flex-col gap-1">
                 <div
-                    className="grid font-mono text-[10px] text-faint"
+                    className="grid font-mono text-label text-faint"
                     style={columns}
                 >
                     {Array.from({ length: dayCount }, (_, index) => (
@@ -68,7 +69,7 @@ function MonthBlock({
                         </span>
                     ))}
                 </div>
-                <div className="relative overflow-hidden rounded-[10px] bg-surface">
+                <div className="relative overflow-hidden rounded-xs bg-surface">
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 grid"
@@ -101,7 +102,7 @@ function MonthBlock({
                                     href={show.url(reading.book_id)}
                                     style={{ gridColumn: columnRange(reading) }}
                                     className={cn(
-                                        'flex h-7 items-center overflow-hidden rounded-lg px-2.5 text-xs font-extrabold whitespace-nowrap',
+                                        'flex h-7 items-center overflow-hidden rounded-md px-2.5 text-caption font-extrabold whitespace-nowrap',
                                         barClass(reading.status),
                                     )}
                                 >
@@ -140,24 +141,14 @@ export function TimelineMonths({
 
     return (
         <div className="flex flex-col gap-6">
-            <div className="flex flex-wrap gap-2">
-                {years.map((group) => (
-                    <button
-                        key={group.year}
-                        type="button"
-                        aria-pressed={group.year === year}
-                        onClick={() => setSelected(group.year)}
-                        className={cn(
-                            'h-8 rounded-full px-4 text-sm font-extrabold',
-                            group.year === year
-                                ? 'bg-text text-bg'
-                                : 'bg-elevated text-secondary inset-ring inset-ring-strong hover:text-text',
-                        )}
-                    >
-                        {group.year}
-                    </button>
-                ))}
-            </div>
+            <Segmented
+                options={years.map((group) => ({
+                    value: String(group.year),
+                    label: String(group.year),
+                }))}
+                value={String(year)}
+                onChange={(value) => setSelected(Number(value))}
+            />
             {months.map(({ month, readings }) => (
                 <MonthBlock
                     key={month}

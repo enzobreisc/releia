@@ -35,7 +35,7 @@ export function SessionProgressBar({
                     style={{ flex: `${pages - page} 1 0` }}
                 />
             </div>
-            <div className="flex justify-between font-mono text-xs text-muted">
+            <div className="flex justify-between text-caption text-muted">
                 <span>{t('começou na p. :page', { page: startPage })}</span>
                 <span className="text-text">
                     {t('p. :page de :pages · :percent%', {

@@ -21,7 +21,7 @@ export function ReadingStatusField({
 
     return (
         <fieldset className="flex flex-col gap-1.5">
-            <legend className="pb-1.5 text-xs font-bold text-muted">
+            <legend className="pb-1.5 text-caption font-bold text-muted">
                 {t('Estante')}
             </legend>
             <Segmented
@@ -32,7 +32,7 @@ export function ReadingStatusField({
                 }
             />
             {form.errors.status && (
-                <span className="text-xs text-danger">
+                <span className="text-caption text-danger">
                     {form.errors.status}
                 </span>
             )}

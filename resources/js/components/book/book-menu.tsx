@@ -24,7 +24,7 @@ export function BookMenu({
     const { t } = useTranslation();
 
     return (
-        <MoreMenu triggerClassName="size-12 text-lg text-text inset-ring inset-ring-strong">
+        <MoreMenu triggerClassName="size-12 text-title font-display text-text inset-ring inset-ring-strong">
             {(closeMenu) => (
                 <>
                     <MenuItem
@@ -32,7 +32,7 @@ export function BookMenu({
                             closeMenu();
                             onEdit();
                         }}
-                        hint="⌘E"
+                        shortcut="⌘E"
                     >
                         {t('Editar dados do livro')}
                     </MenuItem>

@@ -16,14 +16,14 @@ export function EmptyPhase({ available }: { available: AvailableBook[] }) {
     return (
         <div className="flex flex-1 flex-col gap-3.5">
             <MinuteGrid seconds={0} live={false} />
-            <p className="text-sm font-medium text-muted">
+            <p className="text-body font-medium text-muted">
                 {t('Nenhum livro em andamento.')}
             </p>
             {available.length > 0 && (
                 <Select
                     defaultValue=""
                     aria-label={t('Começar a ler')}
-                    className="in-data-mobile:h-12 in-data-mobile:text-base"
+                    className="in-data-mobile:h-12"
                     onChange={(event) => handleChange(event.target.value)}
                 >
                     <option value="" disabled>

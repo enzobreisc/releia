@@ -106,7 +106,7 @@ export function Spine({
                 </span>
                 <span
                     className={cn(
-                        'min-h-0 font-sans text-[13px] leading-[1.2] font-bold text-text',
+                        'min-h-0 font-sans text-caption font-bold text-text',
                         'line-clamp-2 flex-1',
                         book.is_lying_down && 'min-w-0',
                     )}
@@ -121,7 +121,7 @@ export function Spine({
                 {book.author_surname !== '' && (
                     <span
                         className={cn(
-                            'shrink-0 overflow-hidden font-mono text-[10px] tracking-wide text-ellipsis whitespace-nowrap uppercase',
+                            'shrink-0 overflow-hidden font-mono text-label tracking-wide text-ellipsis whitespace-nowrap uppercase',
                             book.is_lying_down ? 'max-w-20' : 'max-h-16',
                             book.cover_url && 'text-text/75',
                         )}

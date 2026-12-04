@@ -36,7 +36,7 @@ export function ReadingCalendar({
     return (
         <section
             aria-label={t('Calendário de leitura')}
-            className={cardClass('flex flex-col gap-3.5 rounded-lg p-5.5')}
+            className={cardClass('flex flex-col gap-3.5 rounded-md p-5.5')}
         >
             <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <SectionTitle>{t('Calendário de leitura')}</SectionTitle>
@@ -51,7 +51,7 @@ export function ReadingCalendar({
                     />
                 )}
             </div>
-            <span className="text-[13px] font-semibold text-muted">
+            <span className="text-caption font-semibold text-muted">
                 {t(':days de leitura em :year', {
                     days: plural(summary.reading_days, 'dia', 'dias'),
                     year,

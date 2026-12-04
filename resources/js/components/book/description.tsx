@@ -13,7 +13,7 @@ export function Description({ text }: { text: string }) {
         >
             <p
                 className={cn(
-                    'text-[17px] leading-[1.65] font-medium whitespace-pre-line text-secondary',
+                    'text-body font-medium whitespace-pre-line text-secondary',
                     !open && 'line-clamp-3',
                 )}
             >
@@ -22,7 +22,7 @@ export function Description({ text }: { text: string }) {
             <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="h-8 text-sm font-bold text-link hover:underline"
+                className="h-8 text-body font-bold text-link hover:underline"
             >
                 {open ? t('− sinopse curta') : t('+ sinopse completa')}
             </button>

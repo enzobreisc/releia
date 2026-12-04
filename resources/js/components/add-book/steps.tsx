@@ -17,7 +17,7 @@ export function Steps({ editing }: { editing: boolean }) {
     return (
         <ol
             aria-label={t('Etapas')}
-            className="flex flex-wrap rounded-full bg-surface p-1 inset-ring inset-ring-border max-md:flex-nowrap"
+            className="flex flex-wrap gap-x-3 gap-y-1 max-md:flex-nowrap"
         >
             {STEP_LABELS.map((label, index) => {
                 const active = index + 1 === current;
@@ -27,11 +27,11 @@ export function Steps({ editing }: { editing: boolean }) {
                         key={label}
                         aria-current={active ? 'step' : undefined}
                         className={cn(
-                            'flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-bold max-md:px-2 max-md:whitespace-nowrap',
-                            active ? 'bg-text text-bg' : 'text-secondary',
+                            'flex items-center gap-2 text-caption text-muted max-md:whitespace-nowrap',
+                            active && 'font-semibold text-text',
                         )}
                     >
-                        <span className="font-mono text-[11px] font-normal max-md:hidden">
+                        <span className="font-mono text-label max-md:hidden">
                             {index + 1}
                         </span>
                         {t(label)}

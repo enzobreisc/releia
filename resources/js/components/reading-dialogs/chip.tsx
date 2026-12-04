@@ -17,7 +17,7 @@ export function Chip({
             aria-pressed={selected}
             onClick={onClick}
             className={cn(
-                'h-9 rounded-full px-3.5 text-[13px] font-bold inset-ring',
+                'h-9 rounded-full px-3.5 text-caption font-bold inset-ring',
                 selected
                     ? tone === 'warn'
                         ? 'bg-warn-fill text-warn inset-ring-warn'

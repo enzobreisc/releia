@@ -39,7 +39,7 @@ export function MonthlyChart({
                         title={`${bar.label}: ${plural(bar.count, 'livro', 'livros')}`}
                         className="flex h-full flex-col items-center justify-end gap-1.5 px-1.5"
                     >
-                        <span className="font-mono text-[11px] text-secondary">
+                        <span className="font-mono text-label text-secondary">
                             {bar.count > 0 ? bar.count : ''}
                         </span>
                         <span
@@ -55,7 +55,7 @@ export function MonthlyChart({
                 ))}
             </div>
             <div
-                className="grid gap-0.5 px-0.5 text-center font-mono text-[11px] text-muted"
+                className="grid gap-0.5 px-0.5 text-center font-mono text-label text-muted"
                 style={columns}
             >
                 {bars.map((bar) => (

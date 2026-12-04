@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cardClass } from '@/components/card';
 import { cn } from '@/lib/utils';
 
-const SECTION_CLASS = 'flex flex-col gap-4 rounded-lg p-6';
+const SECTION_CLASS = 'flex flex-col gap-4 rounded-md p-6';
 
 export function StatsCard({
     className,

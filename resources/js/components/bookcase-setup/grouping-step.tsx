@@ -46,7 +46,7 @@ export function GroupingStep({
                             disabled={option.groups.length === 0}
                             onClick={() => setup.chooseGrouping(option)}
                             className={cn(
-                                'flex items-center gap-4 rounded-md px-5 py-4 text-left inset-ring disabled:opacity-50',
+                                'flex items-center gap-4 rounded-md px-5 py-4 text-left inset-ring disabled:opacity-40',
                                 selected
                                     ? 'bg-active inset-ring-primary'
                                     : 'bg-surface inset-ring-border enabled:hover:bg-elevated',
@@ -66,14 +66,14 @@ export function GroupingStep({
                                 )}
                             </span>
                             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                <span className="text-base font-extrabold tracking-tight">
+                                <span className="text-body font-extrabold">
                                     {option.label}
                                 </span>
-                                <span className="text-[13px] font-medium text-secondary">
+                                <span className="text-caption font-medium text-secondary">
                                     {t(DESCRIPTIONS[option.value])}
                                 </span>
                             </span>
-                            <span className="shrink-0 font-mono text-[11px] text-muted">
+                            <span className="shrink-0 font-mono text-label text-muted">
                                 {plural(
                                     option.groups.length,
                                     'grupo',

@@ -40,7 +40,9 @@ export function OnlyInAppPage() {
                     href={DOWNLOAD_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={buttonClass('primary', 'hidden md:inline-flex')}
+                    className={buttonClass({
+                        className: 'hidden md:inline-flex',
+                    })}
                 >
                     {onlyInApp.download}
                 </a>

@@ -169,9 +169,9 @@ export function DatePicker({
                 }
                 onClick={toggle}
                 className={cn(
-                    'flex h-11 w-full items-center justify-between gap-2 rounded-full bg-surface px-4.5 text-left text-sm font-semibold inset-ring inset-ring-border focus:inset-ring-primary focus:outline-none disabled:opacity-60',
+                    'flex h-10 w-full items-center justify-between gap-2 rounded-sm bg-surface px-3.5 text-left text-body font-medium inset-ring inset-ring-strong focus:inset-ring-primary focus:outline-none disabled:opacity-40',
                     open && 'inset-ring-primary',
-                    !value && 'font-medium text-faint',
+                    !value && 'text-faint',
                     className,
                 )}
             >
@@ -213,7 +213,7 @@ export function DatePicker({
                         >
                             ‹
                         </NavButton>
-                        <span className="min-w-0 flex-1 text-center text-[13px] font-semibold">
+                        <span className="min-w-0 flex-1 text-center text-caption font-semibold">
                             {view.toLocaleDateString(languageTag, {
                                 month: 'long',
                             })}{' '}
@@ -233,7 +233,7 @@ export function DatePicker({
                         </NavButton>
                     </div>
 
-                    <div className="grid grid-cols-7 gap-0.5 pb-1 text-center font-mono text-[11px] text-faint">
+                    <div className="grid grid-cols-7 gap-0.5 pb-1 text-center text-label text-faint">
                         {Array.from({ length: 7 }, (_, index) => (
                             <span key={index}>
                                 {new Date(
@@ -271,7 +271,7 @@ export function DatePicker({
                                     aria-label={longDate(day.key)}
                                     onClick={() => pick(day.key)}
                                     className={cn(
-                                        'h-8 rounded-full text-[13px] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                                        'h-8 rounded-full text-caption focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                                         day.inMonth
                                             ? 'text-text'
                                             : 'text-faint',
@@ -293,7 +293,7 @@ export function DatePicker({
                         })}
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between border-t border-strong pt-2 text-xs">
+                    <div className="mt-2 flex items-center justify-between border-t border-strong pt-2 text-caption">
                         <button
                             type="button"
                             disabled={outOfRange(today())}
@@ -337,7 +337,7 @@ function NavButton({
             aria-label={label}
             tabIndex={-1}
             onClick={onClick}
-            className="size-7 shrink-0 rounded-full text-base text-muted hover:bg-elevated hover:text-text"
+            className="size-7 shrink-0 rounded-full text-body text-muted hover:bg-elevated hover:text-text"
         >
             {children}
         </button>

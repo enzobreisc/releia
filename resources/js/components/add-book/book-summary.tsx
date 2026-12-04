@@ -18,10 +18,10 @@ export function BookSummary({ coverUrl, title, authors }: BookSummaryProps) {
                 className="w-32"
             />
             <div className="flex min-w-0 flex-col gap-1.5 pb-1">
-                <span className="text-[26px] leading-none font-extrabold tracking-tight">
+                <span className="font-display text-heading font-extrabold">
                     {title}
                 </span>
-                <span className="text-sm font-semibold text-secondary">
+                <span className="text-body font-semibold text-secondary">
                     {authors}
                 </span>
             </div>

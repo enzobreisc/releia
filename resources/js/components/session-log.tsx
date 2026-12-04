@@ -25,7 +25,7 @@ export function SessionLog({
         return (
             <p
                 className={cardClass(
-                    'px-5 py-5.5 text-sm font-semibold text-muted',
+                    'px-5 py-5.5 text-body font-semibold text-muted',
                 )}
             >
                 {emptyText ??
@@ -76,8 +76,8 @@ function SessionRow({
     }
 
     return (
-        <li className="grid grid-cols-[minmax(70px,1fr)_minmax(90px,1.2fr)_minmax(50px,0.7fr)_minmax(60px,0.8fr)_auto] items-center gap-3.5 border-b border-border px-5 py-3.5 font-mono text-[13px] last:border-b-0 max-sm:grid-cols-2">
-            <span className="font-sans text-[15px] font-bold">
+        <li className="grid grid-cols-[minmax(70px,1fr)_minmax(90px,1.2fr)_minmax(50px,0.7fr)_minmax(60px,0.8fr)_auto] items-center gap-3.5 border-b border-border px-5 py-3.5 font-mono text-caption last:border-b-0 max-sm:grid-cols-2">
+            <span className="font-sans text-body font-bold">
                 {shortDate(session.read_on)}
             </span>
             <span className="text-muted">
@@ -92,7 +92,7 @@ function SessionRow({
                     : t(':minutes min', { minutes: session.minutes })}
             </span>
             {!readOnly && (
-                <span className="flex gap-4 font-sans text-[13px] font-semibold">
+                <span className="flex gap-4 font-sans text-caption font-semibold">
                     <button
                         type="button"
                         onClick={() => setEditing(true)}
@@ -137,7 +137,7 @@ function EditSession({
 
     return (
         <form onSubmit={save} className="flex flex-wrap items-end gap-3">
-            <div className="flex min-w-0 flex-[1_1_140px] flex-col gap-1.5 text-xs font-bold text-muted">
+            <div className="flex min-w-0 flex-[1_1_140px] flex-col gap-1.5 text-caption font-bold text-muted">
                 <span>{t('Data')}</span>
                 <DatePicker
                     aria-label={t('Data da sessão')}
@@ -146,7 +146,7 @@ function EditSession({
                     onChange={(value) => form.setData('read_on', value)}
                 />
                 {form.errors.read_on && (
-                    <span className="text-xs font-semibold text-danger">
+                    <span className="text-caption font-semibold text-danger">
                         {form.errors.read_on}
                     </span>
                 )}
@@ -181,10 +181,15 @@ function EditSession({
                     }
                 />
             </Field>
-            <Button type="submit" variant="ghost" disabled={form.processing}>
+            <Button
+                type="submit"
+                variant="secondary"
+                size="sm"
+                disabled={form.processing}
+            >
                 {t('Salvar')}
             </Button>
-            <Button variant="ghost" onClick={onDone}>
+            <Button variant="secondary" size="sm" onClick={onDone}>
                 {t('Cancelar')}
             </Button>
         </form>

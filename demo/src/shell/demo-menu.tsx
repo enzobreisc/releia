@@ -103,28 +103,40 @@ export function DemoMenu({
                     <Link
                         href={toBrowserUrl(QUICK_LOG_PATH)}
                         onClick={onClose}
-                        className={buttonClass('ghost', 'w-full')}
+                        className={buttonClass({
+                            variant: 'secondary',
+                            className: 'w-full',
+                        })}
                     >
                         {copy.quickLog}
                     </Link>
                     <Link
                         href={toBrowserUrl(ONLY_IN_APP_PATH)}
                         onClick={onClose}
-                        className={buttonClass('ghost', 'w-full')}
+                        className={buttonClass({
+                            variant: 'secondary',
+                            className: 'w-full',
+                        })}
                     >
                         {copy.onlyInApp}
                     </Link>
                     <Link
                         href={toBrowserUrl(WELCOME_PATH)}
                         onClick={onClose}
-                        className={buttonClass('ghost', 'w-full')}
+                        className={buttonClass({
+                            variant: 'secondary',
+                            className: 'w-full',
+                        })}
                     >
                         {topCopy.about}
                     </Link>
                     <button
                         type="button"
                         onClick={onRestore}
-                        className={buttonClass('ghost', 'w-full')}
+                        className={buttonClass({
+                            variant: 'secondary',
+                            className: 'w-full',
+                        })}
                     >
                         {topCopy.restore}
                     </button>
@@ -132,7 +144,10 @@ export function DemoMenu({
                         href={GITHUB_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={buttonClass('ghost', 'w-full')}
+                        className={buttonClass({
+                            variant: 'secondary',
+                            className: 'w-full',
+                        })}
                     >
                         {topCopy.github}
                     </a>
@@ -140,7 +155,10 @@ export function DemoMenu({
                         href={DOWNLOAD_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={buttonClass('ghost', 'w-full')}
+                        className={buttonClass({
+                            variant: 'secondary',
+                            className: 'w-full',
+                        })}
                     >
                         {topCopy.download}
                     </a>

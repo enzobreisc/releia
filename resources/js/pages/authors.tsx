@@ -74,8 +74,10 @@ function HeroStat({
 }) {
     return (
         <div>
-            <dt className="text-xs font-bold text-muted">{label}</dt>
-            <dd className="mt-0.5 text-[26px] font-extrabold">{children}</dd>
+            <dt className="text-caption font-bold text-muted">{label}</dt>
+            <dd className="mt-0.5 font-display text-heading font-extrabold">
+                {children}
+            </dd>
         </div>
     );
 }
@@ -91,7 +93,7 @@ function TopAuthorHero({ author }: { author: AuthorIndexEntry }) {
         <Link
             href={show.url(author.id)}
             aria-label={t('Abrir :name', { name: author.name })}
-            className="relative flex flex-wrap items-end gap-10 overflow-hidden rounded-lg bg-elevated p-8 inset-ring inset-ring-strong"
+            className="relative flex flex-wrap items-end gap-10 overflow-hidden rounded-md bg-elevated p-8 inset-ring inset-ring-strong"
         >
             <div
                 aria-hidden="true"
@@ -124,17 +126,17 @@ function TopAuthorHero({ author }: { author: AuthorIndexEntry }) {
                     <AuthorAvatar
                         name={author.name}
                         photoUrl={author.photo_url}
-                        className="size-14 text-lg"
+                        className="size-14 font-display text-title"
                     />
                     <SectionTitle>{t('Seu autor mais lido')}</SectionTitle>
                 </div>
-                <span className="text-[clamp(44px,5vw,68px)] leading-[0.92] font-extrabold tracking-[-0.045em]">
+                <span className="font-display text-display font-extrabold">
                     {author.name}
                 </span>
                 <dl className="flex flex-wrap gap-x-8 gap-y-3">
                     <HeroStat label={t('lidos')}>
                         {author.read}{' '}
-                        <span className="text-sm font-semibold text-muted">
+                        <span className="text-body font-semibold text-muted">
                             {t('de :count', { count: author.owned })}
                         </span>
                     </HeroStat>
@@ -168,14 +170,14 @@ function AuthorRow({ author }: { author: AuthorIndexEntry }) {
                 <AuthorAvatar
                     name={author.name}
                     photoUrl={author.photo_url}
-                    className="size-10 text-sm"
+                    className="size-10 text-body"
                 />
                 <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="truncate text-[17px] font-extrabold tracking-tight">
+                    <span className="truncate font-display text-title font-extrabold">
                         {author.name}
                     </span>
                     {author.last_finished_title && (
-                        <span className="truncate font-mono text-[11px] text-muted">
+                        <span className="truncate text-label text-muted">
                             {t('último: :title', {
                                 title: author.last_finished_title,
                             })}
@@ -200,22 +202,22 @@ function AuthorRow({ author }: { author: AuthorIndexEntry }) {
                 ))}
             </span>
             <span className="flex flex-col gap-0.5">
-                <span className="text-[15px] font-extrabold">
+                <span className="text-body font-extrabold">
                     {author.read}/{author.owned}
                 </span>
-                <span className="text-[11px] font-semibold text-muted">
+                <span className="text-label font-semibold text-muted">
                     {t('lidos')}
                 </span>
             </span>
             <span className="flex flex-col gap-0.5">
-                <span className="text-[15px] font-extrabold">
+                <span className="text-body font-extrabold">
                     {format.rating(author.average_rating)}
                 </span>
-                <span className="text-[11px] font-semibold text-muted">
+                <span className="text-label font-semibold text-muted">
                     {t('nota média')}
                 </span>
             </span>
-            <span aria-hidden="true" className="text-base text-faint">
+            <span aria-hidden="true" className="text-body text-faint">
                 ›
             </span>
         </Link>
@@ -234,24 +236,15 @@ function LetterIndex({
     const { t } = useTranslation();
 
     return (
-        <nav aria-label={t('Índice')} className="flex flex-wrap gap-0.5">
-            {letters.map((letter) => (
-                <button
-                    key={letter}
-                    type="button"
-                    aria-pressed={letter === selected}
-                    onClick={() => onSelect(letter)}
-                    className={cn(
-                        'size-8 rounded-full text-xs font-extrabold',
-                        letter === selected
-                            ? 'bg-text text-bg'
-                            : 'text-secondary hover:bg-elevated hover:text-text',
-                    )}
-                >
-                    {letter}
-                </button>
-            ))}
-        </nav>
+        <Segmented
+            label={t('Índice')}
+            options={letters.map((letter) => ({
+                value: letter,
+                label: letter,
+            }))}
+            value={selected ?? ''}
+            onChange={onSelect}
+        />
     );
 }
 
@@ -311,7 +304,7 @@ export default function Authors({
                     { count: authorsWithReadBooks },
                 )}`}
                 actions={
-                    <label className="flex flex-col gap-1.5 text-xs font-bold text-muted sm:w-75">
+                    <label className="flex flex-col gap-1.5 text-caption font-bold text-muted sm:w-75">
                         {t('Buscar autor')}
                         <Input
                             type="search"
@@ -324,7 +317,7 @@ export default function Authors({
             />
 
             {authors.length === 0 ? (
-                <p className={cardClass('p-5 text-sm text-muted')}>
+                <p className={cardClass('p-5 text-body text-muted')}>
                     {t(
                         'Os autores aparecem aqui conforme você adiciona livros.',
                     )}
@@ -355,7 +348,7 @@ export default function Authors({
                                 aria-label={group.label}
                                 className="grid grid-cols-[64px_minmax(0,1fr)] items-start gap-4 max-md:grid-cols-1 max-md:gap-2"
                             >
-                                <span className="text-[44px] leading-none font-extrabold tracking-tighter text-heat-2 max-md:text-[28px]">
+                                <span className="font-display text-display font-extrabold text-heat-2 max-md:text-heading">
                                     {group.label}
                                 </span>
                                 <div
@@ -375,7 +368,7 @@ export default function Authors({
                     </div>
 
                     {groups.length === 0 && (
-                        <p className="text-[15px] font-semibold text-muted">
+                        <p className="text-body font-semibold text-muted">
                             {t('Nenhum autor com esse nome.')}
                         </p>
                     )}

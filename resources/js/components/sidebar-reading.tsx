@@ -18,14 +18,11 @@ export function SidebarReadingCard({
     const card = (
         <div className="mb-2 flex flex-col gap-2 rounded-sm bg-surface p-3 inset-ring inset-ring-border">
             <span
-                className={cn(
-                    'text-[11px] font-extrabold tracking-widest uppercase',
-                    hasLiveSession ? 'text-accent' : 'text-faint',
-                )}
+                className={cn('section-label', hasLiveSession && 'text-accent')}
             >
                 {hasLiveSession ? t('sessão em andamento') : t('lendo agora')}
             </span>
-            <span className="truncate text-[13px] font-bold">
+            <span className="truncate text-caption font-bold">
                 {reading.title}
             </span>
             <ProgressBar percent={reading.percent} className="h-1" />
@@ -37,7 +34,7 @@ export function SidebarReadingCard({
                         className={cn('size-3 rounded-[2px]', heatClass(level))}
                     />
                 ))}
-                <span className="ml-1.5 font-mono text-[11px] text-muted">
+                <span className="ml-1.5 font-mono text-label text-muted">
                     {plural(reading.streak, 'dia', 'dias')}
                 </span>
             </div>

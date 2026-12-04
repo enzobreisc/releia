@@ -50,7 +50,7 @@ export function RequestStatus({
     return (
         <div role="status" className="flex flex-col">
             {notice?.kind === 'few-results' && (
-                <p className="text-[15px] font-bold">
+                <p className="text-body font-bold">
                     {t(
                         notice.count === 1 ? FEW_RESULTS_ONE : FEW_RESULTS_MANY,
                         {
@@ -93,21 +93,20 @@ function NoticeBox({
         >
             <p
                 className={cn(
-                    'text-[15px] font-extrabold',
+                    'text-body font-extrabold',
                     copy.isWarning && 'text-warn',
                 )}
             >
                 {copy.title}
             </p>
             {copy.body && (
-                <p className="text-sm leading-normal text-secondary">
-                    {copy.body}
-                </p>
+                <p className="text-body text-secondary">{copy.body}</p>
             )}
             {children}
             {copy.action && (
                 <Button
-                    variant="ghost"
+                    variant="secondary"
+                    size="sm"
                     className="self-start"
                     disabled={copy.action.disabled}
                     onClick={copy.action.onClick}

@@ -16,28 +16,27 @@ export function DonePhase({
             aria-label={t('Sessão salva')}
             className="flex flex-1 flex-col items-start gap-2.5"
         >
-            <span className="text-xs font-extrabold tracking-widest text-link uppercase in-data-mobile:text-sm">
-                {t('Terminou!')}
-            </span>
-            <span className="text-[44px] leading-none font-extrabold tracking-tighter">
+            <span className="section-label text-link">{t('Terminou!')}</span>
+            <span className="font-display text-display leading-none font-extrabold">
                 {t(':pages págs hoje', { pages: saved.pages })}
             </span>
-            <span className="font-mono text-[13px] text-secondary in-data-mobile:text-sm">
+            <span className="text-caption text-secondary in-data-mobile:text-body">
                 {saved.minutes !== null &&
                     `${t('em :minutes min', { minutes: saved.minutes })} · `}
                 {t('agora na p. :page', { page: saved.page_to })}
             </span>
-            <span className="font-mono text-[11px] text-accent">
+            <span className="text-label text-accent">
                 {saved.hash} · {saved.title}
             </span>
-            <span className="text-[13px] font-semibold text-muted in-data-mobile:text-sm">
+            <span className="text-caption font-semibold text-muted in-data-mobile:text-body">
                 {t('a data é hoje; ajuste no app se precisar')}
             </span>
             <Button
-                variant="ghost"
+                variant="secondary"
+                size="lg"
                 autoFocus
                 onClick={onClose}
-                className="mt-auto h-12 self-stretch in-data-mobile:h-14 in-data-mobile:text-base"
+                className="mt-auto self-stretch"
             >
                 {t('Fechar')}
             </Button>

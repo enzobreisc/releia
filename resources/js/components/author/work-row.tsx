@@ -31,9 +31,13 @@ export function WorkRow({
                 className="w-10"
             />
             <div className="flex min-w-0 flex-1 flex-col gap-0.75">
-                <span className="text-base font-extrabold">{work.title}</span>
-                <span className="flex flex-wrap gap-x-3 gap-y-1.5 font-mono text-[11px] text-muted">
-                    {work.year && <span>{work.year}</span>}
+                <span className="text-body font-extrabold">{work.title}</span>
+                <span className="flex flex-wrap gap-x-3 gap-y-1.5 text-label text-muted">
+                    {work.year && (
+                        <span className="font-mono tabular-nums">
+                            {work.year}
+                        </span>
+                    )}
                     {work.edition_count && (
                         <span>
                             {plural(work.edition_count, 'edição', 'edições')}
@@ -46,7 +50,7 @@ export function WorkRow({
             </div>
             <Link
                 href={addBookHref(work, authorName)}
-                className={buttonClass('ghost', 'h-10 px-4 text-[13px]')}
+                className={buttonClass({ variant: 'secondary', size: 'sm' })}
             >
                 {t('+ Adicionar')}
             </Link>

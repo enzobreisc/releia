@@ -31,12 +31,12 @@ export function SuggestionRequestForm({
                 placeholder={t('Ex.: mais do Dostoiévski, mas curto')}
                 aria-label={t('Peça uma sugestão')}
                 disabled={isFieldDisabled}
-                className="h-13 min-w-0 flex-1 px-5 text-[15px]"
+                className="min-w-0 flex-1"
             />
             <Button
                 type="submit"
                 disabled={isSubmitDisabled}
-                className="h-13 px-5 whitespace-nowrap"
+                className="whitespace-nowrap"
             >
                 {t('Pedir')}
             </Button>

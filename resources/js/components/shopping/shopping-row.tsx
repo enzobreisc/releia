@@ -32,8 +32,8 @@ export function ShoppingRow({
                 className="w-10"
             />
             <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-1">
-                <span className="text-[15px] font-extrabold">{item.title}</span>
-                <span className="text-[13px] font-medium text-muted">
+                <span className="text-body font-extrabold">{item.title}</span>
+                <span className="text-caption font-medium text-muted">
                     {item.author || t('Autor não informado')} ·{' '}
                     {item.store_label}
                 </span>

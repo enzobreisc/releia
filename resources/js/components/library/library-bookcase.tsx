@@ -66,7 +66,7 @@ export function LibraryBookcase({
                                     editing.removeShelf(section);
                                 }}
                             >
-                                {t('Apagar prateleira')}
+                                {t('Excluir prateleira')}
                             </MenuItem>
                         )}
                     </>
@@ -79,10 +79,20 @@ export function LibraryBookcase({
         <div className="flex flex-col gap-5">
             {hasShelves ? (
                 <div className="flex flex-wrap justify-end gap-2.5">
-                    <Button variant="ghost" onClick={editing.addShelf}>
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={editing.addShelf}
+                    >
                         {t('Nova prateleira')}
                     </Button>
-                    <Link href={setup.url()} className={buttonClass('outline')}>
+                    <Link
+                        href={setup.url()}
+                        className={buttonClass({
+                            variant: 'secondary',
+                            size: 'sm',
+                        })}
+                    >
                         {t('Reorganizar')}
                     </Link>
                 </div>
@@ -93,16 +103,19 @@ export function LibraryBookcase({
                     )}
                 >
                     <div className="flex flex-col gap-1">
-                        <p className="text-base font-extrabold tracking-tight">
+                        <p className="text-body font-extrabold">
                             {t('Monte a estante do seu jeito')}
                         </p>
-                        <p className="text-[13px] font-medium text-secondary">
+                        <p className="text-caption font-medium text-secondary">
                             {t(
                                 'Escolha como separar os livros, veja a prévia e aprove.',
                             )}
                         </p>
                     </div>
-                    <Link href={setup.url()} className={buttonClass()}>
+                    <Link
+                        href={setup.url()}
+                        className={buttonClass({ size: 'sm' })}
+                    >
                         {t('Organizar estante')}
                     </Link>
                 </div>
