@@ -5,6 +5,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { undo } from '@/routes';
 import type { Toast } from '@/types';
+import { buttonClass, IconButton } from './form';
 
 const MAX_VISIBLE = 3;
 
@@ -107,7 +108,7 @@ export function Toaster({
             className={cn(
                 'z-60 flex flex-col gap-2',
                 variant === 'corner'
-                    ? 'fixed right-6 bottom-6 w-95 max-w-[calc(100vw-48px)] max-md:right-3 max-md:bottom-24 max-md:left-3 max-md:w-auto max-md:max-w-[calc(100vw-24px)]'
+                    ? 'fixed bottom-6 left-1/2 w-110 max-w-[calc(100vw-48px)] -translate-x-1/2 max-md:right-3 max-md:bottom-24 max-md:left-3 max-md:w-auto max-md:max-w-[calc(100vw-24px)] max-md:translate-x-0'
                     : 'fixed inset-x-3 bottom-9',
             )}
         >
@@ -152,14 +153,11 @@ function ToastItem({
         });
     }
 
-    const button =
-        'h-8 shrink-0 rounded-full px-3 text-xs font-bold text-link hover:bg-active';
-
     return (
         <div
             role={error ? 'alert' : 'status'}
             className={cn(
-                'relative flex animate-[toast-in_180ms_ease-out] flex-col gap-2 overflow-hidden rounded-md bg-elevated py-3 pr-2.5 pl-3.5 shadow-float',
+                'relative flex animate-[toast-in_180ms_ease-out] flex-col gap-2 overflow-hidden rounded-md bg-elevated py-3 pr-2.5 pl-4 shadow-float',
                 error && 'inset-ring inset-ring-danger-line',
             )}
         >
@@ -176,11 +174,13 @@ function ToastItem({
                     {error ? '!' : '✓'}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-[13px] font-bold">{toast.title}</span>
+                    <span className="text-caption font-semibold">
+                        {toast.title}
+                    </span>
                     {toast.sub && (
                         <span
                             className={cn(
-                                'font-mono text-[11px] text-muted',
+                                'text-caption text-muted',
                                 compact ? 'truncate' : 'line-clamp-2',
                             )}
                         >
@@ -188,20 +188,28 @@ function ToastItem({
                         </span>
                     )}
                 </span>
-                <button
-                    type="button"
-                    aria-label={t('Fechar aviso')}
+                <IconButton
+                    label={t('Fechar aviso')}
+                    variant="plain"
+                    size="sm"
                     onClick={onClose}
-                    className="-mt-1 size-7 shrink-0 rounded-full text-[15px] text-muted hover:bg-active hover:text-text"
+                    className="-mt-1"
                 >
                     ×
-                </button>
+                </IconButton>
             </div>
             {/* Buttons on their own row: the title is never squeezed. */}
             {(toast.action || toast.undo) && (
                 <div className="flex flex-wrap justify-end gap-1.5 pr-1">
                     {toast.action && (
-                        <button type="button" onClick={act} className={button}>
+                        <button
+                            type="button"
+                            onClick={act}
+                            className={buttonClass({
+                                variant: 'text',
+                                size: 'sm',
+                            })}
+                        >
                             {toast.action.label}
                         </button>
                     )}
@@ -212,9 +220,19 @@ function ToastItem({
                                 onClose();
                                 runUndo(toast.undo!);
                             }}
-                            className={button}
+                            className={buttonClass({
+                                variant: 'text',
+                                size: 'sm',
+                            })}
                         >
-                            {compact ? t('Desfazer') : t('Desfazer ⌘Z')}
+                            {compact ? (
+                                t('Desfazer')
+                            ) : (
+                                <>
+                                    {t('Desfazer')}
+                                    <span className="max-md:hidden"> ⌘Z</span>
+                                </>
+                            )}
                         </button>
                     )}
                 </div>

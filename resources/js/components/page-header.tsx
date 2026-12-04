@@ -19,13 +19,11 @@ export function PageHeader({
             <Head title={headTitle ?? title} />
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex flex-col gap-1.5">
-                    <h1 className="text-[44px] leading-none font-extrabold tracking-tighter max-md:text-[32px] max-md:leading-[1.05]">
+                    <h1 className="font-display text-display font-bold max-md:text-heading">
                         {title}
                     </h1>
                     {description && (
-                        <p className="text-[15px] font-medium text-muted">
-                            {description}
-                        </p>
+                        <p className="text-body text-muted">{description}</p>
                     )}
                 </div>
                 {actions}
@@ -35,16 +33,12 @@ export function PageHeader({
 }
 
 export function SectionTitle({ children }: { children: string }) {
-    return (
-        <h2 className="text-xs font-extrabold tracking-widest text-muted uppercase">
-            {children}
-        </h2>
-    );
+    return <h2 className="section-label">{children}</h2>;
 }
 
 export function DisplayTitle({ children }: { children: ReactNode }) {
     return (
-        <h1 className="text-[clamp(48px,6vw,76px)] leading-[0.92] font-extrabold tracking-[-0.045em] max-md:text-[32px] max-md:leading-[1.05]">
+        <h1 className="font-display text-hero font-bold max-md:text-display">
             {children}
         </h1>
     );

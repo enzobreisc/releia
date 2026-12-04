@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import type { Option } from '@/types';
 
 const controlClass =
-    'w-full border-0 bg-surface px-4.5 text-sm font-semibold text-text inset-ring inset-ring-border placeholder:font-medium placeholder:text-faint focus:inset-ring-primary focus:outline-none disabled:opacity-60';
+    'w-full border-0 bg-surface px-3.5 text-body font-medium text-text inset-ring inset-ring-strong placeholder:text-faint focus:inset-ring-accent focus:ring-3 focus:ring-accent/20 focus:outline-none disabled:opacity-40';
 
 export function Field({
     label,
@@ -17,16 +17,13 @@ export function Field({
     children: ReactNode;
 }) {
     return (
-        <label
-            className={cn(
-                'flex min-w-0 flex-col gap-1.5 text-xs font-bold text-muted',
-                className,
-            )}
-        >
-            <span>{label}</span>
+        <label className={cn('flex min-w-0 flex-col gap-2', className)}>
+            <span className="text-caption font-semibold text-secondary">
+                {label}
+            </span>
             {children}
             {error && (
-                <span className="text-xs font-semibold text-danger">
+                <span className="text-caption font-semibold text-danger">
                     {error}
                 </span>
             )}
@@ -37,7 +34,7 @@ export function Field({
 export function Input({ className, ...props }: ComponentProps<'input'>) {
     return (
         <input
-            className={cn(controlClass, 'h-11 rounded-full', className)}
+            className={cn(controlClass, 'h-10 rounded-sm', className)}
             {...props}
         />
     );
@@ -46,7 +43,7 @@ export function Input({ className, ...props }: ComponentProps<'input'>) {
 export function Select({ className, ...props }: ComponentProps<'select'>) {
     return (
         <select
-            className={cn(controlClass, 'h-11 rounded-full', className)}
+            className={cn(controlClass, 'h-10 rounded-sm', className)}
             {...props}
         />
     );
@@ -57,7 +54,7 @@ export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
         <textarea
             className={cn(
                 controlClass,
-                'min-h-28 resize-y rounded-md py-3.5 leading-relaxed font-medium',
+                'min-h-28 resize-y rounded-sm py-2.5 leading-relaxed',
                 className,
             )}
             {...props}
@@ -65,23 +62,36 @@ export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
     );
 }
 
-type ButtonVariant = 'primary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'text' | 'danger';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const buttonVariants: Record<ButtonVariant, string> = {
-    primary: 'bg-text font-extrabold text-bg hover:bg-white',
-    outline:
-        'bg-active font-bold text-text inset-ring inset-ring-primary hover:bg-elevated',
-    ghost: 'bg-elevated font-bold text-text inset-ring inset-ring-strong hover:bg-active',
-    danger: 'bg-transparent font-bold text-danger inset-ring inset-ring-danger-line hover:bg-danger-fill/15',
+    primary: 'bg-primary text-white hover:bg-primary-hover',
+    secondary:
+        'bg-elevated text-text inset-ring inset-ring-strong hover:bg-active',
+    text: 'bg-transparent px-1.5 text-link hover:text-text',
+    danger: 'bg-danger-fill text-white hover:bg-danger-fill/85',
+};
+
+const buttonSizes: Record<ButtonSize, string> = {
+    sm: 'h-8 px-3.5 text-[13px]',
+    md: 'h-10 px-4.5 text-sm',
+    lg: 'h-12 px-6 text-[15px]',
 };
 
 /** Button classes, also used on links styled as buttons. */
-export function buttonClass(
-    variant: ButtonVariant = 'primary',
-    className?: string,
-) {
+export function buttonClass({
+    variant = 'primary',
+    size = 'md',
+    className,
+}: {
+    variant?: ButtonVariant;
+    size?: ButtonSize;
+    className?: string;
+} = {}) {
     return cn(
-        'inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm disabled:opacity-60',
+        'inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors active:translate-y-px disabled:cursor-default disabled:opacity-40 disabled:active:translate-y-0',
+        buttonSizes[size],
         buttonVariants[variant],
         className,
     );
@@ -89,35 +99,44 @@ export function buttonClass(
 
 export function Button({
     variant = 'primary',
+    size = 'md',
     className,
     type = 'button',
     ...props
-}: ComponentProps<'button'> & { variant?: ButtonVariant }) {
+}: ComponentProps<'button'> & { variant?: ButtonVariant; size?: ButtonSize }) {
     return (
         <button
             type={type}
-            className={buttonClass(variant, className)}
+            className={buttonClass({ variant, size, className })}
             {...props}
         />
     );
 }
 
 type IconButtonVariant = 'filled' | 'plain';
+type IconButtonSize = 'sm' | 'md';
 
 const iconButtonVariants: Record<IconButtonVariant, string> = {
     filled: 'bg-elevated text-secondary hover:bg-active hover:text-text',
     plain: 'bg-transparent text-muted hover:bg-elevated hover:text-text',
 };
 
+const iconButtonSizes: Record<IconButtonSize, string> = {
+    sm: 'size-8',
+    md: 'size-10',
+};
+
 export function IconButton({
     label,
     variant = 'filled',
+    size = 'md',
     className,
     type = 'button',
     ...props
 }: Omit<ComponentProps<'button'>, 'aria-label'> & {
     label: string;
     variant?: IconButtonVariant;
+    size?: IconButtonSize;
 }) {
     return (
         <button
@@ -125,7 +144,8 @@ export function IconButton({
             aria-label={label}
             title={label}
             className={cn(
-                'inline-flex size-10 shrink-0 items-center justify-center rounded-full text-sm disabled:opacity-60',
+                'inline-flex shrink-0 items-center justify-center rounded-full text-sm disabled:opacity-40',
+                iconButtonSizes[size],
                 iconButtonVariants[variant],
                 className,
             )}
@@ -134,26 +154,64 @@ export function IconButton({
     );
 }
 
+type ChipTone = 'neutral' | 'accent' | 'warn' | 'danger';
+
+const chipTones: Record<ChipTone, string> = {
+    neutral: 'bg-active text-secondary',
+    accent: 'bg-primary/16 text-link',
+    warn: 'bg-warn-fill text-warn',
+    danger: 'bg-danger-fill/20 text-danger',
+};
+
+export function chipClass(tone: ChipTone = 'neutral', className?: string) {
+    return cn(
+        'inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap',
+        chipTones[tone],
+        className,
+    );
+}
+
+export function Chip({
+    tone,
+    className,
+    ...props
+}: ComponentProps<'span'> & { tone?: ChipTone }) {
+    return <span className={chipClass(tone, className)} {...props} />;
+}
+
+type SegmentedOption = Option & { count?: number };
+
 export function Segmented({
     options,
     value,
     onChange,
+    stretch = false,
+    label,
     className,
 }: {
-    options: Option[];
+    options: SegmentedOption[];
     value: string;
     onChange: (value: string) => void;
+    stretch?: boolean;
+    label?: string;
     className?: string;
 }) {
     return (
         <div
+            role="group"
+            aria-label={label}
             className={cn(
-                'grid gap-1 rounded-full bg-surface p-1 inset-ring inset-ring-border',
+                stretch ? 'grid w-full' : 'inline-flex',
+                'h-9 gap-0.5 rounded-full bg-surface p-[3px] inset-ring inset-ring-border',
                 className,
             )}
-            style={{
-                gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
-            }}
+            style={
+                stretch
+                    ? {
+                          gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
+                      }
+                    : undefined
+            }
         >
             {options.map((option) => {
                 const selected = option.value === value;
@@ -165,13 +223,18 @@ export function Segmented({
                         aria-pressed={selected}
                         onClick={() => onChange(option.value)}
                         className={cn(
-                            'h-9 rounded-full px-3 text-[13px] font-bold max-md:px-2 max-md:whitespace-nowrap',
+                            'inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 text-caption font-semibold whitespace-nowrap transition-colors max-md:px-2.5',
                             selected
-                                ? 'bg-text text-bg'
-                                : 'text-secondary hover:bg-elevated hover:text-text',
+                                ? 'bg-elevated text-text inset-ring inset-ring-strong'
+                                : 'text-muted hover:text-text',
                         )}
                     >
                         {option.label}
+                        {option.count !== undefined && (
+                            <span className="font-mono font-medium text-faint tabular-nums">
+                                {option.count}
+                            </span>
+                        )}
                     </button>
                 );
             })}

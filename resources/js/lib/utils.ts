@@ -1,7 +1,31 @@
 import type { ClassValue } from 'clsx';
 import { clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+const TYPOGRAPHY_SIZES = [
+    'label',
+    'caption',
+    'body',
+    'title',
+    'heading',
+    'display',
+    'hero',
+];
+const CUSTOM_ROUNDED_SIZES = ['xs', 'cover'];
+const SECTION_LABEL_CLASS = 'section-label';
+
+const twMergeWithReleiaTokens = extendTailwindMerge<typeof SECTION_LABEL_CLASS>(
+    {
+        extend: {
+            classGroups: {
+                'font-size': [{ text: TYPOGRAPHY_SIZES }],
+                rounded: [{ rounded: CUSTOM_ROUNDED_SIZES }],
+                [SECTION_LABEL_CLASS]: [SECTION_LABEL_CLASS],
+            },
+        },
+    },
+);
 
 export function cn(...inputs: ClassValue[]) {
-    return twMerge(clsx(inputs));
+    return twMergeWithReleiaTokens(clsx(inputs));
 }

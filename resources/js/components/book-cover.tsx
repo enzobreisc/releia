@@ -18,7 +18,7 @@ export function BookCover({
     return (
         <div
             className={cn(
-                'relative aspect-[2/3] shrink-0 overflow-hidden rounded-cover bg-elevated shadow-cover',
+                '@container relative aspect-[2/3] shrink-0 overflow-hidden rounded-cover bg-elevated shadow-cover',
                 className,
             )}
         >
@@ -31,8 +31,10 @@ export function BookCover({
                     className="size-full object-cover"
                 />
             ) : (
-                <span className="absolute inset-0 flex items-start p-3 text-left text-[13px] leading-tight font-extrabold text-secondary">
-                    {title}
+                <span className="absolute inset-0 flex flex-col justify-between gap-1 bg-gradient-to-b from-active to-elevated p-[9%] text-left">
+                    <span className="line-clamp-4 font-display text-[clamp(9px,11cqw,15px)] leading-[1.12] font-bold break-words hyphens-auto text-text">
+                        {title}
+                    </span>
                 </span>
             )}
         </div>

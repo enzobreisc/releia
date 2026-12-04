@@ -70,11 +70,12 @@ export function translate(
 
 export function plural(
     locale: Locale,
+    languageTag: string,
     count: number,
     one: TranslationKey,
     many: TranslationKey,
 ): string {
-    return `${count} ${translate(locale, count === 1 ? one : many)}`;
+    return `${formatNumber(languageTag, count)} ${translate(locale, count === 1 ? one : many)}`;
 }
 
 /** "2º" or "2ª" (pt-BR, by grammatical gender) or "2nd" (en). */
@@ -148,6 +149,17 @@ export function clockTime(languageTag: string, date: Date): string {
 export function weekdayInitial(languageTag: string, date: Date): string {
     return new Intl.DateTimeFormat(languageTag, { weekday: 'narrow' }).format(
         date,
+    );
+}
+
+/** Plain number for display: "2.557" (pt-BR) or "2,557" (en). */
+export function formatNumber(
+    languageTag: string,
+    value: number,
+    maximumFractionDigits = 0,
+): string {
+    return new Intl.NumberFormat(languageTag, { maximumFractionDigits }).format(
+        value,
     );
 }
 

@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import {
     clockTime,
     formatBRL,
+    formatNumber,
     fullDate,
     longDate,
     monthNames,
@@ -27,7 +28,9 @@ export function useTranslation() {
         ordinal: (number: number, gender?: 'masculine' | 'feminine') =>
             ordinal(locale, number, gender),
         plural: (count: number, one: TranslationKey, many: TranslationKey) =>
-            plural(locale, count, one, many),
+            plural(locale, languageTag, count, one, many),
+        number: (value: number, maximumFractionDigits?: number) =>
+            formatNumber(languageTag, value, maximumFractionDigits),
         shortDate: (date: string) => shortDate(locale, date),
         monthNames: monthNames(locale),
         monthYear: (date: string) => monthYear(locale, date),

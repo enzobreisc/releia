@@ -1,24 +1,24 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
+import { IconButton } from './form';
 
-/**
- * Confirmation or data dialog (replaces the native confirm()).
- * Titles may still carry the old "## " prefix, which is not shown.
- * Esc and clicking outside close it without doing anything.
- * Initial focus goes to the element with autoFocus: on destructive actions, Cancel.
- */
+/** Titles may still carry the old "## " prefix, which is stripped here. */
 export function Dialog({
     title,
     onClose,
     children,
+    footer,
     className,
 }: {
     title: string;
     onClose: () => void;
     children: ReactNode;
+    footer?: ReactNode;
     className?: string;
 }) {
+    const { t } = useTranslation();
     const heading = title.replace(/^#+\s*/, '');
 
     useEffect(() => {
@@ -36,7 +36,7 @@ export function Dialog({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-bg/75 px-4 pt-[12vh] pb-8 backdrop-blur-sm max-md:px-3 max-md:pt-3 max-md:pb-3"
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-bg/72 px-4 pt-[12vh] pb-8 backdrop-blur-[6px] max-md:p-3"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
                     onClose();
@@ -48,14 +48,29 @@ export function Dialog({
                 aria-modal="true"
                 aria-label={heading}
                 className={cn(
-                    'flex w-full max-w-125 flex-col gap-4 rounded-lg bg-surface p-6 shadow-float max-md:max-h-[calc(100dvh-1.5rem)] max-md:overflow-y-auto max-md:p-5',
+                    'flex w-full max-w-140 flex-col rounded-md bg-elevated shadow-float max-md:max-h-[calc(100dvh-1.5rem)] max-md:overflow-y-auto',
                     className,
                 )}
             >
-                <h2 className="text-xl font-extrabold tracking-tight first-letter:uppercase">
-                    {heading}
-                </h2>
-                {children}
+                <div className="flex items-center justify-between gap-4 px-6 pt-5">
+                    <h2 className="font-display text-title font-semibold first-letter:uppercase">
+                        {heading}
+                    </h2>
+                    <IconButton
+                        label={t('Fechar')}
+                        variant="plain"
+                        size="sm"
+                        onClick={onClose}
+                    >
+                        ×
+                    </IconButton>
+                </div>
+                <div className="flex flex-col gap-4 px-6 py-5">{children}</div>
+                {footer && (
+                    <div className="flex justify-end gap-2.5 border-t border-border px-6 py-4">
+                        {footer}
+                    </div>
+                )}
             </div>
         </div>
     );
@@ -63,7 +78,7 @@ export function Dialog({
 
 export function DialogList({ items }: { items: string[] }) {
     return (
-        <ul className="flex flex-col gap-1 rounded-sm bg-bg px-3.5 py-3 font-mono text-xs text-secondary inset-ring inset-ring-border">
+        <ul className="flex flex-col gap-1 rounded-sm bg-bg px-3.5 py-3 font-mono text-caption text-secondary inset-ring inset-ring-border">
             {items.map((item) => (
                 <li key={item}>{item}</li>
             ))}
@@ -94,19 +109,19 @@ export function DialogChoice({
             className={cn(
                 'flex flex-col gap-1 rounded-md px-4 py-3.5 text-left inset-ring',
                 recommended
-                    ? 'bg-active inset-ring-primary hover:bg-elevated'
+                    ? 'bg-active inset-ring-accent hover:bg-elevated'
                     : 'inset-ring-strong hover:bg-active',
             )}
         >
-            <span className="text-sm font-extrabold">
+            <span className="text-body font-bold">
                 {title}{' '}
                 {badge && (
-                    <span className="font-mono text-[11px] font-medium text-link">
+                    <span className="font-mono text-label text-link">
                         {badge}
                     </span>
                 )}
             </span>
-            <span className="text-[13px] leading-snug font-medium text-secondary">
+            <span className="text-caption font-medium text-secondary">
                 {description}
             </span>
         </button>
