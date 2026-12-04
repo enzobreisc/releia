@@ -99,9 +99,7 @@ export function ShoppingForm({
     return (
         <section
             aria-label={t('Novo item')}
-            className={cardClass(
-                'flex flex-col gap-3.5 rounded-lg p-6 inset-ring-primary',
-            )}
+            className={cardClass('flex flex-col gap-3.5 p-6')}
         >
             <div className="flex items-center justify-between">
                 <SectionTitle>{t('Novo item')}</SectionTitle>
@@ -119,12 +117,12 @@ export function ShoppingForm({
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder={t('Cole o link do anúncio ou digite')}
-                        className="font-mono"
                     />
                 </Field>
                 <Button
                     type="submit"
-                    variant="ghost"
+                    variant="secondary"
+                    size="sm"
                     disabled={searching || search.trim() === ''}
                 >
                     {searching ? t('Buscando…') : t('Buscar')}
@@ -187,7 +185,7 @@ export function ShoppingForm({
                     />
                 </Field>
                 <fieldset className="flex min-w-0 flex-col">
-                    <legend className="pb-1.5 text-xs font-bold text-muted">
+                    <legend className="pb-1.5 text-caption font-bold text-muted">
                         {t('Onde comprar')}
                     </legend>
                     <Segmented
@@ -196,7 +194,7 @@ export function ShoppingForm({
                         onChange={(value) => form.setData('store_type', value)}
                     />
                     {form.errors.store_type && (
-                        <span className="text-xs font-semibold text-danger">
+                        <span className="text-caption font-semibold text-danger">
                             {form.errors.store_type}
                         </span>
                     )}
@@ -241,7 +239,7 @@ function MatchList({
 
     if (matches.items.length === 0) {
         return (
-            <p className="text-sm text-muted">
+            <p className="text-body text-muted">
                 {t(
                     'Nenhuma correspondência para “:query”. Preencha os dados à mão abaixo.',
                     { query: matches.query },
@@ -273,10 +271,10 @@ function MatchList({
                                 className="w-9"
                             />
                             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                <span className="truncate text-sm font-semibold">
+                                <span className="truncate text-body font-semibold">
                                     {candidate.title}
                                 </span>
-                                <span className="truncate text-xs text-muted">
+                                <span className="truncate text-caption text-muted">
                                     {candidate.authors.join(', ') ||
                                         t('Autor não informado')}
                                     {candidate.publisher &&
@@ -288,7 +286,7 @@ function MatchList({
                                 </span>
                             </span>
                             {candidate.library_id !== null && (
-                                <span className="font-mono text-[11px] text-muted">
+                                <span className="text-label text-muted">
                                     {t('já na biblioteca')}
                                 </span>
                             )}

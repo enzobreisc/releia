@@ -42,7 +42,7 @@ export function BookEditor({
 
     return (
         <div
-            className="fixed inset-0 z-40 bg-[rgba(3,6,10,0.55)]"
+            className="fixed inset-0 z-40 bg-bg/72 backdrop-blur-[6px]"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
                     requestClose();
@@ -53,11 +53,11 @@ export function BookEditor({
                 role="dialog"
                 aria-modal="true"
                 aria-label={t('Editar dados do livro')}
-                className="absolute inset-y-0 right-0 flex w-115 max-w-full flex-col bg-surface shadow-float inset-ring inset-ring-border"
+                className="absolute inset-y-0 right-0 flex w-115 max-w-full flex-col rounded-l-md bg-elevated shadow-float inset-ring inset-ring-border"
             >
-                <EditorHeader changed={changed} />
+                <EditorHeader onClose={requestClose} />
 
-                <div className="flex flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-4.5">
+                <div className="flex flex-1 flex-col gap-3.5 overflow-y-auto px-6 py-4.5">
                     <LookupSuggestions
                         lookup={lookup}
                         diffs={suggestions.diffs}
@@ -101,7 +101,7 @@ export function BookEditor({
                             onChange={(event) =>
                                 form.setData('description', event.target.value)
                             }
-                            className="min-h-22 bg-bg text-[13px] leading-relaxed"
+                            className="min-h-22"
                         />
                     </Field>
 

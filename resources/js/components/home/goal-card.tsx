@@ -26,31 +26,34 @@ export function GoalCard({
             )}
         >
             <div className="flex items-baseline justify-between gap-3">
-                <h2 id="goal-title" className="text-xs font-bold text-muted">
+                <h2
+                    id="goal-title"
+                    className="text-caption font-bold text-muted"
+                >
                     {t('Meta de :year', { year: goal.year })}
                 </h2>
                 <div className="flex items-baseline gap-3">
                     {percent !== null && (
-                        <span className="font-mono text-xs text-muted">
+                        <span className="font-mono text-caption text-muted">
                             {percent}%
                         </span>
                     )}
                     <button
                         type="button"
-                        aria-expanded={editing}
-                        onClick={() => setEditing(!editing)}
-                        className="text-xs font-bold text-link hover:underline"
+                        aria-haspopup="dialog"
+                        onClick={() => setEditing(true)}
+                        className="text-caption font-bold text-link hover:underline"
                     >
-                        {editing ? t('fechar') : t('editar')}
+                        {t('editar')}
                     </button>
                 </div>
             </div>
             <p className="flex items-baseline gap-1.5">
-                <span className="text-4xl leading-none font-extrabold tracking-tight">
+                <span className="font-display text-display leading-none font-extrabold">
                     {goal.finished}
                 </span>
                 {goal.goal !== null && (
-                    <span className="text-[15px] font-semibold text-muted">
+                    <span className="text-body font-semibold text-muted">
                         {t('de :count livros', { count: goal.goal })}
                     </span>
                 )}
@@ -58,13 +61,13 @@ export function GoalCard({
             {goal.goal !== null && (
                 <GoalTallies goal={goal.goal} finished={goal.finished} />
             )}
-            <p className="text-xs font-medium text-muted">
+            <p className="text-caption font-medium text-muted">
                 {t('No ritmo atual: :count livros até dezembro', {
                     count: goal.projected,
                 })}
             </p>
             {dailyGoal !== null && (
-                <p className="flex items-baseline justify-between gap-3 border-t border-border pt-3 text-[13px] font-semibold text-secondary">
+                <p className="flex items-baseline justify-between gap-3 border-t border-border pt-3 text-caption font-semibold text-secondary">
                     <span>{t('Meta diária')}</span>
                     <span>
                         <strong className="font-extrabold text-text">
@@ -78,7 +81,7 @@ export function GoalCard({
                 <GoalForm
                     current={goal.goal}
                     currentDaily={dailyGoal}
-                    onSaved={() => setEditing(false)}
+                    onClose={() => setEditing(false)}
                 />
             )}
         </section>

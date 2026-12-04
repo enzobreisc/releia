@@ -1,5 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import { useId } from 'react';
+import { Dialog } from '@/components/dialog';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { update as updateGoal } from '@/routes/goal';
@@ -7,13 +9,14 @@ import { update as updateGoal } from '@/routes/goal';
 export function GoalForm({
     current,
     currentDaily,
-    onSaved,
+    onClose,
 }: {
     current: number | null;
     currentDaily: number | null;
-    onSaved: () => void;
+    onClose: () => void;
 }) {
     const { t } = useTranslation();
+    const formId = useId();
     const form = useForm({
         yearly_goal: String(current ?? 12),
         daily_goal: currentDaily === null ? '' : String(currentDaily),
@@ -23,44 +26,59 @@ export function GoalForm({
         event.preventDefault();
         form.submit(updateGoal(), {
             preserveScroll: true,
-            onSuccess: onSaved,
+            onSuccess: onClose,
         });
     }
 
     return (
-        <form onSubmit={save} className="flex items-end gap-3">
-            <Field label={t('Meta de livros')} error={form.errors.yearly_goal}>
-                <Input
-                    type="number"
-                    min={1}
-                    max={999}
-                    value={form.data.yearly_goal}
-                    onChange={(event) =>
-                        form.setData('yearly_goal', event.target.value)
-                    }
-                />
-            </Field>
-            <Field
-                label={t('Meta diária (páginas)')}
-                error={form.errors.daily_goal}
-            >
-                <Input
-                    type="number"
-                    min={1}
-                    max={2000}
-                    value={form.data.daily_goal}
-                    onChange={(event) =>
-                        form.setData('daily_goal', event.target.value)
-                    }
-                />
-            </Field>
-            <Button
-                type="submit"
-                variant="ghost"
-                disabled={form.processing || !form.isDirty}
-            >
-                {t('Salvar meta')}
-            </Button>
-        </form>
+        <Dialog
+            title={t('Meta de leitura')}
+            onClose={onClose}
+            footer={
+                <>
+                    <Button variant="secondary" onClick={onClose}>
+                        {t('Cancelar')}
+                    </Button>
+                    <Button
+                        type="submit"
+                        form={formId}
+                        disabled={form.processing || !form.isDirty}
+                    >
+                        {t('Salvar')}
+                    </Button>
+                </>
+            }
+        >
+            <form id={formId} onSubmit={save} className="flex items-end gap-3">
+                <Field
+                    label={t('Meta de livros')}
+                    error={form.errors.yearly_goal}
+                >
+                    <Input
+                        type="number"
+                        min={1}
+                        max={999}
+                        value={form.data.yearly_goal}
+                        onChange={(event) =>
+                            form.setData('yearly_goal', event.target.value)
+                        }
+                    />
+                </Field>
+                <Field
+                    label={t('Meta diária (páginas)')}
+                    error={form.errors.daily_goal}
+                >
+                    <Input
+                        type="number"
+                        min={1}
+                        max={2000}
+                        value={form.data.daily_goal}
+                        onChange={(event) =>
+                            form.setData('daily_goal', event.target.value)
+                        }
+                    />
+                </Field>
+            </form>
+        </Dialog>
     );
 }

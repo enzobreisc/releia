@@ -1,26 +1,24 @@
+import { IconButton } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
 
-export function EditorHeader({ changed }: { changed: number }) {
-    const { t, plural } = useTranslation();
+export function EditorHeader({ onClose }: { onClose: () => void }) {
+    const { t } = useTranslation();
 
     return (
         <>
             <div className="flex h-9 shrink-0 app-drag" />
-            <div className="flex items-center justify-between gap-3 border-b border-border px-5 pb-4">
-                <h2 className="text-xl font-extrabold tracking-tight first-letter:uppercase">
+            <div className="flex items-center justify-between gap-4 border-b border-border px-6 pt-5 pb-4">
+                <h2 className="font-display text-title font-semibold first-letter:uppercase">
                     {t('editar dados')}
                 </h2>
-                <span
-                    className={cn(
-                        'font-mono text-xs',
-                        changed > 0 ? 'text-warn' : 'text-faint',
-                    )}
+                <IconButton
+                    label={t('Fechar')}
+                    variant="plain"
+                    size="sm"
+                    onClick={onClose}
                 >
-                    {changed === 0
-                        ? t('sem alterações')
-                        : plural(changed, 'alteração', 'alterações')}
-                </span>
+                    ×
+                </IconButton>
             </div>
         </>
     );

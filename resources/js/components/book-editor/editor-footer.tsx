@@ -12,24 +12,21 @@ export function EditorFooter({
     onCancel: () => void;
     onSave: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t, plural } = useTranslation();
 
     return (
-        <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-3.5">
-            <Button
-                variant="ghost"
-                onClick={onCancel}
-                className="h-10 bg-elevated text-[13px]"
-            >
+        <div className="flex items-center justify-end gap-2.5 border-t border-border px-6 py-4">
+            <span className="mr-auto text-caption text-muted">
+                {changed === 0
+                    ? t('sem alterações')
+                    : plural(changed, 'alteração', 'alterações')}
+            </span>
+            <Button variant="secondary" onClick={onCancel}>
                 {t('Cancelar')}
             </Button>
-            <Button
-                onClick={onSave}
-                disabled={processing || changed === 0}
-                className="h-10 text-[13px]"
-            >
+            <Button onClick={onSave} disabled={processing || changed === 0}>
                 {processing ? t('Salvando…') : t('Salvar')}
-                <span className="font-mono text-[11px] opacity-85">⌘S</span>
+                <span className="text-label opacity-85 max-md:hidden">⌘S</span>
             </Button>
         </div>
     );

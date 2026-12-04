@@ -2,9 +2,16 @@ import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { Dialog } from '@/components/dialog';
 import { Markdown } from '@/components/markdown';
-import { Button, Field, Input, Select, Textarea } from '@/components/form';
+import {
+    Button,
+    Chip,
+    Field,
+    Input,
+    Segmented,
+    Select,
+    Textarea,
+} from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
 import { destroy, store, update } from '@/routes/notes';
 import type { NoteCard } from '@/types/notes';
 import type { Option } from '@/types';
@@ -59,6 +66,30 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
             title={note ? t('Editar nota') : t('Nova nota')}
             onClose={onClose}
             className="max-w-160"
+            footer={
+                <>
+                    {note && (
+                        <Button
+                            variant="secondary"
+                            onClick={remove}
+                            className="mr-auto"
+                        >
+                            {t('Excluir')}
+                        </Button>
+                    )}
+                    <Button variant="secondary" onClick={onClose}>
+                        {t('Cancelar')}
+                    </Button>
+                    <Button
+                        onClick={save}
+                        disabled={
+                            form.processing || form.data.body_md.trim() === ''
+                        }
+                    >
+                        {form.processing ? t('Salvando…') : t('Salvar')}
+                    </Button>
+                </>
+            }
         >
             <div className="flex flex-wrap items-end gap-3">
                 <Field
@@ -94,29 +125,17 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
                         }
                     />
                 </Field>
-                <div
-                    role="tablist"
-                    aria-label={t('Modo do editor')}
-                    className="flex gap-1 rounded-full bg-bg p-1 inset-ring inset-ring-border"
-                >
-                    {(['edit', 'preview'] as const).map((mode) => (
-                        <button
-                            key={mode}
-                            type="button"
-                            role="tab"
-                            aria-selected={tab === mode}
-                            onClick={() => setTab(mode)}
-                            className={cn(
-                                'h-9 rounded-full px-3.5 text-xs font-bold',
-                                tab === mode
-                                    ? 'bg-text text-bg'
-                                    : 'text-secondary hover:text-text',
-                            )}
-                        >
-                            {mode === 'edit' ? t('Editar') : t('Prévia')}
-                        </button>
-                    ))}
-                </div>
+                <Segmented
+                    label={t('Modo do editor')}
+                    value={tab}
+                    onChange={(value) =>
+                        setTab(value === 'preview' ? 'preview' : 'edit')
+                    }
+                    options={[
+                        { value: 'edit', label: t('Editar') },
+                        { value: 'preview', label: t('Prévia') },
+                    ]}
+                />
             </div>
 
             {tab === 'edit' ? (
@@ -130,7 +149,7 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
                         onChange={(event) =>
                             form.setData('body_md', event.target.value)
                         }
-                        className="min-h-56 font-mono text-[14px]"
+                        className="min-h-56 text-body"
                         placeholder={t(
                             'Escreva o trecho, a reflexão ou a citação…',
                         )}
@@ -139,7 +158,7 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
             ) : (
                 <div className="min-h-56 rounded-md bg-bg p-4 inset-ring inset-ring-border">
                     {form.data.body_md.trim() === '' ? (
-                        <p className="text-sm text-muted">
+                        <p className="text-body text-muted">
                             {t('Nada para mostrar ainda.')}
                         </p>
                     ) : (
@@ -151,42 +170,12 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
             {note && note.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                     {note.tags.map((tag) => (
-                        <span
-                            key={tag}
-                            className="rounded-full bg-active px-3 py-1 text-xs font-bold text-link"
-                        >
+                        <Chip key={tag} tone="accent">
                             #{tag}
-                        </span>
+                        </Chip>
                     ))}
                 </div>
             )}
-
-            <div className="flex flex-wrap items-center gap-3 border-t pt-4">
-                <Button
-                    onClick={save}
-                    disabled={
-                        form.processing || form.data.body_md.trim() === ''
-                    }
-                >
-                    {form.processing
-                        ? t('Salvando…')
-                        : note
-                          ? t('Salvar')
-                          : t('Criar nota')}
-                </Button>
-                <Button variant="ghost" onClick={onClose}>
-                    {t('Cancelar')}
-                </Button>
-                {note && (
-                    <Button
-                        variant="danger"
-                        onClick={remove}
-                        className="ml-auto"
-                    >
-                        {t('Excluir')}
-                    </Button>
-                )}
-            </div>
         </Dialog>
     );
 }
