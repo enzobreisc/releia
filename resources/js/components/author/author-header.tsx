@@ -6,12 +6,12 @@ export function AuthorHeader({
     name,
     photoUrl,
     bookCount,
-    shelfSummary,
+    pagesRead,
 }: {
     name: string;
     photoUrl: string | null;
     bookCount: number;
-    shelfSummary: string;
+    pagesRead: number;
 }) {
     const { t, plural } = useTranslation();
 
@@ -25,10 +25,14 @@ export function AuthorHeader({
             <div className="flex min-w-0 flex-col gap-2">
                 <DisplayTitle>{name}</DisplayTitle>
                 <p className="text-body font-medium text-muted">
-                    {t(':books na sua biblioteca', {
+                    {t(':books na biblioteca · :pages', {
                         books: plural(bookCount, 'livro', 'livros'),
+                        pages: plural(
+                            pagesRead,
+                            'página lida',
+                            'páginas lidas',
+                        ),
                     })}
-                    {shelfSummary && ` · ${shelfSummary}`}
                 </p>
             </div>
         </header>

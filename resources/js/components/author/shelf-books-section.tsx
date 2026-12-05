@@ -1,9 +1,9 @@
+import { ShelfBookRow } from '@/components/author/shelf-book-row';
 import { SectionTitle } from '@/components/page-header';
-import { OwnedBook } from '@/components/author/owned-book';
 import { useTranslation } from '@/hooks/use-translation';
-import type { SpineBook } from '@/types';
+import type { AuthorShelfBook } from '@/types';
 
-export function OwnedBooksSection({ books }: { books: SpineBook[] }) {
+export function ShelfBooksSection({ books }: { books: AuthorShelfBook[] }) {
     const { t } = useTranslation();
 
     return (
@@ -11,10 +11,10 @@ export function OwnedBooksSection({ books }: { books: SpineBook[] }) {
             <SectionTitle>
                 {t('Na sua biblioteca · :count', { count: books.length })}
             </SectionTitle>
-            <ul className="flex flex-wrap gap-7">
+            <ul className="flex flex-col divide-y divide-border">
                 {books.map((book) => (
                     <li key={book.id}>
-                        <OwnedBook book={book} />
+                        <ShelfBookRow book={book} />
                     </li>
                 ))}
             </ul>

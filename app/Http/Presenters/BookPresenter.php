@@ -67,6 +67,31 @@ final class BookPresenter
     }
 
     /**
+     * What the author page needs for one of the author's books: the reading's progress and dates.
+     *
+     * @return array<string, mixed>
+     */
+    public static function authorShelf(Book $book): array
+    {
+        $reading = $book->currentReading;
+
+        return [
+            'id' => $book->id,
+            'title' => $book->title,
+            'cover_url' => self::coverUrl($book),
+            'status' => $reading?->status->value,
+            'status_label' => $reading?->status->label(),
+            'rating' => $reading?->rating,
+            'pages' => $book->pages,
+            'published_year' => $book->published_year,
+            'current_page' => $reading === null ? 0 : $reading->current_page,
+            'percent' => $reading === null ? null : Reading::percentOf($reading->current_page, $book->pages),
+            'started_at' => $reading?->started_at?->toDateString(),
+            'finished_at' => $reading?->finished_at?->toDateString(),
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function detail(Book $book): array

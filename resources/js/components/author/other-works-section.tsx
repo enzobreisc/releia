@@ -15,14 +15,18 @@ export function OtherWorksSection({
 
     return (
         <section className="flex flex-col gap-4">
-            <SectionTitle>
-                {works?.verified
-                    ? t('Outras obras de :name · :count', {
-                          name,
-                          count: works.items.length,
-                      })
-                    : t('Outras obras de :name', { name })}
-            </SectionTitle>
+            <div className="flex flex-col gap-1">
+                <SectionTitle>
+                    {works?.verified && works.items.length > 0
+                        ? t('Ainda não lidos · :count', {
+                              count: works.items.length,
+                          })
+                        : t('Ainda não lidos')}
+                </SectionTitle>
+                <p className="text-caption text-muted">
+                    {t('Um clique coloca na lista Quero ler')}
+                </p>
+            </div>
             <OtherWorksBody works={works} hasFailed={hasFailed} name={name} />
         </section>
     );

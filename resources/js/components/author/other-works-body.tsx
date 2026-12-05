@@ -53,7 +53,7 @@ export function OtherWorksBody({
     }
 
     return (
-        <ul className={cardClass('flex flex-col overflow-hidden')}>
+        <ul className={cardClass('flex flex-col px-5 divide-y divide-border')}>
             {works.items.map((work) => (
                 <WorkRow
                     key={work.work_key ?? work.title}

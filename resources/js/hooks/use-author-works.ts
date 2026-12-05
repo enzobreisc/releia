@@ -9,6 +9,7 @@ export type Work = {
     work_key: string | null;
     edition_count: number | null;
     portuguese: boolean;
+    isbn_13: string | null;
 };
 
 export type Works = {

@@ -1,16 +1,6 @@
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
-
-const INITIALS_LENGTH = 2;
-
-function initialsOf(name: string): string {
-    return name
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((word) => word[0])
-        .slice(0, INITIALS_LENGTH)
-        .join('')
-        .toUpperCase();
-}
+import { initialsOf } from '@/lib/initials';
 
 /** Decorative: the name is always next to it. */
 export function AuthorAvatar({
@@ -30,16 +20,26 @@ export function AuthorAvatar({
                 className,
             )}
         >
-            {photoUrl ? (
-                <img
-                    src={photoUrl}
-                    alt=""
-                    loading="lazy"
-                    className="size-full object-cover"
-                />
-            ) : (
-                initialsOf(name)
-            )}
+            {initialsOf(name)}
+            {photoUrl && <AuthorPhoto key={photoUrl} src={photoUrl} />}
         </span>
+    );
+}
+
+/** Stays transparent until loaded, so a slow or broken photo leaves the monogram visible. */
+function AuthorPhoto({ src }: { src: string }) {
+    const [isLoaded, setIsLoaded] = useState(false);
+
+    return (
+        <img
+            src={src}
+            alt=""
+            loading="lazy"
+            onLoad={() => setIsLoaded(true)}
+            className={cn(
+                'absolute inset-0 size-full object-cover transition-opacity',
+                isLoaded ? 'opacity-100' : 'opacity-0',
+            )}
+        />
     );
 }

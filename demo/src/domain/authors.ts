@@ -1,23 +1,24 @@
-import type { AuthorRow, BookRow } from '../state/types';
+import type { AuthorRow, BookRow, ReadingRow } from '../state/types';
 import { asciiLowerCase, compareText } from '../support/collections';
 import { phpRound } from '../support/php-round';
 import { currentReadingOf } from './books';
 import type { ReadModel } from './read-model';
 
 const RATING_DECIMALS = 1;
-const PERCENT = 100;
+const CHIP_PRIORITY: ReadingRow['status'][] = [
+    'reading',
+    'abandoned',
+    'want_to_read',
+];
 
-type AuthorStats = {
-    books: BookRow[];
-    owned: number;
+export type ReadingSummary = {
     read: number;
     pagesRead: number;
     averageRating: number | null;
-    readingShare: number | null;
-    lastFinishedTitle: string | null;
+    lastFinished: BookRow | null;
+    chipStatus: ReadingRow['status'] | null;
 };
 
-/** Sorts names the way SQLite's NOCASE does: only ASCII letters ignore case. */
 function uniqueById(books: readonly BookRow[]): BookRow[] {
     return [...new Map(books.map((book) => [book.id, book])).values()];
 }
@@ -51,22 +52,6 @@ export function authorsWithBooks(model: ReadModel): AuthorRow[] {
         .sort((left, right) =>
             compareText(asciiLowerCase(left.name), asciiLowerCase(right.name)),
         );
-}
-
-function pagesReadOf(model: ReadModel, books: readonly BookRow[]): number {
-    return books
-        .filter((book) => isReadBook(model, book))
-        .reduce((total, book) => total + (book.pages ?? 0), 0);
-}
-
-export function totalPagesRead(model: ReadModel): number {
-    const books = uniqueById(
-        authorsWithBooks(model).flatMap((author) =>
-            booksOfAuthor(model, author.id),
-        ),
-    );
-
-    return pagesReadOf(model, books);
 }
 
 /** Ratings count when they are not zero, as the PHP collection filter drops falsy values. */
@@ -112,33 +97,40 @@ function lastFinishedBook(
 }
 
 /** Owned books: read ones first, then by title. */
-function shelfOrder(model: ReadModel, left: BookRow, right: BookRow): number {
+export function shelfOrder(
+    model: ReadModel,
+    left: BookRow,
+    right: BookRow,
+): number {
     return (
         Number(isReadBook(model, right)) - Number(isReadBook(model, left)) ||
         compareText(left.title, right.title)
     );
 }
 
-export function authorStats(
+/** AuthorReadingSummary: each book is judged by its current reading. */
+export function readingSummaryOf(
     model: ReadModel,
-    author: AuthorRow,
-    totalPages: number,
-): AuthorStats {
-    const books = booksOfAuthor(model, author.id);
+    books: readonly BookRow[],
+): ReadingSummary {
     const readBooks = books.filter((book) => isReadBook(model, book));
-    const pagesRead = pagesReadOf(model, readBooks);
+    const statuses = books.map(
+        (book) => currentReadingOf(model, book.id)?.status,
+    );
 
     return {
-        books: [...books].sort((left, right) => shelfOrder(model, left, right)),
-        owned: books.length,
         read: readBooks.length,
-        pagesRead,
+        pagesRead: readBooks.reduce(
+            (total, book) => total + (book.pages ?? 0),
+            0,
+        ),
         averageRating: averageRatingOf(model, readBooks),
-        readingShare:
-            totalPages === 0
+        lastFinished: lastFinishedBook(model, readBooks),
+        chipStatus:
+            readBooks.length > 0
                 ? null
-                : phpRound((pagesRead / totalPages) * PERCENT),
-        lastFinishedTitle: lastFinishedBook(model, readBooks)?.title ?? null,
+                : (CHIP_PRIORITY.find((status) => statuses.includes(status)) ??
+                  null),
     };
 }
 

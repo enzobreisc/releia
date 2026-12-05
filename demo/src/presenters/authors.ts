@@ -1,15 +1,18 @@
-import type { AuthorIndexEntry, SpineBook } from '@/types';
-import { bookCoverUrl } from '../domain/books';
+import type { AuthorIndexEntry, AuthorShelfBook } from '@/types';
+import { bookCoverUrl, currentReadingOf } from '../domain/books';
+import { percentOf } from '../domain/progress';
 import {
-    authorStats,
     authorsWithBooks,
+    booksOfAuthor,
     booksOfSameAuthor,
     isReadBook,
-    totalPagesRead,
+    readingSummaryOf,
+    shelfOrder,
 } from '../domain/authors';
 import type { AuthorRow, BookRow } from '../state/types';
 import type { ReadModel } from '../domain/read-model';
-import { spineBook } from './books';
+import { readingStatusLabel } from '../support/labels';
+import { nullableDayOf } from '../support/day';
 
 type AuthorsIndexProps = {
     authors: AuthorIndexEntry[];
@@ -18,40 +21,50 @@ type AuthorsIndexProps = {
 
 type AuthorPageProps = {
     author: { id: number; name: string; photo_url: string | null };
-    books: SpineBook[];
+    summary: {
+        read: number;
+        pages_read: number;
+        average_rating: number | null;
+    };
+    books: AuthorShelfBook[];
 };
 
-function indexEntry(
-    model: ReadModel,
-    author: AuthorRow,
-    totalPages: number,
-): AuthorIndexEntry {
-    const stats = authorStats(model, author, totalPages);
+function indexEntry(model: ReadModel, author: AuthorRow): AuthorIndexEntry {
+    const books = booksOfAuthor(model, author.id);
+    const summary = readingSummaryOf(model, books);
+    const lastFinished = summary.lastFinished;
 
     return {
         id: author.id,
         name: author.name,
-        photo_url: author.photo_url,
-        owned: stats.owned,
-        read: stats.read,
-        pages_read: stats.pagesRead,
-        average_rating: stats.averageRating,
-        reading_share: stats.readingShare,
-        last_finished_title: stats.lastFinishedTitle,
-        books: stats.books.map((book: BookRow) => ({
-            id: book.id,
-            title: book.title,
-            cover_url: bookCoverUrl(book),
-            is_read: isReadBook(model, book),
-        })),
+        owned: books.length,
+        read: summary.read,
+        pages_read: summary.pagesRead,
+        average_rating: summary.averageRating,
+        last_finished_title: lastFinished?.title ?? null,
+        last_finished_on:
+            lastFinished === null
+                ? null
+                : nullableDayOf(
+                      currentReadingOf(model, lastFinished.id)?.finished_at ??
+                          null,
+                  ),
+        status: summary.chipStatus,
+        books: [...books]
+            .sort((left, right) => shelfOrder(model, left, right))
+            .map((book) => ({
+                id: book.id,
+                title: book.title,
+                cover_url: bookCoverUrl(book),
+                is_read: isReadBook(model, book),
+            })),
     };
 }
 
 /** AuthorIndex::build: every author with books, with the reading summary of each. */
 export function authorsIndexProps(model: ReadModel): AuthorsIndexProps {
-    const totalPages = totalPagesRead(model);
     const authors = authorsWithBooks(model).map((author) =>
-        indexEntry(model, author, totalPages),
+        indexEntry(model, author),
     );
 
     return {
@@ -61,19 +74,51 @@ export function authorsIndexProps(model: ReadModel): AuthorsIndexProps {
     };
 }
 
+/** BookPresenter::authorShelf: the fields the author page needs for one book. */
+function authorShelfBook(model: ReadModel, book: BookRow): AuthorShelfBook {
+    const reading = currentReadingOf(model, book.id);
+
+    return {
+        id: book.id,
+        title: book.title,
+        cover_url: bookCoverUrl(book),
+        status: reading?.status ?? null,
+        status_label:
+            reading === null
+                ? null
+                : readingStatusLabel(model.locale, reading.status),
+        rating: reading?.rating ?? null,
+        pages: book.pages,
+        published_year: book.published_year,
+        current_page: reading?.current_page ?? 0,
+        percent:
+            reading === null
+                ? null
+                : percentOf(reading.current_page, book.pages),
+        started_at: nullableDayOf(reading?.started_at ?? null),
+        finished_at: nullableDayOf(reading?.finished_at ?? null),
+    };
+}
+
 /** AuthorController::show, without the works, which the page asks for separately. */
 export function authorPageProps(
     model: ReadModel,
     author: AuthorRow,
 ): AuthorPageProps {
+    const books = booksOfSameAuthor(model, author);
+    const summary = readingSummaryOf(model, books);
+
     return {
         author: {
             id: author.id,
             name: author.name,
             photo_url: author.photo_url,
         },
-        books: booksOfSameAuthor(model, author).map((book) =>
-            spineBook(model, book),
-        ),
+        summary: {
+            read: summary.read,
+            pages_read: summary.pagesRead,
+            average_rating: summary.averageRating,
+        },
+        books: books.map((book) => authorShelfBook(model, book)),
     };
 }

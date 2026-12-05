@@ -2,7 +2,7 @@ import type { AuthorIndexEntry } from '@/types';
 
 export type AuthorSort = 'read' | 'alpha' | 'rating';
 
-export const NON_LETTER_INITIAL = '#';
+const NON_LETTER_INITIAL = '#';
 
 export function stripDiacritics(value: string): string {
     return value.normalize('NFD').replace(/\p{Diacritic}/gu, '');

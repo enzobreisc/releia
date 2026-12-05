@@ -68,7 +68,8 @@ test('a lista de autores resume o que foi lido de cada um', function () {
         ->where('authors.1.pages_read', 640)
         ->where('authors.1.average_rating', 4.5)
         ->where('authors.1.last_finished_title', 'Quincas Borba')
-        ->where('authors.1.reading_share', 88)
+        ->where('authors.1.last_finished_on', '2026-03-05')
+        ->where('authors.1.status', null)
         ->where('authors.1.books.2.is_read', false));
 });
 
@@ -81,7 +82,57 @@ test('autor sem livro lido não tem nota, último livro nem páginas lidas', fun
         ->where('authors.0.pages_read', 0)
         ->where('authors.0.average_rating', null)
         ->where('authors.0.last_finished_title', null)
-        ->where('authors.0.reading_share', null));
+        ->where('authors.0.last_finished_on', null));
+});
+
+test('sem livro lido, a lista mostra o status mais ativo dos livros do autor', function () {
+    Book::factory()->withAuthors(['Franz Kafka'])->onShelf(ReadingStatus::WantToRead)->create();
+    Book::factory()->withAuthors(['Franz Kafka'])->onShelf(ReadingStatus::Abandoned)->create();
+    Book::factory()->withAuthors(['Franz Kafka'])->onShelf(ReadingStatus::Reading)->create();
+    Book::factory()->withAuthors(['Clarice Lispector'])->onShelf(ReadingStatus::WantToRead)->create();
+    Book::factory()->withAuthors(['Clarice Lispector'])->onShelf(ReadingStatus::Abandoned)->create();
+    Book::factory()->withAuthors(['Machado de Assis'])->onShelf(ReadingStatus::WantToRead)->create();
+
+    $this->get(route('authors.index'))->assertInertia(fn ($page) => $page
+        ->where('authors.0.name', 'Clarice Lispector')
+        ->where('authors.0.status', 'abandoned')
+        ->where('authors.1.name', 'Franz Kafka')
+        ->where('authors.1.status', 'reading')
+        ->where('authors.2.name', 'Machado de Assis')
+        ->where('authors.2.status', 'want_to_read'));
+});
+
+test('autor com livro lido não mostra status no lugar do último livro', function () {
+    authorFinishedBook('Clarice Lispector', 'A Hora da Estrela', 88, null, '2026-02-01');
+    Book::factory()->withAuthors(['Clarice Lispector'])->onShelf(ReadingStatus::Reading)->create();
+
+    $this->get(route('authors.index'))->assertInertia(fn ($page) => $page
+        ->where('authors.0.status', null)
+        ->where('authors.0.last_finished_title', 'A Hora da Estrela'));
+});
+
+test('a página do autor traz o resumo de leitura e o progresso de cada livro', function () {
+    $finished = Book::factory()->withAuthors(['Clarice Lispector'])->create(['title' => 'A Hora da Estrela', 'pages' => 88, 'published_year' => 1977]);
+    Reading::factory()->for($finished)->create(['status' => ReadingStatus::Read, 'rating' => 4, 'started_at' => '2026-01-20', 'finished_at' => '2026-02-01']);
+    $reading = Book::factory()->withAuthors(['Clarice Lispector'])->create(['title' => 'Água Viva', 'pages' => 120, 'published_year' => 1980]);
+    Reading::factory()->for($reading)->create(['status' => ReadingStatus::Reading, 'current_page' => 30, 'started_at' => '2026-03-02']);
+    $author = $finished->authors->first();
+
+    $this->get(route('authors.show', $author))->assertInertia(fn ($page) => $page
+        ->component('author')
+        ->where('summary.read', 1)
+        ->where('summary.pages_read', 88)
+        ->where('summary.average_rating', 4)
+        ->where('books.0.title', 'A Hora da Estrela')
+        ->where('books.0.published_year', 1977)
+        ->where('books.0.started_at', '2026-01-20')
+        ->where('books.0.finished_at', '2026-02-01')
+        ->where('books.1.title', 'Água Viva')
+        ->where('books.1.status', 'reading')
+        ->where('books.1.current_page', 30)
+        ->where('books.1.percent', 25)
+        ->where('books.1.started_at', '2026-03-02')
+        ->where('books.1.finished_at', null));
 });
 
 test('só a leitura mais recente de cada livro conta na lista de autores', function () {

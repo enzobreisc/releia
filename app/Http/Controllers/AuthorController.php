@@ -6,6 +6,7 @@ use App\Http\Presenters\BookPresenter;
 use App\Models\Author;
 use App\Models\Book;
 use App\Services\AuthorIndex;
+use App\Services\AuthorReadingSummary;
 use App\Services\AuthorService;
 use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
@@ -30,9 +31,16 @@ class AuthorController extends Controller
             ->orderBy('title')
             ->get();
 
+        $summary = new AuthorReadingSummary($books);
+
         return Inertia::render('author', [
             'author' => ['id' => $author->id, 'name' => $author->name, 'photo_url' => $author->photoUrl()],
-            'books' => $books->map(fn (Book $book) => BookPresenter::spine($book))->values(),
+            'summary' => [
+                'read' => $summary->readCount(),
+                'pages_read' => $summary->pagesRead(),
+                'average_rating' => $summary->averageRating(),
+            ],
+            'books' => $books->map(fn (Book $book) => BookPresenter::authorShelf($book))->values(),
         ]);
     }
 

@@ -2,16 +2,12 @@
 
 namespace App\Services;
 
-use App\Enums\ReadingStatus;
 use App\Http\Presenters\BookPresenter;
 use App\Models\Author;
 use App\Models\Book;
-use Illuminate\Support\Collection;
 
 class AuthorIndex
 {
-    private const int RATING_PRECISION = 1;
-
     /**
      * @return array{authors: list<array<string, mixed>>, authors_with_read_books: int}
      */
@@ -23,9 +19,7 @@ class AuthorIndex
             ->orderByRaw('name COLLATE NOCASE')
             ->get();
 
-        $totalPagesRead = $this->pagesRead($authors->flatMap->books->unique('id'));
-
-        $rows = $authors->map(fn (Author $author) => $this->row($author, $totalPagesRead));
+        $rows = $authors->map(fn (Author $author) => $this->row($author));
 
         return [
             'authors' => array_values($rows->all()),
@@ -36,55 +30,31 @@ class AuthorIndex
     /**
      * @return array<string, mixed>
      */
-    private function row(Author $author, int $totalPagesRead): array
+    private function row(Author $author): array
     {
-        $readBooks = $author->books->filter(fn (Book $book) => $this->isRead($book));
-        $pagesRead = $this->pagesRead($readBooks);
-        $ratings = $readBooks->map(fn (Book $book) => $book->currentReading?->rating)->filter();
+        $summary = new AuthorReadingSummary($author->books);
+        $lastFinished = $summary->lastFinished();
 
         return [
             'id' => $author->id,
             'name' => $author->name,
-            'photo_url' => $author->photoUrl(),
             'owned' => $author->books->count(),
-            'read' => $readBooks->count(),
-            'pages_read' => $pagesRead,
-            'average_rating' => $ratings->isEmpty() ? null : round($ratings->avg(), self::RATING_PRECISION),
-            'reading_share' => $totalPagesRead === 0 ? null : (int) round($pagesRead / $totalPagesRead * 100),
-            'last_finished_title' => $this->lastFinished($readBooks)?->title,
+            'read' => $summary->readCount(),
+            'pages_read' => $summary->pagesRead(),
+            'average_rating' => $summary->averageRating(),
+            'last_finished_title' => $lastFinished?->title,
+            'last_finished_on' => $lastFinished?->currentReading?->finished_at?->toDateString(),
+            'status' => $summary->chipStatus()?->value,
             'books' => $author->books
-                ->sortBy([fn (Book $a, Book $b) => $this->isRead($b) <=> $this->isRead($a), ['title', 'asc']])
+                ->sortBy([fn (Book $a, Book $b) => AuthorReadingSummary::isRead($b) <=> AuthorReadingSummary::isRead($a), ['title', 'asc']])
                 ->map(fn (Book $book) => [
                     'id' => $book->id,
                     'title' => $book->title,
                     'cover_url' => BookPresenter::coverUrl($book),
-                    'is_read' => $this->isRead($book),
+                    'is_read' => AuthorReadingSummary::isRead($book),
                 ])
                 ->values()
                 ->all(),
         ];
-    }
-
-    private function isRead(Book $book): bool
-    {
-        return $book->currentReading?->status === ReadingStatus::Read;
-    }
-
-    /**
-     * @param  Collection<int, Book>  $books
-     */
-    private function pagesRead(Collection $books): int
-    {
-        return $books->filter(fn (Book $book) => $this->isRead($book))->sum('pages');
-    }
-
-    /**
-     * @param  Collection<int, Book>  $readBooks
-     */
-    private function lastFinished(Collection $readBooks): ?Book
-    {
-        return $readBooks
-            ->sortByDesc(fn (Book $book) => [$book->currentReading?->finished_at, $book->currentReading?->id])
-            ->first();
     }
 }

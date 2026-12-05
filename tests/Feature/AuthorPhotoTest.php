@@ -164,15 +164,14 @@ test('a foto guardada é servida pela rota e some quando não existe', function 
     $this->get(route('authors.photo', $author))->assertOk()->assertHeader('Cache-Control');
 });
 
-test('a página e a lista de autores trazem photo_url, nulo quando não há foto', function () {
+test('a página do autor traz photo_url, nulo quando não há foto, e a lista não traz foto', function () {
     $withPhoto = photoAuthor('Machado de Assis');
     $withPhoto->update(['photo_path' => 'author-photos/x.jpg', 'photo_looked_up_at' => now()]);
     $without = Book::factory()->withAuthors(['Clarice Lispector'])->create()->authors->first();
 
     $this->get(route('authors.index'))->assertInertia(fn ($page) => $page
         ->where('authors.0.name', 'Clarice Lispector')
-        ->where('authors.0.photo_url', null)
-        ->where('authors.1.photo_url', fn (string $url) => str_starts_with($url, "/authors/{$withPhoto->id}/photo")));
+        ->missing('authors.0.photo_url'));
 
     $this->get(route('authors.show', $without))->assertInertia(fn ($page) => $page->where('author.photo_url', null));
     $this->get(route('authors.show', $withPhoto))->assertInertia(fn ($page) => $page->where('author.photo_url', fn (string $url) => str_contains($url, '/photo')));
