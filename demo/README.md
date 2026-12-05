@@ -26,7 +26,7 @@ Requires PHP 8.4 with the Composer dependencies and a `.env` (copy `.env.example
 
 The script migrates a throwaway SQLite database inside a temporary `releia-demo` directory, then:
 
-- `seed.php` builds the sample library and writes `demo/data/state.json`. It reads `demo/data/covers.json`, which pins the Open Library cover URL of each book, so covers are not searched again on every run. The cover images are not fetched: the seed fakes that download, and the demo links to the remote URL.
+- `seed.php` builds the sample library and writes `demo/data/state.json`. It reads `demo/data/covers.json`, which pins the Open Library cover URL of each book, so covers are not searched again on every run. The cover images are not fetched: the seed fakes that download, and the demo links to the remote URL. Since the fake has no image to read, `seed.php` also pins each book's spine color (`SPINE_COLORS`, from the Estante board).
 - `dump.php` renders each page as Inertia JSON into `demo/golden/pt-BR` and `demo/golden/en`, and writes `demo/golden/manifest.json`.
 - `scenarios.php` plays the user flows (add, read, shop, undo) against the app and writes `demo/golden/scenarios.json` and `demo/golden/scenarios/`.
 

@@ -10,6 +10,7 @@ use App\Models\Bookshelf;
 use App\Models\QueueItem;
 use App\Models\Reading;
 use App\Services\Bookcase;
+use App\Services\DashboardService;
 use App\Services\ShelfOrder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ use Inertia\Response;
 
 class LibraryController extends Controller
 {
-    public function index(Request $request, ShelfOrder $shelfOrder, Bookcase $bookcase): Response
+    public function index(Request $request, ShelfOrder $shelfOrder, Bookcase $bookcase, DashboardService $dashboard): Response
     {
         $search = Book::normalizeSearch((string) $request->string('q'));
         $genre = $request->string('genre')->toString();
@@ -50,7 +51,7 @@ class LibraryController extends Controller
 
         return Inertia::render('library', [
             'books' => $books->map(fn (Book $book) => [
-                ...BookPresenter::spine($book, $positions[$book->id] ?? null),
+                ...BookPresenter::library($book, $positions[$book->id] ?? null),
                 'shelf_rank' => $ranks[$book->id],
                 'bookshelf_id' => $shelfIds[$book->id],
             ]),
@@ -60,6 +61,8 @@ class LibraryController extends Controller
                 'is_catch_all' => $shelf->is_catch_all,
             ]),
             'shelves' => $this->shelves(),
+            'in_progress' => $dashboard->homeReadings(),
+            'total_pages' => (int) Book::query()->sum('pages'),
             'genres' => Book::query()->whereNotNull('genre')->distinct()->orderBy('genre')->pluck('genre'),
             'filters' => [
                 'q' => (string) $request->string('q'),

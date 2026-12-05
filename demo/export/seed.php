@@ -40,6 +40,27 @@ const EDITIONS = [
     'Vidas Secas' => ['Record', 2019],
 ];
 
+/**
+ * The fake download has no image to read, so the spine color of each demo book is fixed here.
+ * Values are the ones the 1.0 Estante board shows (boards/Novo-2-Estante.txt).
+ */
+const SPINE_COLORS = [
+    'Torto Arado' => '#f7ba2f',
+    'Sapiens' => '#c2350f',
+    'Clean Code' => '#3e403e',
+    'Dom Casmurro' => '#039639',
+    'Pequeno Manual Antirracista' => '#f8da24',
+    'O Hobbit' => '#079158',
+    'Histórias Extraordinárias' => '#42413e',
+    'O Alquimista' => '#bb2a1b',
+    'Refactoring' => '#b04e38',
+    'Memórias Póstumas de Brás Cubas' => '#4b473a',
+    'Ensaio sobre a cegueira' => '#549a37',
+    'Duna' => '#538b7c',
+    'A Hora da Estrela' => '#43413e',
+    'Vidas Secas' => '#453333',
+];
+
 const SEED_LAST_DAY = '2026-10-14';
 const EXCLUDED_TABLES = ['migrations', 'users', 'password_reset_tokens', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs'];
 
@@ -149,6 +170,8 @@ function applyEditionsAndCovers(CoverCatalog $covers): array
         if ($url !== null && ! app(CoverStore::class)->download($book, $url)) {
             throw new RuntimeException("Cover download failed for {$book->title}: {$url}");
         }
+
+        $book->update(['spine_color' => SPINE_COLORS[$book->title]]);
 
         $bookCovers[$book->id] = $url;
     }

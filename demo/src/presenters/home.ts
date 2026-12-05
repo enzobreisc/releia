@@ -54,7 +54,10 @@ function historyAndPrevious(
     };
 }
 
-function homeReading(model: ReadModel, reading: ReadingRow): HomeReading {
+export function homeReading(
+    model: ReadModel,
+    reading: ReadingRow,
+): HomeReading {
     return {
         ...readingSummary(model, reading),
         ...historyAndPrevious(model, reading),

@@ -35,6 +35,15 @@ export type LibraryBook = SpineBook & {
     shelf_rank: number;
     /** The shelf the book sits on, placed by hand or claimed by the shelf's group. */
     bookshelf_id: number | null;
+    /** Page of the latest reading; 0 when the book has none. */
+    current_page: number;
+    /** Share of the book read, in whole percent; null when the page count is unknown. */
+    percent: number | null;
+    published_year: number | null;
+    /** Spine color as #rrggbb, taken from the cover; null when no color fits. */
+    spine_color: string | null;
+    /** Year the latest reading finished; only for books read, null otherwise or when undated. */
+    shelf_year: number | null;
 };
 
 /** A named shelf of the bookcase view. */

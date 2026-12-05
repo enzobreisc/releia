@@ -30,7 +30,10 @@ function totalsOf(sessions: readonly ReadingSessionRow[]): SessionTotals {
     };
 }
 
-function percentOf(current: number, pages: number | null): number | null {
+export function percentOf(
+    current: number,
+    pages: number | null,
+): number | null {
     if (pages === null || pages <= 0) {
         return null;
     }

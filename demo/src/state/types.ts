@@ -30,6 +30,7 @@ export type BookRow = {
     genre: string | null;
     description: string | null;
     cover_path: string | null;
+    spine_color: string | null;
     source: BookSource;
     search_text: string;
     series: string | null;

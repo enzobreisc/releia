@@ -32,6 +32,7 @@ use Illuminate\Support\Str;
  * @property bool $is_lying_down
  * @property string|null $description
  * @property string|null $cover_path
+ * @property string|null $spine_color
  * @property BookSource $source
  * @property string $search_text
  * @property Carbon|null $created_at
@@ -42,7 +43,7 @@ use Illuminate\Support\Str;
  */
 #[Fillable([
     'isbn_13', 'isbn_10', 'title', 'subtitle', 'publisher', 'published_year',
-    'pages', 'genre', 'series', 'series_position', 'description', 'cover_path', 'source',
+    'pages', 'genre', 'series', 'series_position', 'description', 'cover_path', 'spine_color', 'source',
     'is_lying_down',
 ])]
 class Book extends Model

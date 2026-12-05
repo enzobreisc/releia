@@ -2,7 +2,9 @@
 
 namespace App\Http\Presenters;
 
+use App\Enums\ReadingStatus;
 use App\Models\Book;
+use App\Models\Reading;
 use App\Services\BookLookup\BookCandidate;
 use App\Support\AuthorName;
 use App\Support\PublisherKey;
@@ -42,6 +44,25 @@ final class BookPresenter
             'publisher_key' => PublisherKey::of($book->publisher),
             'pages' => $book->pages,
             'is_lying_down' => $book->is_lying_down,
+        ];
+    }
+
+    /**
+     * The library's spine and shelf fields: progress of the current reading, the year it was finished, and the spine color.
+     *
+     * @return array<string, mixed>
+     */
+    public static function library(Book $book, ?int $queuePosition): array
+    {
+        $reading = $book->currentReading;
+
+        return [
+            ...self::spine($book, $queuePosition),
+            'current_page' => $reading === null ? 0 : $reading->current_page,
+            'percent' => $reading === null ? null : Reading::percentOf($reading->current_page, $book->pages),
+            'published_year' => $book->published_year,
+            'spine_color' => $book->spine_color,
+            'shelf_year' => $reading?->status === ReadingStatus::Read ? $reading->finished_at?->year : null,
         ];
     }
 

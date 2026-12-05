@@ -196,6 +196,7 @@ function bookRowOf(id: number, input: NewBook, stamp: string): BookRow {
         genre: input.genre,
         description: input.description,
         cover_path: input.coverUrl === null ? null : `covers/${id}.jpg`,
+        spine_color: null,
         source: input.source,
         search_text: '',
         series: input.series,

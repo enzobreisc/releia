@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class CoverStore
 {
+    public function __construct(private readonly SpineColor $spineColor) {}
+
     /** Below this it is a "no cover" placeholder, not a real cover. */
     private const MIN_BYTES = 1024;
 
@@ -40,7 +42,7 @@ class CoverStore
 
         $path = "covers/{$book->id}.{$image['extension']}";
         Storage::disk('local')->put($path, $image['body']);
-        $book->update(['cover_path' => $path]);
+        $book->update(['cover_path' => $path, 'spine_color' => $this->spineColor->fromImage($image['body'])]);
 
         return true;
     }
@@ -127,8 +129,9 @@ class CoverStore
         $this->delete($book);
 
         $path = "covers/{$book->id}.{$extension}";
-        Storage::disk('local')->put($path, (string) $file->get());
-        $book->update(['cover_path' => $path]);
+        $contents = (string) $file->get();
+        Storage::disk('local')->put($path, $contents);
+        $book->update(['cover_path' => $path, 'spine_color' => $this->spineColor->fromImage($contents)]);
 
         return true;
     }

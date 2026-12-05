@@ -84,6 +84,14 @@ class Reading extends Model
     }
 
     /**
+     * Share of the book read, in whole percent; null when the page count is unknown.
+     */
+    public static function percentOf(int $currentPage, ?int $pages): ?int
+    {
+        return $pages !== null && $pages > 0 ? min(100, (int) round($currentPage / $pages * 100)) : null;
+    }
+
+    /**
      * @return Builder<Reading>
      */
     public static function currentRatingOfBook(): Builder

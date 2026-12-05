@@ -81,3 +81,21 @@ function ratedBook(string $title, string $author, int $rating, ?string $genre = 
 
     return $book;
 }
+
+/**
+ * A PNG cover whose left strip (6% of the width, as the spine sees it) has one color and the rest another.
+ *
+ * @param  array{int, int, int}  $strip
+ * @param  array{int, int, int}  $body
+ */
+function paintedCover(array $strip, array $body, int $width = 600, int $height = 900): string
+{
+    $image = imagecreatetruecolor($width, $height);
+    imagefilledrectangle($image, 0, 0, $width - 1, $height - 1, imagecolorallocate($image, ...$body));
+    imagefilledrectangle($image, 0, 0, (int) round($width * 0.06) - 1, $height - 1, imagecolorallocate($image, ...$strip));
+
+    ob_start();
+    imagepng($image);
+
+    return (string) ob_get_clean();
+}

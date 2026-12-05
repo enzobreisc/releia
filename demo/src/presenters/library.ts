@@ -1,6 +1,7 @@
 import { translateText } from '@/lib/i18n';
 import type {
     BookcaseShelf,
+    HomeReading,
     LibraryBook,
     SetupBook,
     Shelf,
@@ -14,7 +15,8 @@ import {
     shelfIdOf,
     shelvesInOrder,
 } from '../domain/bookcase';
-import { bookOf, readingsOfBook } from '../domain/books';
+import { bookOf, currentReadingOf, readingsOfBook } from '../domain/books';
+import { readingsInProgress } from '../domain/dashboard';
 import {
     countByCurrentStatus,
     genresOf,
@@ -23,13 +25,23 @@ import {
     libraryBooks,
 } from '../domain/library';
 import type { ReadModel } from '../domain/read-model';
+import { percentOf } from '../domain/progress';
 import { shelfOrderIds, sortedShelfIds } from '../domain/shelf-order';
-import type { BookRow, BookshelfRow, ReadingStatus } from '../state/types';
+import type {
+    BookRow,
+    BookshelfRow,
+    ReadingRow,
+    ReadingStatus,
+} from '../state/types';
+import { yearOf } from '../support/day';
 import { readingShelfLabel } from '../support/labels';
 import { spineBook } from './books';
+import { homeReading } from './home';
 
 type LibraryProps = {
     books: LibraryBook[];
+    in_progress: HomeReading[];
+    total_pages: number;
     bookcase: BookcaseShelf[];
     shelves: Shelf[];
     genres: string[];
@@ -98,12 +110,22 @@ function rankOf(context: LibraryContext, bookId: number): number {
     return rank;
 }
 
+function shelfYearOf(reading: ReadingRow | null): number | null {
+    if (reading?.status !== 'read' || reading.finished_at === null) {
+        return null;
+    }
+
+    return yearOf(reading.finished_at);
+}
+
 /** LibraryController::index, one book: its spine, its slot in the line and its shelf. */
 function libraryBook(
     model: ReadModel,
     context: LibraryContext,
     book: BookRow,
 ): LibraryBook {
+    const reading = currentReadingOf(model, book.id);
+
     return {
         ...spineBook(model, book, {
             queuePosition: context.queuePositions.get(book.id) ?? null,
@@ -111,6 +133,14 @@ function libraryBook(
         }),
         shelf_rank: rankOf(context, book.id),
         bookshelf_id: shelfIdOf(model, context.shelves, book),
+        current_page: reading?.current_page ?? 0,
+        percent:
+            reading === null
+                ? null
+                : percentOf(reading.current_page, book.pages),
+        published_year: book.published_year,
+        spine_color: book.spine_color,
+        shelf_year: shelfYearOf(reading),
     };
 }
 
@@ -150,6 +180,13 @@ export function libraryProps(
     return {
         books: libraryBooks(model, filter).map((book) =>
             libraryBook(model, context, book),
+        ),
+        in_progress: readingsInProgress(model).map((reading) =>
+            homeReading(model, reading),
+        ),
+        total_pages: model.state.tables.books.reduce(
+            (sum, book) => sum + (book.pages ?? 0),
+            0,
         ),
         bookcase: bookcaseShelves(model),
         shelves: shelfTabs(model),

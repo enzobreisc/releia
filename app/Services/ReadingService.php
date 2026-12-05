@@ -395,7 +395,7 @@ class ReadingService
         return [
             'current_page' => $current,
             'pages' => $pages,
-            'percent' => $pages !== null && $pages > 0 ? min(100, (int) round($current / $pages * 100)) : null,
+            'percent' => Reading::percentOf($current, $pages),
             'pace' => $pace === null ? null : round($pace, 1),
             'days_left' => $remaining !== null && $remaining > 0 && $pace !== null && $pace > 0
                 ? (int) ceil($remaining / $pace)
