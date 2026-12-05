@@ -10,6 +10,10 @@ export const STATUS_LABELS: Record<Status, TranslationKey> = {
     abandoned: 'Abandonado',
 };
 
+export function isStatus(value: string | null): value is Status {
+    return value !== null && value in STATUS_LABELS;
+}
+
 /** Shape, color and text together, never color alone. */
 export function StatusIcon({
     status,

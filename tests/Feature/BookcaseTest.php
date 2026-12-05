@@ -60,6 +60,15 @@ test('the setup page offers every grouping with its groups, largest first', func
         ->where('books.0.group_keys', ['publisher' => 'rocco', 'author' => 'ana alves', 'genre' => 'romance', 'series' => null]));
 });
 
+test('the setup page sends each book with its spine color so the preview is colored', function () {
+    bookcaseBook('A', 'Ana Alves', ['spine_color' => '#c82828']);
+    bookcaseBook('B', 'Beto Barros', ['spine_color' => null]);
+
+    $this->get(route('bookcase.setup'))->assertInertia(fn (Assert $page) => $page
+        ->where('books.0.spine_color', '#c82828')
+        ->where('books.1.spine_color', null));
+});
+
 test('organizing builds one shelf per chosen group and a catch-all for the rest', function () {
     bookcaseBook('A', 'Ana Alves', ['publisher' => 'Rocco']);
     bookcaseBook('B', 'Beto Barros', ['publisher' => 'Editora Rocco']);

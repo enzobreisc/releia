@@ -139,7 +139,6 @@ function libraryBook(
                 ? null
                 : percentOf(reading.current_page, book.pages),
         published_year: book.published_year,
-        spine_color: book.spine_color,
         shelf_year: shelfYearOf(reading),
     };
 }

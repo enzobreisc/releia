@@ -58,6 +58,7 @@ export function spineBook(
         publisher_key: publisherKey(book.publisher),
         pages: book.pages,
         is_lying_down: book.is_lying_down === 1,
+        spine_color: book.spine_color,
     };
 }
 

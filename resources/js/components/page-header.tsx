@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 type PageHeaderProps = {
     title: string;
     headTitle?: string;
+    label?: string;
     description?: string;
     actions?: ReactNode;
 };
@@ -11,6 +12,7 @@ type PageHeaderProps = {
 export function PageHeader({
     title,
     headTitle,
+    label,
     description,
     actions,
 }: PageHeaderProps) {
@@ -19,6 +21,7 @@ export function PageHeader({
             <Head title={headTitle ?? title} />
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex flex-col gap-1.5">
+                    {label && <p className="section-label">{label}</p>}
                     <h1 className="font-display text-display font-bold max-md:text-heading">
                         {title}
                     </h1>

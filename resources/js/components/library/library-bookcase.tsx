@@ -5,25 +5,61 @@ import { ShelfNameDialog } from '@/components/bookcase/shelf-name-dialog';
 import { cardClass } from '@/components/card';
 import { Button, buttonClass } from '@/components/form';
 import { MenuItem, MoreMenu } from '@/components/menu';
-import { useBookcaseEditing } from '@/hooks/use-bookcase-editing';
+import type { useBookcaseEditing } from '@/hooks/use-bookcase-editing';
 import { useTranslation } from '@/hooks/use-translation';
 import { buildSections } from '@/lib/shelf/sections';
 import type { ShelfSection } from '@/lib/shelf/sections';
 import { setup } from '@/routes/bookcase';
 import type { BookcaseShelf, LibraryBook } from '@/types';
 
+export type BookcaseEditing = ReturnType<typeof useBookcaseEditing>;
+
+/** Header actions of the own-shelves view: set the bookcase up, or add a shelf to it. */
+export function BookcaseActions({
+    editing,
+    hasShelves,
+}: {
+    editing: BookcaseEditing;
+    hasShelves: boolean;
+}) {
+    const { t } = useTranslation();
+
+    if (!hasShelves) {
+        return (
+            <Link href={setup.url()} className={buttonClass()}>
+                {t('Organizar estante')}
+            </Link>
+        );
+    }
+
+    return (
+        <>
+            <Button variant="secondary" onClick={editing.addShelf}>
+                {t('Nova prateleira')}
+            </Button>
+            <Link
+                href={setup.url()}
+                className={buttonClass({ variant: 'secondary' })}
+            >
+                {t('Reorganizar')}
+            </Link>
+        </>
+    );
+}
+
 export function LibraryBookcase({
     books,
     shelves,
     isFiltered,
+    editing,
 }: {
     books: LibraryBook[];
     shelves: BookcaseShelf[];
     /** A filtered library hides the shelves left without books. */
     isFiltered: boolean;
+    editing: BookcaseEditing;
 }) {
     const { t } = useTranslation();
-    const editing = useBookcaseEditing(books);
     const hasShelves = shelves.length > 0;
     const sections = buildSections(books, shelves, {
         includeEmpty: !isFiltered,
@@ -77,47 +113,16 @@ export function LibraryBookcase({
 
     return (
         <div className="flex flex-col gap-5">
-            {hasShelves ? (
-                <div className="flex flex-wrap justify-end gap-2.5">
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={editing.addShelf}
-                    >
-                        {t('Nova prateleira')}
-                    </Button>
-                    <Link
-                        href={setup.url()}
-                        className={buttonClass({
-                            variant: 'secondary',
-                            size: 'sm',
-                        })}
-                    >
-                        {t('Reorganizar')}
-                    </Link>
-                </div>
-            ) : (
-                <div
-                    className={cardClass(
-                        'flex flex-wrap items-center justify-between gap-4 px-6 py-5',
-                    )}
-                >
-                    <div className="flex flex-col gap-1">
-                        <p className="text-body font-extrabold">
-                            {t('Monte a estante do seu jeito')}
-                        </p>
-                        <p className="text-caption font-medium text-secondary">
-                            {t(
-                                'Escolha como separar os livros, veja a prévia e aprove.',
-                            )}
-                        </p>
-                    </div>
-                    <Link
-                        href={setup.url()}
-                        className={buttonClass({ size: 'sm' })}
-                    >
-                        {t('Organizar estante')}
-                    </Link>
+            {!hasShelves && (
+                <div className={cardClass('flex flex-col gap-1 px-6 py-5')}>
+                    <p className="text-body font-extrabold">
+                        {t('Monte a estante do seu jeito')}
+                    </p>
+                    <p className="text-caption font-medium text-secondary">
+                        {t(
+                            'Escolha como separar os livros, veja a prévia e aprove.',
+                        )}
+                    </p>
                 </div>
             )}
             <Bookcase

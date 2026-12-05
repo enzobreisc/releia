@@ -28,6 +28,8 @@ export type SpineBook = BookCard & {
     pages: number | null;
     /** Lying books are piled on the shelf instead of standing in line. */
     is_lying_down: boolean;
+    /** Spine color as #rrggbb, taken from the cover; null when no color fits. */
+    spine_color: string | null;
 };
 
 /** Library book with its slot in the shelf order, which the server computes. */
@@ -40,8 +42,6 @@ export type LibraryBook = SpineBook & {
     /** Share of the book read, in whole percent; null when the page count is unknown. */
     percent: number | null;
     published_year: number | null;
-    /** Spine color as #rrggbb, taken from the cover; null when no color fits. */
-    spine_color: string | null;
     /** Year the latest reading finished; only for books read, null otherwise or when undated. */
     shelf_year: number | null;
 };

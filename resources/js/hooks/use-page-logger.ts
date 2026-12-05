@@ -4,13 +4,23 @@ import { bumpPage } from '@/lib/session';
 import { store } from '@/routes/sessions';
 import type { ReadingSummary } from '@/types';
 
-export function usePageLogger(reading: ReadingSummary) {
-    const form = useForm({ page_to: String(reading.current_page) });
+export function usePageLogger(reading: ReadingSummary, onSaved?: () => void) {
+    const form = useForm({
+        page_to: String(reading.current_page),
+        minutes: '',
+    });
     const typedPage = Number(form.data.page_to) || 0;
 
     function save(event: FormEvent) {
         event.preventDefault();
-        form.submit(store(reading.book_id), { preserveScroll: true });
+        form.transform((data) => ({
+            page_to: data.page_to,
+            minutes: data.minutes || null,
+        }));
+        form.submit(store(reading.book_id), {
+            preserveScroll: true,
+            onSuccess: onSaved,
+        });
     }
 
     function bump(pages: number) {

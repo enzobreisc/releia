@@ -30,7 +30,7 @@ final class BookPresenter
     }
 
     /**
-     * Pages set the spine thickness; the publisher sets its height and look.
+     * Pages set the spine thickness; the publisher sets its height and look; the cover sets the color.
      *
      * @return array<string, mixed>
      */
@@ -44,11 +44,12 @@ final class BookPresenter
             'publisher_key' => PublisherKey::of($book->publisher),
             'pages' => $book->pages,
             'is_lying_down' => $book->is_lying_down,
+            'spine_color' => $book->spine_color,
         ];
     }
 
     /**
-     * The library's spine and shelf fields: progress of the current reading, the year it was finished, and the spine color.
+     * The library's spine and shelf fields: progress of the current reading, the year it was finished.
      *
      * @return array<string, mixed>
      */
@@ -61,7 +62,6 @@ final class BookPresenter
             'current_page' => $reading === null ? 0 : $reading->current_page,
             'percent' => $reading === null ? null : Reading::percentOf($reading->current_page, $book->pages),
             'published_year' => $book->published_year,
-            'spine_color' => $book->spine_color,
             'shelf_year' => $reading?->status === ReadingStatus::Read ? $reading->finished_at?->year : null,
         ];
     }
