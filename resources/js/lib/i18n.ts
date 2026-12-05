@@ -152,6 +152,15 @@ export function weekdayInitial(languageTag: string, date: Date): string {
     );
 }
 
+/** Long weekday with day and month: "quinta-feira, 26 de nov." (pt-BR) or "Thursday, Nov 26" (en). */
+export function dayLabel(languageTag: string, date: Date): string {
+    return new Intl.DateTimeFormat(languageTag, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'short',
+    }).format(date);
+}
+
 /** Plain number for display: "2.557" (pt-BR) or "2,557" (en). */
 export function formatNumber(
     languageTag: string,

@@ -1,3 +1,4 @@
+import { useTodayComparison } from '@/hooks/use-today-comparison';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
@@ -17,6 +18,11 @@ export function TodayProgress({
     dailyGoal,
 }: TodayProgressProps) {
     const { t } = useTranslation();
+    const comparison = useTodayComparison({
+        pagesToday,
+        averagePages,
+        dailyGoal,
+    });
     const referencePages = dailyGoal ?? averagePages;
 
     if (referencePages === null) {
@@ -28,30 +34,6 @@ export function TodayProgress({
 
     function percentOfBar(pages: number) {
         return barScale === 0 ? 0 : (pages / barScale) * 100;
-    }
-
-    function averageComparison(average: number) {
-        const difference = pagesToday - Math.round(average);
-
-        if (difference === 0) {
-            return t('na média');
-        }
-
-        return difference > 0
-            ? t(':pages acima da média', { pages: difference })
-            : t(':pages abaixo da média', { pages: -difference });
-    }
-
-    function goalComparison(goal: number) {
-        if (pagesToday < goal) {
-            return t('faltam :pages págs para a meta', {
-                pages: goal - pagesToday,
-            });
-        }
-
-        return pagesToday === goal
-            ? t('meta batida')
-            : t('meta batida, :pages acima', { pages: pagesToday - goal });
     }
 
     return (
@@ -77,9 +59,7 @@ export function TodayProgress({
                         isGoalReached && 'text-link',
                     )}
                 >
-                    {dailyGoal === null
-                        ? averageComparison(referencePages)
-                        : goalComparison(dailyGoal)}
+                    {comparison}
                 </span>
                 <span className="text-caption text-muted">
                     {dailyGoal === null

@@ -6,6 +6,7 @@ use App\Enums\ReadingStatus;
 use App\Models\Reading;
 use App\Models\ReadingSession;
 use App\Services\ReadingService;
+use Illuminate\Support\Collection;
 
 final class ReadingPresenter
 {
@@ -26,6 +27,20 @@ final class ReadingPresenter
             'cover_url' => BookPresenter::coverUrl($book),
             ...$readings->progress($reading),
         ];
+    }
+
+    /**
+     * Expects the readings in reading order, with their sessions loaded.
+     *
+     * @param  Collection<int, Reading>  $readings
+     * @return list<array<string, mixed>>
+     */
+    public static function histories(Collection $readings, ?int $bookPages): array
+    {
+        return array_values($readings
+            ->values()
+            ->map(fn (Reading $reading, int $index) => self::history($reading, $index + 1, $bookPages))
+            ->all());
     }
 
     /**

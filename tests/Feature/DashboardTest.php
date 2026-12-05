@@ -108,10 +108,8 @@ test('a meta diária é opcional, validada e limpa quando o campo fica vazio', f
     expect(app(DashboardService::class)->dailyGoal())->toBeNull();
 });
 
-test('início lista leituras em andamento, meta e últimos terminados', function () {
+test('início lista leituras em andamento com a meta do ano', function () {
     Book::factory()->onShelf(ReadingStatus::Reading)->create(['title' => 'Em curso', 'pages' => 200]);
-    Book::factory()->onShelf(ReadingStatus::Read)->create(['title' => 'Terminado'])
-        ->currentReading->update(['finished_at' => '2026-10-01']);
 
     $this->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page
@@ -119,38 +117,84 @@ test('início lista leituras em andamento, meta e últimos terminados', function
             ->has('reading', 1)
             ->where('reading.0.title', 'Em curso')
             ->where('goal.goal', null)
-            ->where('recent.0.title', 'Terminado'));
+            ->missing('recent'));
 });
 
-test('início mostra o dia, a sessão em andamento, o próximo da fila e as datas dos terminados', function () {
+test('cada leitura em andamento traz o histórico do livro e a leitura anterior concluída', function () {
+    $book = Book::factory()->onShelf(ReadingStatus::Read)->create(['title' => 'Releitura', 'pages' => 200]);
+    $book->currentReading->update(['started_at' => '2026-01-02', 'finished_at' => '2026-01-10']);
+    $book->readings()->create(['status' => ReadingStatus::Reading, 'started_at' => '2026-10-01', 'current_page' => 50]);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('reading.0.title', 'Releitura')
+            ->where('reading.0.history.number', 2)
+            ->where('reading.0.history.status', 'reading')
+            ->where('reading.0.history.started_at', '2026-10-01')
+            ->where('reading.0.previous.number', 1)
+            ->where('reading.0.previous.status', 'read')
+            ->where('reading.0.previous.finished_at', '2026-01-10'));
+});
+
+test('a leitura anterior fica nula quando o livro nunca foi concluído', function () {
+    Book::factory()->onShelf(ReadingStatus::Reading)->create(['title' => 'Primeira vez']);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('reading.0.history.number', 1)
+            ->where('reading.0.previous', null));
+});
+
+test('início mostra as três primeiras posições da fila', function () {
+    foreach (['Um', 'Dois', 'Três', 'Quatro'] as $index => $title) {
+        $book = Book::factory()->create(['title' => $title, 'pages' => 100 + $index]);
+        QueueItem::create(['book_id' => $book->id, 'position' => $index + 1, 'added_at' => now()]);
+    }
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('queue', 3)
+            ->where('queue.0.title', 'Um')
+            ->where('queue.0.pages', 100)
+            ->where('queue.2.title', 'Três')
+            ->missing('next_in_queue'));
+});
+
+test('início mostra o calendário do ano inteiro e o resumo de dias e páginas do ano', function () {
+    sessionOn('2026-10-14', 1, 25);
+    sessionOn('2026-01-03', 1, 10);
+    sessionOn('2025-12-31', 1, 50);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('calendar', 365)
+            ->where('calendar.0.date', '2026-01-01')
+            ->where('calendar.286.date', '2026-10-14')
+            ->where('calendar.286.pages', 25)
+            ->where('calendar.286.level', 2)
+            ->where('calendar_summary.reading_days', 2)
+            ->where('calendar_summary.pages', 35));
+});
+
+test('início mostra o dia, a sessão em andamento e a meta diária', function () {
     Setting::put('daily_goal', 30);
     $reading = Book::factory()->onShelf(ReadingStatus::Reading)->create(['title' => 'Em curso', 'pages' => 200]);
-    Book::factory()->onShelf(ReadingStatus::Read)->create(['title' => 'Terminado'])
-        ->currentReading->update(['started_at' => '2026-09-10', 'finished_at' => '2026-09-27']);
-    $next = Book::factory()->create(['title' => 'Próximo', 'pages' => 176]);
-    QueueItem::create(['book_id' => $next->id, 'position' => 1, 'added_at' => now()]);
     $this->post(route('live-session.start', $reading))->assertRedirect();
 
     $this->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('today.goal', 30)
             ->where('today.pages', 0)
-            ->has('today.week', 7)
+            ->missing('today.week')
             ->where('live_session.title', 'Em curso')
-            ->where('live_session.timer.paused', false)
-            ->where('next_in_queue.title', 'Próximo')
-            ->where('next_in_queue.pages', 176)
-            ->where('next_in_queue.position', 1)
-            ->where('next_in_queue.total', 1)
-            ->where('recent.0.finished_at', '2026-09-27')
-            ->where('recent.0.days', 18));
+            ->where('live_session.timer.paused', false));
 });
 
 test('início sem sessão nem fila não quebra', function () {
     $this->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('live_session', null)
-            ->where('next_in_queue', null));
+            ->has('queue', 0));
 });
 
 test('início sem dados não quebra', function () {
@@ -158,7 +202,10 @@ test('início sem dados não quebra', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->has('reading', 0)
-            ->has('recent', 0)
+            ->has('queue', 0)
+            ->has('calendar', 365)
+            ->where('calendar_summary.reading_days', 0)
+            ->where('calendar_summary.pages', 0)
             ->where('reading_now', null));
 });
 

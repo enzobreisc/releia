@@ -2,10 +2,9 @@ import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
+import { bumpPage, PAGE_BUMPS } from '@/lib/session';
 import { store } from '@/routes/sessions';
 import type { ReadingProgress } from '@/types';
-
-const BUMPS = [10, 20, 50];
 
 /** Keying by progress makes the form restart from the new value after saving. */
 export function SessionForm({
@@ -32,11 +31,15 @@ export function SessionForm({
     }
 
     function bump(pages: number) {
-        const next =
-            (Number(form.data.page_to) || progress.current_page) + pages;
         form.setData(
             'page_to',
-            String(progress.pages ? Math.min(progress.pages, next) : next),
+            String(
+                bumpPage(
+                    Number(form.data.page_to) || progress.current_page,
+                    pages,
+                    progress.pages,
+                ),
+            ),
         );
     }
 
@@ -59,7 +62,7 @@ export function SessionForm({
                 />
             </Field>
             <div className="flex gap-1.5">
-                {BUMPS.map((pages) => (
+                {PAGE_BUMPS.map((pages) => (
                     <Button
                         key={pages}
                         variant="secondary"

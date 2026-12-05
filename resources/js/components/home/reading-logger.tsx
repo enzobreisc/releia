@@ -1,0 +1,168 @@
+import { router } from '@inertiajs/react';
+import { Fragment, useState } from 'react';
+import { Button, Chip, Input } from '@/components/form';
+import { FinishDialog } from '@/components/reading-dialogs';
+import { usePageLogger } from '@/hooks/use-page-logger';
+import { useTranslation } from '@/hooks/use-translation';
+import { PAGE_BUMPS } from '@/lib/session';
+import { start as startLiveSession } from '@/routes/live-session';
+import type { HomeReading } from '@/types';
+import { PageSlider } from './page-slider';
+
+/** The hero shows the full logger; compact rows reuse the same fields without the extras. */
+export function ReadingLogger({
+    item,
+    variant,
+    hasLiveSession = false,
+    autoFocus = false,
+}: {
+    item: HomeReading;
+    variant: 'hero' | 'compact';
+    hasLiveSession?: boolean;
+    autoFocus?: boolean;
+}) {
+    const { t, number } = useTranslation();
+    const { form, typedPage, isUnchanged, save, bump } = usePageLogger(item);
+    const [finishing, setFinishing] = useState(false);
+    const isHero = variant === 'hero';
+    const canStartSession = isHero && !hasLiveSession && !item.finish_suggested;
+    const pagesAhead = typedPage - item.current_page;
+
+    return (
+        <Fragment>
+            <form onSubmit={save} className="flex flex-col gap-3">
+                {item.finish_suggested && (
+                    <div className="flex flex-wrap items-center gap-3 rounded-sm bg-active px-4 py-3 text-body font-semibold inset-ring inset-ring-primary">
+                        <span className="flex-1">
+                            {t('Você chegou à última página.')}
+                        </span>
+                        <Button size="sm" onClick={() => setFinishing(true)}>
+                            {t('Terminar e avaliar')}
+                        </Button>
+                    </div>
+                )}
+
+                {item.pages !== null && (
+                    <PageSlider
+                        pages={item.pages}
+                        savedPage={item.current_page}
+                        typedPage={typedPage}
+                        label={t('Página atual')}
+                        onChange={(page) =>
+                            form.setData('page_to', String(page))
+                        }
+                    />
+                )}
+
+                {isHero && (
+                    <div className="flex justify-between gap-3 font-mono text-caption text-muted">
+                        <span>
+                            {item.pages === null
+                                ? t('pág. :page', { page: item.current_page })
+                                : t('pág. :page de :pages', {
+                                      page: item.current_page,
+                                      pages: number(item.pages),
+                                  })}
+                            {item.percent !== null && ` · ${item.percent}%`}
+                        </span>
+                        {item.pages !== null && (
+                            <span className="max-md:hidden">
+                                {t('arraste a barra ou digite')}
+                            </span>
+                        )}
+                    </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-2.5 text-body text-secondary">
+                        {t('Estou na pág.')}
+                        <Input
+                            type="number"
+                            min={0}
+                            max={item.pages ?? undefined}
+                            autoFocus={autoFocus}
+                            value={form.data.page_to}
+                            onChange={(event) =>
+                                form.setData('page_to', event.target.value)
+                            }
+                            className="h-10 w-24 font-mono"
+                        />
+                    </label>
+                    {item.pages !== null && (
+                        <span className="text-body text-muted">
+                            {t('de :pages', { pages: number(item.pages) })}
+                        </span>
+                    )}
+                    {pagesAhead > 0 && (
+                        <Chip tone="accent">
+                            {t('+:pages pág.', { pages: pagesAhead })}
+                        </Chip>
+                    )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    {PAGE_BUMPS.map((pages) => (
+                        <Button
+                            key={pages}
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => bump(pages)}
+                        >
+                            +{pages}
+                        </Button>
+                    ))}
+                    <Button
+                        variant="text"
+                        size="sm"
+                        onClick={() => setFinishing(true)}
+                    >
+                        {t('Terminei')}
+                    </Button>
+                    {canStartSession && (
+                        <Button
+                            variant="text"
+                            size="sm"
+                            onClick={() =>
+                                router.post(startLiveSession.url(item.book_id))
+                            }
+                        >
+                            {t('Iniciar sessão')}
+                        </Button>
+                    )}
+                    <div className="ml-auto flex items-center gap-3">
+                        {isHero && (
+                            <span className="text-caption text-muted max-md:hidden">
+                                {t('Enter salva')}
+                            </span>
+                        )}
+                        <Button
+                            type="submit"
+                            size="sm"
+                            disabled={isUnchanged || form.processing}
+                        >
+                            {t('Salvar')}
+                        </Button>
+                    </div>
+                </div>
+
+                {form.errors.page_to && (
+                    <p
+                        role="alert"
+                        className="text-caption font-semibold text-warn"
+                    >
+                        {form.errors.page_to}
+                    </p>
+                )}
+            </form>
+
+            {finishing && (
+                <FinishDialog
+                    title={item.title}
+                    reading={item.history}
+                    previous={item.previous}
+                    onClose={() => setFinishing(false)}
+                />
+            )}
+        </Fragment>
+    );
+}

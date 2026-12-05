@@ -1,0 +1,43 @@
+import { useState } from 'react';
+import { useTranslation } from '@/hooks/use-translation';
+import type { YearGoal } from '@/types';
+import { GoalForm } from './goal-form';
+import { PaceTile } from './pace-tile';
+
+export function GoalTile({
+    goal,
+    dailyGoal,
+}: {
+    goal: YearGoal;
+    dailyGoal: number | null;
+}) {
+    const { t, number } = useTranslation();
+    const [editing, setEditing] = useState(false);
+
+    return (
+        <>
+            <PaceTile
+                label={t('Meta de :year', { year: goal.year })}
+                value={
+                    goal.goal === null
+                        ? number(goal.finished)
+                        : t(':finished de :goal', {
+                              finished: goal.finished,
+                              goal: goal.goal,
+                          })
+                }
+                caption={
+                    goal.goal === null ? t('definir meta') : t('livros lidos')
+                }
+                onClick={() => setEditing(true)}
+            />
+            {editing && (
+                <GoalForm
+                    current={goal.goal}
+                    currentDaily={dailyGoal}
+                    onClose={() => setEditing(false)}
+                />
+            )}
+        </>
+    );
+}

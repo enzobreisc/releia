@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
+import { today } from '@/lib/dates';
 import type { TranslationKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { CalendarDay } from '@/types';
@@ -115,7 +116,7 @@ export function HeatMap({
         }
     }
 
-    const today = new Date().toLocaleDateString('sv-SE');
+    const todayDate = today();
     const active = days.find((day) => day.date === selected);
 
     return (
@@ -165,6 +166,15 @@ export function HeatMap({
                                     />
                                 );
                             }
+                            if (day.date > todayDate) {
+                                return (
+                                    <span
+                                        key={day.date}
+                                        aria-hidden="true"
+                                        className="aspect-square rounded-[3px] outline outline-1 -outline-offset-1 outline-border"
+                                    />
+                                );
+                            }
                             return (
                                 <button
                                     key={day.date}
@@ -179,7 +189,7 @@ export function HeatMap({
                                     className={cn(
                                         'aspect-square rounded-[3px] transition-transform outline-none hover:scale-125 focus-visible:ring-2 focus-visible:ring-accent',
                                         heatClass(day.level),
-                                        day.date === today &&
+                                        day.date === todayDate &&
                                             'ring-1 ring-text ring-offset-1 ring-offset-surface',
                                     )}
                                 />

@@ -1,42 +1,36 @@
-import { GoalCard } from '@/components/home/goal-card';
+import { Head } from '@inertiajs/react';
+import { HomeHeader } from '@/components/home/home-header';
+import { HomeSection } from '@/components/home/home-section';
 import { NothingInProgress } from '@/components/home/nothing-in-progress';
+import { OtherReadingRow } from '@/components/home/other-reading-row';
+import { PaceRow } from '@/components/home/pace-row';
+import { QueuePreview } from '@/components/home/queue-preview';
 import { ReadingHero } from '@/components/home/reading-hero';
-import { RecentlyFinished } from '@/components/home/recently-finished';
-import { TodayCard } from '@/components/home/today-card';
 import { TodaySuggestion } from '@/components/home/today-suggestion';
-import { LiveSessionPill } from '@/components/live-session-pill';
-import { NextInQueueCard } from '@/components/next-in-queue-card';
-import { PageHeader } from '@/components/page-header';
+import { YearCalendar } from '@/components/home/year-calendar';
+import type { CalendarSummary } from '@/components/home/year-calendar';
 import { useTranslation } from '@/hooks/use-translation';
-import type { TranslationKey } from '@/lib/i18n';
 import type {
+    CalendarDay,
     HomeLiveSession,
+    HomeReading,
     HomeToday,
-    NextInQueue,
-    ReadingSummary,
-    RecentBook,
+    QueuedBook,
     Suggestion,
     YearGoal,
 } from '@/types';
 
 type HomeProps = {
     reader_name: string | null;
-    reading: ReadingSummary[];
+    reading: HomeReading[];
     goal: YearGoal;
     today: HomeToday;
     live_session: HomeLiveSession | null;
-    next_in_queue: NextInQueue | null;
-    recent: RecentBook[];
+    queue: QueuedBook[];
+    calendar: CalendarDay[];
+    calendar_summary: CalendarSummary;
     suggestion: Suggestion | null;
 };
-
-function greeting(hour: number): TranslationKey {
-    if (hour >= 5 && hour < 12) {
-        return 'Bom dia';
-    }
-
-    return hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
-}
 
 export default function Home({
     reader_name,
@@ -44,45 +38,56 @@ export default function Home({
     goal,
     today,
     live_session: liveSession,
-    next_in_queue: nextInQueue,
-    recent,
+    queue,
+    calendar,
+    calendar_summary: calendarSummary,
     suggestion,
 }: HomeProps) {
     const { t } = useTranslation();
-    const hello = t(greeting(new Date().getHours()));
-    const [current] = reading;
+    const [current, ...otherReadings] = reading;
 
     return (
-        <div className="flex flex-col gap-10">
-            <PageHeader
-                title={reader_name ? `${hello}, ${reader_name}` : hello}
-                headTitle={t('Início')}
-                actions={
-                    liveSession && <LiveSessionPill session={liveSession} />
-                }
+        <div className="flex flex-col gap-9">
+            <Head title={t('Início')} />
+            <HomeHeader
+                readerName={reader_name}
+                streak={today.streak}
+                liveSession={liveSession}
             />
 
-            {current ? (
-                <ReadingHero
-                    item={current}
-                    hasLiveSession={liveSession !== null}
-                />
-            ) : (
-                <NothingInProgress />
-            )}
+            <HomeSection>
+                {current ? (
+                    <ReadingHero
+                        item={current}
+                        hasLiveSession={liveSession !== null}
+                    />
+                ) : (
+                    <NothingInProgress />
+                )}
+            </HomeSection>
 
-            <div className="flex flex-wrap gap-4">
-                <TodayCard today={today} />
-                <NextInQueueCard
-                    next={nextInQueue}
-                    pagesPerDay={today.average}
+            {otherReadings.map((item) => (
+                <HomeSection key={item.reading_id}>
+                    <OtherReadingRow item={item} />
+                </HomeSection>
+            ))}
+
+            <HomeSection>
+                <PaceRow reading={current} day={today} goal={goal} />
+            </HomeSection>
+
+            <HomeSection>
+                <YearCalendar
+                    year={goal.year}
+                    days={calendar}
+                    summary={calendarSummary}
                 />
-                <GoalCard goal={goal} dailyGoal={today.goal} />
+            </HomeSection>
+
+            <div className="grid grid-cols-1 gap-9 border-t border-border pt-9 md:grid-cols-2">
+                <QueuePreview queue={queue} pagesPerDay={today.average} />
+                {suggestion && <TodaySuggestion suggestion={suggestion} />}
             </div>
-
-            {suggestion && <TodaySuggestion suggestion={suggestion} />}
-
-            <RecentlyFinished books={recent} />
         </div>
     );
 }

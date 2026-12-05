@@ -86,7 +86,7 @@ class BookController extends Controller
                 ->values(),
             // Sessions only go into "want to read" or "reading" books (see ReadingService).
             'can_log' => $reading !== null && in_array($reading->status, [ReadingStatus::WantToRead, ReadingStatus::Reading], true),
-            'readings' => $history->map(fn (Reading $item, int $index) => ReadingPresenter::history($item, $index + 1, $book->pages))->values(),
+            'readings' => ReadingPresenter::histories($history, $book->pages),
             'notes' => fn () => Note::query()
                 ->with(['book:id,title', 'tags:id,name'])
                 ->where('book_id', $book->id)

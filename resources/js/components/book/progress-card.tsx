@@ -5,20 +5,9 @@ import { Button } from '@/components/form';
 import { SectionTitle } from '@/components/page-header';
 import { SessionForm } from '@/components/session-form';
 import { useTranslation } from '@/hooks/use-translation';
+import { today } from '@/lib/dates';
 import { start as startLiveSession } from '@/routes/live-session';
 import type { ReadingHistory, ReadingProgress } from '@/types';
-
-function projectFinishDate(
-    daysLeft: number,
-    shortDate: (date: string) => string,
-): string {
-    const date = new Date();
-    date.setDate(date.getDate() + daysLeft);
-
-    return shortDate(
-        `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`,
-    );
-}
 
 export function ProgressCard({
     bookId,
@@ -39,7 +28,7 @@ export function ProgressCard({
     const finishesOn =
         progress.days_left === null
             ? null
-            : projectFinishDate(progress.days_left, shortDate);
+            : shortDate(today(progress.days_left));
 
     const stats = [
         {

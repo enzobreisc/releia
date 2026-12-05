@@ -1,13 +1,10 @@
-import type { BookRow, ReadingRow } from '../state/types';
+import type { ReadingRow } from '../state/types';
 import { dayOf, daysInYear, dayOfYear, yearOf } from '../support/day';
-import { compareText } from '../support/collections';
 import { phpRound } from '../support/php-round';
-import { bookOf } from './books';
 import type { ReadModel } from './read-model';
 import { sessionsOf } from './readings';
 import { readIntegerSetting } from './settings';
 
-const RECENT_LIMIT = 8;
 const DAILY_GOAL_SETTING = 'daily_goal';
 const YEARLY_GOAL_SETTING = 'yearly_goal';
 
@@ -17,8 +14,6 @@ export type YearGoalValues = {
     finished: number;
     projected: number;
 };
-
-type RecentFinish = { reading: ReadingRow; book: BookRow };
 
 function latestSessionId(model: ReadModel, readingId: number): number | null {
     const ids = sessionsOf(model, readingId).map((session) => session.id);
@@ -76,26 +71,4 @@ export function yearGoal(model: ReadModel): YearGoalValues {
 
 export function dailyGoal(model: ReadModel): number | null {
     return readIntegerSetting(model, DAILY_GOAL_SETTING);
-}
-
-/** Newest finish first. A reading without a finish date sorts last. */
-export function recentlyFinished(
-    model: ReadModel,
-    limit = RECENT_LIMIT,
-): RecentFinish[] {
-    return currentReadings(model, 'read')
-        .sort((left, right) => {
-            const byFinish = compareText(finishDayOf(right), finishDayOf(left));
-
-            return byFinish || left.id - right.id;
-        })
-        .slice(0, limit)
-        .map((reading) => ({
-            reading,
-            book: bookOf(model, reading.book_id),
-        }));
-}
-
-function finishDayOf(reading: ReadingRow): string {
-    return reading.finished_at === null ? '' : dayOf(reading.finished_at);
 }

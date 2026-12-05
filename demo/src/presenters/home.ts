@@ -1,70 +1,63 @@
-import type {
-    HomeLiveSession,
-    NextInQueue,
-    ReadingSummary,
-    RecentBook,
-    Suggestion,
-} from '@/types';
-import type { QueueItemRow, RecommendationRow } from '../state/types';
+import type { HomeProps, HomeReading, QueuedBook } from '@/types';
+import type { ReadingRow, RecommendationRow } from '../state/types';
+import { averagePagesPerReadingDay, pagesOn, streak } from '../domain/activity';
 import {
-    averagePagesPerReadingDay,
-    lastWeekLevels,
-    pagesOn,
-    streak,
-} from '../domain/activity';
-import { authorNamesOf, bookCoverUrl, bookOf } from '../domain/books';
-import {
-    dailyGoal,
-    recentlyFinished,
-    readingsInProgress,
-    type YearGoalValues,
-    yearGoal,
-} from '../domain/dashboard';
+    authorNamesOf,
+    bookCoverUrl,
+    bookOf,
+    readingsOfBook,
+} from '../domain/books';
+import { dailyGoal, readingsInProgress, yearGoal } from '../domain/dashboard';
 import { readerName } from '../domain/profile';
 import type { ReadModel } from '../domain/read-model';
-import { readingSpanDays } from '../domain/progress';
-import { nextInQueue, queueTotal } from '../domain/queue';
-import { nullableDayOf } from '../support/day';
-import { bookCard } from './books';
+import { heatmap, indicators } from '../domain/stats';
+import { yearPeriod } from '../domain/stats-period';
+import { yearOf } from '../support/day';
 import { liveSessionSummary } from './live-session';
-import { readingSummary } from './reading';
+import { readingHistory, readingSummary } from './reading';
 import { recommendationCard } from './recommendation';
 
-type HomeProps = {
-    reader_name: string | null;
-    reading: ReadingSummary[];
-    goal: YearGoalValues;
-    today: {
-        pages: number;
-        average: number | null;
-        goal: number | null;
-        week: number[];
-        streak: number;
-    };
-    live_session: HomeLiveSession | null;
-    next_in_queue: NextInQueue | null;
-    recent: RecentBook[];
-    suggestion: Suggestion | null;
-};
+const QUEUE_PREVIEW_LIMIT = 3;
 
-function nextInQueueCard(
+function queuedBooks(model: ReadModel): QueuedBook[] {
+    return model.queueItems.slice(0, QUEUE_PREVIEW_LIMIT).map((item) => {
+        const book = bookOf(model, item.book_id);
+
+        return {
+            book_id: book.id,
+            title: book.title,
+            authors: authorNamesOf(model, book.id),
+            cover_url: bookCoverUrl(book),
+            pages: book.pages,
+        };
+    });
+}
+
+/** The reading's place in its book's history, and the last finished reading before it. */
+function historyAndPrevious(
     model: ReadModel,
-    item: QueueItemRow | null,
-): NextInQueue | null {
-    if (item === null) {
-        return null;
-    }
-
-    const book = bookOf(model, item.book_id);
+    reading: ReadingRow,
+): Pick<HomeReading, 'history' | 'previous'> {
+    const readings = [...readingsOfBook(model, reading.book_id)].sort(
+        (left, right) => left.id - right.id,
+    );
+    const position = readings.findIndex((item) => item.id === reading.id);
+    const previous = readings
+        .slice(0, position)
+        .filter((item) => item.status === 'read')
+        .at(-1);
 
     return {
-        book_id: book.id,
-        title: book.title,
-        authors: authorNamesOf(model, book.id),
-        cover_url: bookCoverUrl(book),
-        pages: book.pages,
-        position: item.position,
-        total: queueTotal(model),
+        history: readingHistory(model, reading),
+        previous:
+            previous === undefined ? null : readingHistory(model, previous),
+    };
+}
+
+function homeReading(model: ReadModel, reading: ReadingRow): HomeReading {
+    return {
+        ...readingSummary(model, reading),
+        ...historyAndPrevious(model, reading),
     };
 }
 
@@ -72,26 +65,29 @@ export function homeProps(
     model: ReadModel,
     suggestion: RecommendationRow | null,
 ): HomeProps {
+    const year = yearOf(model.today);
+    const calendarYear = yearPeriod(year, model.today);
+    const totals = indicators(model, calendarYear);
+
     return {
         reader_name: readerName(model),
         reading: readingsInProgress(model).map((reading) =>
-            readingSummary(model, reading),
+            homeReading(model, reading),
         ),
         goal: yearGoal(model),
         today: {
             pages: pagesOn(model, model.today),
             average: averagePagesPerReadingDay(model),
             goal: dailyGoal(model),
-            week: lastWeekLevels(model),
             streak: streak(model),
         },
         live_session: liveSessionSummary(model),
-        next_in_queue: nextInQueueCard(model, nextInQueue(model)),
-        recent: recentlyFinished(model).map(({ reading, book }) => ({
-            ...bookCard(model, book),
-            finished_at: nullableDayOf(reading.finished_at),
-            days: readingSpanDays(reading),
-        })),
+        queue: queuedBooks(model),
+        calendar: heatmap(model, calendarYear),
+        calendar_summary: {
+            reading_days: totals.reading_days,
+            pages: totals.pages_read,
+        },
         suggestion:
             suggestion === null ? null : recommendationCard(model, suggestion),
     };

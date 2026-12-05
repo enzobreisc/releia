@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
 
 class DashboardService
 {
+    private const QUEUE_PREVIEW_LIMIT = 3;
+
     public function __construct(
         private readonly ReadingService $readings,
         private readonly ReadingActivity $activity,
@@ -88,46 +90,65 @@ class DashboardService
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return Collection<int, array<string, mixed>>
      */
-    public function recentlyFinished(int $limit = 8): array
+    public function homeReadings(): Collection
     {
-        return array_values(Reading::query()
-            ->current()
-            ->where('status', ReadingStatus::Read)
-            ->with('book.authors')
-            ->orderByDesc('finished_at')
-            ->limit($limit)
+        return $this->readingsInProgress()
             ->get()
-            ->map(fn (Reading $reading) => [
-                ...BookPresenter::card($reading->book),
-                'finished_at' => $reading->finished_at?->toDateString(),
-                'days' => $reading->started_at === null || $reading->finished_at === null
-                    ? null
-                    : (int) $reading->started_at->diffInDays($reading->finished_at) + 1,
+            ->map(fn (Reading $reading) => $this->homeReading($reading))
+            ->values();
+    }
+
+    /**
+     * @return list<array{book_id: int, title: string, authors: string, cover_url: string|null, pages: int|null}>
+     */
+    public function queuePreview(): array
+    {
+        return array_values(QueueItem::query()
+            ->with('book.authors')
+            ->orderBy('position')
+            ->limit(self::QUEUE_PREVIEW_LIMIT)
+            ->get()
+            ->map(fn (QueueItem $item) => [
+                'book_id' => $item->book_id,
+                'title' => $item->book->title,
+                'authors' => $item->book->authors->pluck('name')->implode(', '),
+                'cover_url' => BookPresenter::coverUrl($item->book),
+                'pages' => $item->book->pages,
             ])
             ->all());
     }
 
     /**
-     * @return array{book_id: int, title: string, authors: string, cover_url: string|null, pages: int|null, position: int, total: int}|null
+     * @return array<string, mixed>
      */
-    public function nextInQueue(): ?array
+    private function homeReading(Reading $reading): array
     {
-        $item = QueueItem::query()->with('book.authors')->orderBy('position')->first();
+        return [
+            ...ReadingPresenter::summary($reading, $this->readings),
+            ...$this->historyAndPrevious($reading),
+        ];
+    }
 
-        if ($item === null) {
-            return null;
-        }
+    /**
+     * The reading's place in the book's history, and the last earlier reading that was finished.
+     *
+     * @return array{history: array<string, mixed>, previous: array<string, mixed>|null}
+     */
+    private function historyAndPrevious(Reading $reading): array
+    {
+        $readings = $reading->book->readings()->with('sessions')->orderBy('id')->get();
+        $histories = ReadingPresenter::histories($readings, $reading->book->pages);
+        $earlier = $readings->takeWhile(fn (Reading $item) => ! $item->is($reading));
+        $previousIndex = $earlier
+            ->filter(fn (Reading $item) => $item->status === ReadingStatus::Read)
+            ->keys()
+            ->last();
 
         return [
-            'book_id' => $item->book_id,
-            'title' => $item->book->title,
-            'authors' => $item->book->authors->pluck('name')->implode(', '),
-            'cover_url' => BookPresenter::coverUrl($item->book),
-            'pages' => $item->book->pages,
-            'position' => $item->position,
-            'total' => QueueItem::query()->count(),
+            'history' => $histories[$earlier->count()],
+            'previous' => $previousIndex === null ? null : $histories[$previousIndex],
         ];
     }
 

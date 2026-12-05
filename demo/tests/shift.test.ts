@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { Locale } from '@/lib/i18n';
 import { ENTERED_STORAGE_KEY } from '../src/shell/constants';
+import { heatLevel } from '../src/domain/activity';
+import { dayOf, yearOf } from '../src/support/day';
 import { localIsoDate } from '../src/state/dates';
 import { getState, loadState, saveState } from '../src/state/store';
 import type {
@@ -54,6 +56,42 @@ function shiftDateText(text: string, days: number): string {
     const [, year, month, day] = DATE_PREFIX.exec(text) ?? [];
 
     return `${addDays(`${year}-${month}-${day}`, days)}${text.slice(10)}`;
+}
+
+/** Every date of `year`, in order. */
+function yearDays(year: number): string[] {
+    const days: string[] = [];
+
+    for (
+        let day = `${year}-01-01`;
+        day.startsWith(`${year}-`);
+        day = addDays(day, 1)
+    ) {
+        days.push(day);
+    }
+
+    return days;
+}
+
+/** The demo counts a book finished in the year without sessions at its full page count. */
+function pagesOfUnloggedConclusions(tables: DemoTables, year: number): number {
+    return tables.readings
+        .filter(
+            (reading) =>
+                reading.status === 'read' &&
+                reading.finished_at !== null &&
+                yearOf(dayOf(reading.finished_at)) === year &&
+                !tables.reading_sessions.some(
+                    (session) => session.reading_id === reading.id,
+                ),
+        )
+        .reduce(
+            (sum, reading) =>
+                sum +
+                (tables.books.find((book) => book.id === reading.book_id)
+                    ?.pages ?? 0),
+            0,
+        );
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -204,10 +242,13 @@ function auditTables(
 }
 
 /**
- * The year goal counts the year of today (a shift past New Year starts a new year), and the
- * suggestion of the day is crc32(today) over the list. Both follow the calendar, not the data.
+ * The year goal counts the year of today (a shift past New Year starts a new year), the
+ * suggestion of the day is crc32(today) over the list, and the year calendar always spans
+ * the visit year, which the shift does not move. These follow the calendar, not the data;
+ * the calendar has its own check against the sessions of the visit year.
  */
-const CALENDAR_DEPENDENT_PATH = /^props\.(goal|suggestion)(\.|$)/;
+const CALENDAR_DEPENDENT_PATH =
+    /^props\.(goal|suggestion|calendar|calendar_summary)(\.|\[|$)/;
 
 function isCalendarDependent(path: string): boolean {
     return CALENDAR_DEPENDENT_PATH.test(path);
@@ -379,6 +420,54 @@ describe('relative numbers after the shift', () => {
             ]),
         );
     });
+});
+
+describe('the year calendar follows the visit year', () => {
+    const days = 37;
+
+    it.each(GOLDEN_LOCALES)(
+        'counts the sessions of the visit year on every day, in %s',
+        (locale) => {
+            const visitDay = addDays(EXPORTED_ON, days);
+            const state = visitOn(visitDay);
+            const year = yearOf(visitDay);
+
+            state.runtime.locale = APP_LOCALE[locale];
+
+            const response = sendRequest({ url: '/' });
+            const props = response.page?.props ?? {};
+            const sessionsOfYear = state.tables.reading_sessions.filter(
+                (session) => yearOf(dayOf(session.read_on)) === year,
+            );
+            const pagesByDay = new Map<string, number>();
+
+            for (const session of sessionsOfYear) {
+                const day = dayOf(session.read_on);
+
+                pagesByDay.set(
+                    day,
+                    (pagesByDay.get(day) ?? 0) +
+                        Math.max(0, session.page_to - session.page_from + 1),
+                );
+            }
+
+            const expectedCalendar = yearDays(year).map((date) => {
+                const pages = pagesByDay.get(date) ?? 0;
+
+                return { date, pages, level: heatLevel(pages) };
+            });
+
+            expect(props.calendar).toEqual(expectedCalendar);
+            expect(props.calendar_summary).toEqual({
+                reading_days: pagesByDay.size,
+                pages:
+                    [...pagesByDay.values()].reduce(
+                        (sum, pages) => sum + pages,
+                        0,
+                    ) + pagesOfUnloggedConclusions(state.tables, year),
+            });
+        },
+    );
 });
 
 describe('visitor data saved in the browser', () => {

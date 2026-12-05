@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import {
     clockTime,
+    dayLabel,
     formatBRL,
     formatNumber,
     fullDate,
@@ -38,6 +39,7 @@ export function useTranslation() {
         longDate: (date: string) => longDate(locale, date),
         clockTime: (date: Date) => clockTime(languageTag, date),
         weekdayInitial: (date: Date) => weekdayInitial(languageTag, date),
+        dayLabel: (date: Date) => dayLabel(languageTag, date),
         formatBRL: (cents: number) => formatBRL(languageTag, cents),
     };
 }
