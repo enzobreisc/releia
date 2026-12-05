@@ -2,20 +2,18 @@ import { Link } from '@inertiajs/react';
 import { cardClass } from '@/components/card';
 import { Button } from '@/components/form';
 import { SectionTitle } from '@/components/page-header';
-import type { ResultTab } from '@/hooks/use-suggestion-request';
 import type { RequestOptions } from '@/hooks/use-suggestion-requests';
+import type { SuggestionDismissals } from '@/hooks/use-suggestion-dismissals';
 import { useTranslation } from '@/hooks/use-translation';
 import { index as libraryIndex } from '@/routes/library';
 import type { Suggestion } from '@/types';
 import { EmptyState } from './empty-state';
 import { SuggestionList } from './suggestion-list';
-import { RESULT_PANEL_ID, SuggestionTabs } from './suggestion-tabs';
 
 export function SuggestionBoard({
     results,
     pending,
     showsResults,
-    tab,
     hasSources,
     isDisabled,
     options,
@@ -23,12 +21,11 @@ export function SuggestionBoard({
     onDropPageLimit,
     answeredEveryBook,
     onAskAgain,
-    onTabChange,
+    dismissals,
 }: {
     results: Suggestion[];
     pending: Suggestion[];
     showsResults: boolean;
-    tab: ResultTab;
     hasSources: boolean;
     isDisabled: boolean;
     options: RequestOptions;
@@ -36,73 +33,92 @@ export function SuggestionBoard({
     onDropPageLimit: () => void;
     answeredEveryBook: boolean;
     onAskAgain: () => void;
-    onTabChange: (tab: ResultTab) => void;
+    dismissals: SuggestionDismissals;
 }) {
     const { t } = useTranslation();
+    const pendingTitle = t('Pelo que você leu · :count', {
+        count: pending.length,
+    });
 
-    if (!showsResults) {
-        const title = t('Pendentes · :count', { count: pending.length });
-
-        return (
-            <section aria-label={title} className="flex flex-col gap-3.5">
-                <SectionTitle>{title}</SectionTitle>
+    return (
+        <div className="flex flex-col gap-8">
+            {showsResults && (
+                <RequestSection
+                    results={results}
+                    isDisabled={isDisabled}
+                    options={options}
+                    canDropPageLimit={canDropPageLimit}
+                    onDropPageLimit={onDropPageLimit}
+                    answeredEveryBook={answeredEveryBook}
+                    onAskAgain={onAskAgain}
+                    dismissals={dismissals}
+                />
+            )}
+            <section
+                aria-label={pendingTitle}
+                className="flex flex-col gap-3.5"
+            >
+                <SectionTitle>{pendingTitle}</SectionTitle>
                 <PendingPanel
                     pending={pending}
                     hasSources={hasSources}
                     isDisabled={isDisabled}
                     options={options}
+                    dismissals={dismissals}
                 />
             </section>
-        );
-    }
+        </div>
+    );
+}
+
+function RequestSection({
+    results,
+    isDisabled,
+    options,
+    canDropPageLimit,
+    onDropPageLimit,
+    answeredEveryBook,
+    onAskAgain,
+    dismissals,
+}: {
+    results: Suggestion[];
+    isDisabled: boolean;
+    options: RequestOptions;
+    canDropPageLimit: boolean;
+    onDropPageLimit: () => void;
+    answeredEveryBook: boolean;
+    onAskAgain: () => void;
+    dismissals: SuggestionDismissals;
+}) {
+    const { t } = useTranslation();
+    const title = t('Do seu pedido · :count', { count: results.length });
 
     return (
-        <div className="flex flex-col gap-3.5">
-            <SuggestionTabs
-                tab={tab}
-                resultCount={results.length}
-                pendingCount={pending.length}
-                onChange={onTabChange}
-            />
-            <div
-                id={RESULT_PANEL_ID}
-                role="tabpanel"
-                aria-labelledby={
-                    tab === 'result' ? 'result-tab' : 'pending-tab'
-                }
-            >
-                {tab === 'result' ? (
-                    <div className="flex flex-col items-start gap-3.5">
-                        {answeredEveryBook ? (
-                            <AnsweredPanel onAskAgain={onAskAgain} />
-                        ) : (
-                            <SuggestionList
-                                suggestions={results}
-                                isDisabled={isDisabled}
-                                options={options}
-                            />
-                        )}
-                        {canDropPageLimit && (
-                            <Button
-                                variant="secondary"
-                                size="sm"
-                                disabled={isDisabled}
-                                onClick={onDropPageLimit}
-                            >
-                                {t('Tirar o limite de páginas')}
-                            </Button>
-                        )}
-                    </div>
-                ) : (
-                    <PendingPanel
-                        pending={pending}
-                        hasSources={hasSources}
-                        isDisabled={isDisabled}
-                        options={options}
-                    />
-                )}
-            </div>
-        </div>
+        <section aria-label={title} className="flex flex-col gap-3.5">
+            <SectionTitle>{title}</SectionTitle>
+            {answeredEveryBook ? (
+                <AnsweredPanel onAskAgain={onAskAgain} />
+            ) : (
+                <SuggestionList
+                    section="request"
+                    suggestions={results}
+                    dismissals={dismissals}
+                    isDisabled={isDisabled}
+                    options={options}
+                />
+            )}
+            {canDropPageLimit && (
+                <Button
+                    variant="secondary"
+                    size="sm"
+                    className="self-start"
+                    disabled={isDisabled}
+                    onClick={onDropPageLimit}
+                >
+                    {t('Tirar o limite de páginas')}
+                </Button>
+            )}
+        </section>
     );
 }
 
@@ -126,18 +142,22 @@ function PendingPanel({
     hasSources,
     isDisabled,
     options,
+    dismissals,
 }: {
     pending: Suggestion[];
     hasSources: boolean;
     isDisabled: boolean;
     options: RequestOptions;
+    dismissals: SuggestionDismissals;
 }) {
     const { t } = useTranslation();
 
     if (pending.length > 0) {
         return (
             <SuggestionList
+                section="pending"
                 suggestions={pending}
+                dismissals={dismissals}
                 isDisabled={isDisabled}
                 options={options}
             />
@@ -163,7 +183,7 @@ function PendingPanel({
     return (
         <EmptyState>
             {t(
-                'Nenhuma sugestão pendente no momento. Peça um livro acima para procurar.',
+                'Nenhuma sugestão por enquanto. Peça um livro acima para procurar.',
             )}
         </EmptyState>
     );

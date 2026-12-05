@@ -12,8 +12,6 @@ import type {
     SuggestionRequest,
 } from '@/types';
 
-export type ResultTab = 'result' | 'pending';
-
 export type RequestActions = {
     submitForm: (event: FormEvent) => void;
     pickExample: (example: string) => void;
@@ -143,7 +141,7 @@ export function useSuggestionRequest({
 }) {
     const [text, setText] = useState(request?.text ?? '');
     const [phase, setPhase] = useState<Phase>({ step: 'idle' });
-    const [tab, setTab] = useState<ResultTab>('result');
+    const [isTextMissing, setIsTextMissing] = useState(false);
     const [reportedUnavailable, setReportedUnavailable] =
         useState<UnavailableAvailability | null>(null);
     const [isChecking, setIsChecking] = useState(false);
@@ -183,7 +181,6 @@ export function useSuggestionRequest({
                 onSuccess: () => {
                     settled = true;
                     setPhase({ step: 'idle' });
-                    setTab('result');
                 },
                 onError: (errors) => {
                     settled = true;
@@ -271,12 +268,23 @@ export function useSuggestionRequest({
     function submit(requested: string) {
         const trimmed = requested.trim();
 
-        if (trimmed === '' || !isReady || isBusy) {
+        if (trimmed === '') {
+            setIsTextMissing(true);
+
+            return;
+        }
+
+        if (!isReady || isBusy) {
             return;
         }
 
         setText(trimmed);
         void interpret(trimmed);
+    }
+
+    function changeText(value: string) {
+        setText(value);
+        setIsTextMissing(false);
     }
 
     function submitForm(event: FormEvent) {
@@ -335,11 +343,11 @@ export function useSuggestionRequest({
 
     return {
         text,
-        setText,
+        setText: changeText,
         fieldRef,
         isBusy,
         isFieldDisabled,
-        isSubmitDisabled: isFieldDisabled || text.trim() === '',
+        isTextMissing,
         isChecking,
         notice,
         canDropPageLimit: notice?.kind === 'few-results' && notice.hasPageLimit,
@@ -348,8 +356,6 @@ export function useSuggestionRequest({
             request !== null &&
             request.found > 0 &&
             request.results.length === 0,
-        tab,
-        setTab,
         showsResults: request !== null && phase.step !== 'searching',
         actions,
     };

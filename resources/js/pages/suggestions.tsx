@@ -1,6 +1,7 @@
 import { PageHeader } from '@/components/page-header';
 import { SuggestionBoard } from '@/components/suggestions/suggestion-board';
 import { SuggestionRequestPanel } from '@/components/suggestions/suggestion-request-panel';
+import { useSuggestionDismissals } from '@/hooks/use-suggestion-dismissals';
 import { useSuggestionRequest } from '@/hooks/use-suggestion-request';
 import { useSuggestionRequests } from '@/hooks/use-suggestion-requests';
 import { useTranslation } from '@/hooks/use-translation';
@@ -28,14 +29,12 @@ export default function Suggestions({
     const { t } = useTranslation();
     const cards = useSuggestionRequests();
     const flow = useSuggestionRequest({ request, interpreterAvailability });
+    const dismissals = useSuggestionDismissals(cards.options);
     const isBusy = cards.isBusy || flow.isBusy;
 
     return (
         <div className="flex flex-col gap-8">
-            <PageHeader
-                title={t('Sugestões')}
-                description={t('Livros novos, sempre com o motivo')}
-            />
+            <PageHeader title={t('Sugestões')} />
 
             <SuggestionRequestPanel flow={flow} model={interpreter.model} />
 
@@ -43,7 +42,6 @@ export default function Suggestions({
                 results={request?.results ?? []}
                 pending={suggestions}
                 showsResults={flow.showsResults}
-                tab={flow.tab}
                 hasSources={hasSources}
                 isDisabled={isBusy}
                 options={cards.options}
@@ -51,7 +49,7 @@ export default function Suggestions({
                 onDropPageLimit={flow.actions.dropPageLimit}
                 answeredEveryBook={flow.answeredEveryBook}
                 onAskAgain={flow.actions.focusField}
-                onTabChange={flow.setTab}
+                dismissals={dismissals}
             />
         </div>
     );

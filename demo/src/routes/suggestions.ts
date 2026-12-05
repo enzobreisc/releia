@@ -235,11 +235,9 @@ route(
         return redirectBack({
             toast: {
                 ...successToast(
-                    translateText(
-                        locale,
-                        'Sugestão marcada como sem interesse',
-                    ),
-                    recommendation.title,
+                    translateText(locale, 'Sem interesse em :title', {
+                        title: recommendation.title,
+                    }),
                 ),
                 undo: rememberUndo(snapshot),
             },

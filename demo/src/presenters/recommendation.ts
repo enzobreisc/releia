@@ -18,6 +18,7 @@ export function recommendationCard(
         authors: recommendation.author ?? '',
         cover_url: recommendation.cover_url,
         reason: recommendation.reason,
+        pages: recommendation.pages,
         based_on: basedOn?.title ?? null,
         has_editions:
             recommendation.work_key !== null || recommendation.isbn_13 !== null,

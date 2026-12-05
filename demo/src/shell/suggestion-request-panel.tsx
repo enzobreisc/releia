@@ -18,8 +18,8 @@ export function SuggestionRequestPanel(_props: {
             <SuggestionRequestForm
                 text=""
                 fieldRef={null}
-                isFieldDisabled
-                isSubmitDisabled
+                isDisabled
+                isTextMissing={false}
                 onTextChange={noop}
                 onSubmit={noop}
             />

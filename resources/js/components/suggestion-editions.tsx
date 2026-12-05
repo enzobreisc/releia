@@ -26,13 +26,13 @@ export function SuggestionEditions({
     id,
     disabled,
     options,
-    mode = null,
+    mode,
     onCancel,
 }: {
     id: number;
     disabled: boolean;
     options: { preserveScroll: boolean };
-    mode?: Choosing | null;
+    mode: Choosing;
     onCancel?: () => void;
 }) {
     const { t, plural } = useTranslation();
@@ -42,7 +42,7 @@ export function SuggestionEditions({
     const [expanded, setExpanded] = useState(false);
 
     // Without a list to choose from, the suggested edition can still be added.
-    const fallback = mode && (
+    const fallback = (
         <Button
             size="sm"
             disabled={disabled}
@@ -111,24 +111,22 @@ export function SuggestionEditions({
             aria-label={t('Edições')}
             className="flex max-h-96 basis-full flex-col overflow-y-auto border-t"
         >
-            {mode && (
-                <li className="flex items-center gap-3 py-2.5 text-body font-semibold">
-                    <span>
-                        {mode === 'want'
-                            ? t('Escolha a edição para adicionar a Quero ler')
-                            : t('Escolha a edição que você leu')}
-                    </span>
-                    {onCancel && (
-                        <button
-                            type="button"
-                            onClick={onCancel}
-                            className="text-caption font-bold text-link hover:underline"
-                        >
-                            {t('cancelar')}
-                        </button>
-                    )}
-                </li>
-            )}
+            <li className="flex items-center gap-3 py-2.5 text-body font-semibold">
+                <span>
+                    {mode === 'want'
+                        ? t('Escolha a edição para adicionar a Quero ler')
+                        : t('Escolha a edição que você leu')}
+                </span>
+                {onCancel && (
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        className="text-caption font-bold text-link hover:underline"
+                    >
+                        {t('cancelar')}
+                    </button>
+                )}
+            </li>
             {choosable.map((edition) => {
                 const meta = [
                     edition.published_year,
@@ -165,7 +163,7 @@ export function SuggestionEditions({
                             <span className="text-label text-link">
                                 {t('na biblioteca')}
                             </span>
-                        ) : mode ? (
+                        ) : (
                             <Button
                                 size="sm"
                                 disabled={disabled}
@@ -180,34 +178,6 @@ export function SuggestionEditions({
                             >
                                 {t('Adicionar')}
                             </Button>
-                        ) : (
-                            <>
-                                <Button
-                                    size="sm"
-                                    disabled={disabled}
-                                    onClick={() =>
-                                        router.visit(accept(id), {
-                                            ...options,
-                                            data,
-                                        })
-                                    }
-                                >
-                                    {t('Quero ler esta')}
-                                </Button>
-                                <Button
-                                    variant="secondary"
-                                    size="sm"
-                                    disabled={disabled}
-                                    onClick={() =>
-                                        router.visit(alreadyRead(id), {
-                                            ...options,
-                                            data,
-                                        })
-                                    }
-                                >
-                                    {t('Já li esta')}
-                                </Button>
-                            </>
                         )}
                     </li>
                 );

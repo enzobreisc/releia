@@ -16,8 +16,8 @@ export function SuggestionRequestPanel({
             <SuggestionRequestForm
                 text={flow.text}
                 fieldRef={flow.fieldRef}
-                isFieldDisabled={flow.isFieldDisabled}
-                isSubmitDisabled={flow.isSubmitDisabled}
+                isDisabled={flow.isFieldDisabled}
+                isTextMissing={flow.isTextMissing}
                 onTextChange={flow.setText}
                 onSubmit={flow.actions.submitForm}
             />

@@ -1,9 +1,10 @@
 import { router } from '@inertiajs/react';
 import { Button } from '@/components/form';
+import { MenuItem, MoreMenu } from '@/components/menu';
 import type { Choosing } from '@/components/suggestion-editions';
-import { useTranslation } from '@/hooks/use-translation';
 import type { RequestOptions } from '@/hooks/use-suggestion-requests';
-import { accept, alreadyRead, dismiss } from '@/routes/suggestions';
+import { useTranslation } from '@/hooks/use-translation';
+import { accept, alreadyRead } from '@/routes/suggestions';
 import type { Suggestion } from '@/types';
 
 export function SuggestionActions({
@@ -11,17 +12,30 @@ export function SuggestionActions({
     disabled,
     options,
     onChoose,
+    onDismiss,
 }: {
     suggestion: Suggestion;
     disabled: boolean;
     options: RequestOptions;
     onChoose: (choice: Choosing) => void;
+    onDismiss: () => void;
 }) {
     const { t } = useTranslation();
 
+    function markAsRead() {
+        if (suggestion.has_editions) {
+            onChoose('read');
+
+            return;
+        }
+
+        router.visit(alreadyRead(suggestion.id), options);
+    }
+
     return (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
             <Button
+                variant="secondary"
                 size="sm"
                 disabled={disabled}
                 onClick={() =>
@@ -32,23 +46,26 @@ export function SuggestionActions({
             >
                 {t('Quero ler')}
             </Button>
+            <MoreMenu>
+                {(close) => (
+                    <MenuItem
+                        onClick={() => {
+                            close();
+
+                            if (!disabled) {
+                                markAsRead();
+                            }
+                        }}
+                    >
+                        {t('Já li')}
+                    </MenuItem>
+                )}
+            </MoreMenu>
             <Button
-                variant="secondary"
+                variant="text"
                 size="sm"
                 disabled={disabled}
-                onClick={() =>
-                    suggestion.has_editions
-                        ? onChoose('read')
-                        : router.visit(alreadyRead(suggestion.id), options)
-                }
-            >
-                {t('Já li')}
-            </Button>
-            <Button
-                variant="secondary"
-                size="sm"
-                disabled={disabled}
-                onClick={() => router.visit(dismiss(suggestion.id), options)}
+                onClick={onDismiss}
             >
                 {t('Sem interesse')}
             </Button>

@@ -4,6 +4,7 @@ export type Suggestion = {
     authors: string;
     cover_url: string | null;
     reason: string;
+    pages: number | null;
     based_on: string | null;
     has_editions: boolean;
 };

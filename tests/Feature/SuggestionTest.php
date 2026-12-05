@@ -742,6 +742,25 @@ test('a want-to-read book alone makes the suggestions available', function () {
         ->assertSuccessful();
 });
 
+test('a suggestion carries its page count, or null when the edition has none', function () {
+    Recommendation::factory()->create(['title' => 'Esaú e Jacó', 'pages' => null]);
+    Recommendation::factory()->create(['title' => 'Helena', 'pages' => 240]);
+
+    $this->get(route('suggestions.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('suggestions.0.pages', 240)
+            ->where('suggestions.1.pages', null));
+});
+
+test('dismissing a suggestion warns with its title and can be undone', function () {
+    $recommendation = Recommendation::factory()->create(['title' => 'Helena']);
+
+    $this->patch(route('suggestions.dismiss', $recommendation))
+        ->assertSessionHas('toast', fn (array $toast) => $toast['title'] === 'Sem interesse em Helena'
+            && $toast['sub'] === null
+            && $toast['undo'] !== null);
+});
+
 test('a suggestion without a based-on book shows no similar-to book on the list and on the home card', function () {
     Recommendation::factory()->create([
         'title' => 'Helena',

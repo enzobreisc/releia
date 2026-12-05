@@ -106,7 +106,7 @@ class SuggestionController extends Controller
         $snapshot = $undo->capture([UndoService::scope('recommendations', ['id' => $recommendation->id])]);
         $this->suggestions->dismiss($recommendation);
 
-        Toast::success(__('Sugestão marcada como sem interesse'), $recommendation->title, null, $undo->remember($snapshot));
+        Toast::success(__('Sem interesse em :title', ['title' => $recommendation->title]), null, null, $undo->remember($snapshot));
 
         return back();
     }

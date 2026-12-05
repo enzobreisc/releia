@@ -173,7 +173,7 @@ function copyOf(
                 ? {
                       title: t('O Ollama não está rodando'),
                       body: t(
-                          'Abra o Ollama para pedir sugestões. As pendentes continuam disponíveis.',
+                          'Abra o Ollama para pedir sugestões. As sugestões salvas continuam disponíveis.',
                       ),
                       action: {
                           label: t('Tentar de novo'),
