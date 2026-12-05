@@ -4,53 +4,50 @@ import { useTranslation } from '@/hooks/use-translation';
 import type { Candidate, Editions } from '@/types';
 
 type SearchResultsProps = {
-    results: Candidate[];
+    query: string;
     publisher: string;
+    results: Candidate[];
     editions: Editions | null;
     searching: boolean;
     selected: string | null;
     openWork: string | null;
     onSelect: (candidate: Candidate) => void;
     onToggleEditions: (workKey: string) => void;
-    onManual: () => void;
 };
 
 export function SearchResults({
-    results,
+    query,
     publisher,
+    results,
     editions,
     searching,
     selected,
     openWork,
     onSelect,
     onToggleEditions,
-    onManual,
 }: SearchResultsProps) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
+
+    if (query === '') {
+        return null;
+    }
+
+    const count = results.length;
+    const heading = searching
+        ? t('buscando…')
+        : t(
+              count === 1
+                  ? ':count resultado para “:term”'
+                  : ':count resultados para “:term”',
+              { count: number(count), term: query },
+          );
 
     return (
-        <>
-            <div className="flex items-baseline justify-between gap-3">
-                <SectionTitle>
-                    {searching
-                        ? t('buscando…')
-                        : t('resultados · :count', {
-                              count: results.length,
-                          })}
-                </SectionTitle>
-                {publisher && (
-                    <span className="text-label text-muted">
-                        {t('editora:')} {publisher}
-                    </span>
-                )}
-                <button
-                    type="button"
-                    onClick={onManual}
-                    className="text-caption font-bold text-link hover:text-text"
-                >
-                    {t('Não achou? Cadastrar à mão')}
-                </button>
-            </div>
+        <section
+            aria-label={t('Resultados')}
+            className="flex min-w-0 flex-[3_1_480px] flex-col gap-4.5"
+        >
+            <SectionTitle>{heading}</SectionTitle>
             {results.length > 0 && (
                 <ResultList
                     results={results}
@@ -67,6 +64,6 @@ export function SearchResults({
                     {t('Nada encontrado na Open Library nem no Google Books.')}
                 </p>
             )}
-        </>
+        </section>
     );
 }

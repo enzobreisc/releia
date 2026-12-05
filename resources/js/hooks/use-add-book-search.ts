@@ -8,10 +8,13 @@ export type BookSearch = {
     term: string;
     publisherFilter: string;
     searching: boolean;
+    isShowingResults: boolean;
     setTerm: (term: string) => void;
     setPublisherFilter: (publisherFilter: string) => void;
     submit: (event: FormEvent) => void;
 };
+
+type ShownSearch = { query: string; publisher: string };
 
 type BookSearchCallbacks = {
     onBeforeSearch: () => void;
@@ -19,12 +22,17 @@ type BookSearchCallbacks = {
 };
 
 export function useAddBookSearch(
-    initial: { query: string; publisher: string },
+    shown: ShownSearch,
     callbacks: BookSearchCallbacks,
 ): BookSearch {
-    const [term, setTerm] = useState(initial.query);
-    const [publisherFilter, setPublisherFilter] = useState(initial.publisher);
+    const [term, setTerm] = useState(shown.query);
+    const [publisherFilter, setPublisherFilter] = useState(shown.publisher);
     const [searching, setSearching] = useState(false);
+    const isShowingResults =
+        !searching &&
+        shown.query !== '' &&
+        term.trim() === shown.query &&
+        publisherFilter.trim() === shown.publisher;
 
     function submit(event: FormEvent) {
         event.preventDefault();
@@ -55,6 +63,7 @@ export function useAddBookSearch(
         term,
         publisherFilter,
         searching,
+        isShowingResults,
         setTerm,
         setPublisherFilter,
         submit,

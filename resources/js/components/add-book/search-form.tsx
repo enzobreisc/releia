@@ -1,9 +1,26 @@
+import type { KeyboardEvent } from 'react';
 import { Button, Field, Input } from '@/components/form';
 import type { BookSearch } from '@/hooks/use-add-book-search';
 import { useTranslation } from '@/hooks/use-translation';
+import type { Candidate } from '@/types';
 
-export function SearchForm({ search }: { search: BookSearch }) {
+type SearchFormProps = {
+    search: BookSearch;
+    firstChoice: Candidate | undefined;
+    onChoose: (candidate: Candidate) => void;
+};
+
+export function SearchForm({ search, firstChoice, onChoose }: SearchFormProps) {
     const { t } = useTranslation();
+
+    function chooseOnRepeatedEnter(event: KeyboardEvent<HTMLInputElement>) {
+        if (event.key !== 'Enter' || firstChoice === undefined) {
+            return;
+        }
+
+        event.preventDefault();
+        onChoose(firstChoice);
+    }
 
     return (
         <form
@@ -17,9 +34,10 @@ export function SearchForm({ search }: { search: BookSearch }) {
                     type="search"
                     value={search.term}
                     onChange={(event) => search.setTerm(event.target.value)}
+                    onKeyDown={chooseOnRepeatedEnter}
                 />
             </Field>
-            <Field label={t('editora:')} className="flex-[1_1_150px]">
+            <Field label={t('Editora (opcional)')} className="flex-[1_1_150px]">
                 <Input
                     type="search"
                     value={search.publisherFilter}

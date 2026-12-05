@@ -1,5 +1,6 @@
 import { DatePicker } from '@/components/date-picker';
 import type { BookFormHandle } from '@/components/add-book/book-form';
+import { FIELD_LABEL_CLASS } from '@/components/add-book/field-label';
 import { useTranslation } from '@/hooks/use-translation';
 import { today } from '@/lib/dates';
 
@@ -8,9 +9,7 @@ export function FinishedOnField({ form }: { form: BookFormHandle }) {
 
     return (
         <div className="mt-1.5 flex flex-col gap-1.5">
-            <span className="text-caption font-bold text-muted">
-                {t('Terminou em')}
-            </span>
+            <span className={FIELD_LABEL_CLASS}>{t('Terminou em')}</span>
             <div className="max-w-52">
                 <DatePicker
                     aria-label={t('Data de término')}

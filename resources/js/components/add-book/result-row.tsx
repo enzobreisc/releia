@@ -25,11 +25,14 @@ export function ResultRow({
     children,
 }: ResultRowProps) {
     const { t, plural } = useTranslation();
-    const meta = [
-        result.authors.join(', ') || t('Autor desconhecido'),
-        result.published_year,
+    const author = result.authors.join(', ') || t('Autor desconhecido');
+    const edition = [
         result.publisher,
-    ].filter(Boolean);
+        result.published_year,
+        result.pages && t(':pages págs.', { pages: result.pages }),
+    ]
+        .filter(Boolean)
+        .join(' · ');
 
     return (
         <article
@@ -48,21 +51,17 @@ export function ResultRow({
                         {result.title}
                     </span>
                     <span className="line-clamp-1 text-caption font-medium text-muted">
-                        {meta.join(' · ')}
+                        {author}
                     </span>
-                    <span className="flex flex-wrap gap-x-3 gap-y-1.5 text-label text-muted">
-                        {result.isbn_13 && (
-                            <span className="font-mono">
-                                ISBN {result.isbn_13}
-                            </span>
-                        )}
-                        {result.library_id !== null && (
-                            <span className="text-link">
-                                {t('já na biblioteca')}
-                            </span>
-                        )}
-                    </span>
+                    {result.library_id !== null && (
+                        <span className="text-label text-link">
+                            {t('já na biblioteca')}
+                        </span>
+                    )}
                 </div>
+                <span className="font-mono text-caption text-muted max-md:order-last">
+                    {edition}
+                </span>
                 <div className="flex gap-2 max-md:w-full max-md:justify-end">
                     {onToggleEditions && (
                         <button
@@ -102,7 +101,7 @@ export function ResultRow({
                                 size: 'sm',
                             })}
                         >
-                            {selected ? t('✓ Escolhido') : t('Escolher')}
+                            {selected ? t('Escolhido') : t('Escolher')}
                         </button>
                     )}
                 </div>

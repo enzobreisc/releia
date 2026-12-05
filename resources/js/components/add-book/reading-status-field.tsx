@@ -5,7 +5,9 @@ import {
     withStatus,
 } from '@/components/add-book/book-form';
 import { FinishedOnField } from '@/components/add-book/finished-on-field';
+import { FIELD_LABEL_CLASS } from '@/components/add-book/field-label';
 import { useTranslation } from '@/hooks/use-translation';
+import { cn } from '@/lib/utils';
 import type { Option } from '@/types';
 
 type ReadingStatusFieldProps = {
@@ -21,8 +23,8 @@ export function ReadingStatusField({
 
     return (
         <fieldset className="flex flex-col gap-1.5">
-            <legend className="pb-1.5 text-caption font-bold text-muted">
-                {t('Estante')}
+            <legend className={cn('pb-1.5', FIELD_LABEL_CLASS)}>
+                {t('Status inicial')}
             </legend>
             <Segmented
                 options={statuses}

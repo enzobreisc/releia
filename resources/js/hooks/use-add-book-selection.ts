@@ -40,6 +40,13 @@ export function useAddBookSelection(form: BookFormHandle) {
         setSelected(null);
     }
 
+    function cancel() {
+        setSelected(null);
+        setManualMode(false);
+        form.clearErrors();
+        form.setData({ ...emptyForm, ...readingStateOf(form.data) });
+    }
+
     return {
         selected,
         manualMode,
@@ -47,5 +54,6 @@ export function useAddBookSelection(form: BookFormHandle) {
         select,
         startManual,
         clearSelection,
+        cancel,
     };
 }
