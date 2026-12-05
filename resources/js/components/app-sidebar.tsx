@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Fragment } from 'react';
-import { IconButton } from '@/components/form';
+import { buttonClass, IconButton } from '@/components/form';
 import {
     LogoMark,
     SidebarCollapseIcon,
@@ -21,6 +21,7 @@ type AppSidebarProps = {
 export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
     const { url, props } = usePage();
     const { t } = useTranslation();
+    const isOnHome = isActive(url, home.url());
 
     return (
         <nav
@@ -79,6 +80,24 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                 </IconButton>
             </div>
 
+            <Link
+                href={addBookItem.href}
+                aria-label={t(addBookItem.title)}
+                title={t(addBookItem.title)}
+                className={cn(
+                    buttonClass({
+                        variant: 'primary',
+                        size: 'sm',
+                        className: collapsed ? 'size-8 px-0' : undefined,
+                    }),
+                    'mb-5',
+                    collapsed ? 'self-center' : 'self-start',
+                )}
+            >
+                <addBookItem.icon strokeWidth={2} />
+                {!collapsed && <span>{t(addBookItem.title)}</span>}
+            </Link>
+
             {navGroups.map((group, index) => (
                 <Fragment key={group.title ?? index}>
                     {group.title &&
@@ -107,25 +126,12 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
 
             <div className="min-h-4 flex-1" />
 
-            {!collapsed && props.reading_now && (
+            {!collapsed && props.reading_now && !isOnHome && (
                 <SidebarReadingCard
                     reading={props.reading_now}
                     hasLiveSession={props.has_live_session}
                 />
             )}
-
-            <Link
-                href={addBookItem.href}
-                aria-label={t(addBookItem.title)}
-                title={t(addBookItem.title)}
-                className={cn(
-                    'mt-2 flex items-center justify-center gap-2 rounded-full bg-elevated text-body font-bold text-text inset-ring inset-ring-strong hover:bg-active',
-                    collapsed ? 'size-10 self-center' : 'h-11 px-3',
-                )}
-            >
-                <addBookItem.icon strokeWidth={2} />
-                {!collapsed && <span>{t(addBookItem.title)}</span>}
-            </Link>
         </nav>
     );
 }
