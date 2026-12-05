@@ -29,3 +29,7 @@ const twMergeWithReleiaTokens = extendTailwindMerge<typeof SECTION_LABEL_CLASS>(
 export function cn(...inputs: ClassValue[]) {
     return twMergeWithReleiaTokens(clsx(inputs));
 }
+
+export function capitalize(text: string): string {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}

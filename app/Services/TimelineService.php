@@ -47,7 +47,7 @@ class TimelineService
         $seenBooks = [];
 
         return Reading::query()
-            ->with('book.authors')
+            ->with(['book.authors', 'sessions'])
             ->whereNotNull('started_at')
             ->whereIn('status', [ReadingStatus::Reading, ReadingStatus::Read, ReadingStatus::Abandoned])
             ->orderBy('started_at')

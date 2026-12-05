@@ -4,6 +4,7 @@ use App\Enums\ReadingStatus;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\Reading;
+use App\Models\ReadingSession;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -92,6 +93,43 @@ test('a linha do tempo não faz uma consulta por leitura', function () {
     DB::enableQueryLog();
     $this->get(route('timeline.index'))->assertOk();
     $queries = collect(DB::getQueryLog())->filter(fn (array $query) => str_contains($query['query'], 'from "books" where "books"."id" in'));
+
+    expect($queries)->toHaveCount(1);
+});
+
+test('a linha do tempo expõe as páginas do livro, a nota e as páginas lidas por dia', function () {
+    $book = Book::factory()->create(['pages' => 300]);
+    $reading = Reading::factory()->for($book)->create(['status' => ReadingStatus::Read, 'started_at' => '2026-01-05', 'finished_at' => '2026-01-09', 'rating' => 4]);
+    ReadingSession::factory()->for($reading)->create(['read_on' => '2026-01-07', 'page_from' => 61, 'page_to' => 70]);
+    ReadingSession::factory()->for($reading)->create(['read_on' => '2026-01-07', 'page_from' => 41, 'page_to' => 60]);
+    ReadingSession::factory()->for($reading)->create(['read_on' => '2026-01-05', 'page_from' => 1, 'page_to' => 40]);
+
+    $this->get(route('timeline.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('years.0.readings.0.pages', 300)
+            ->where('years.0.readings.0.rating', 4)
+            ->where('years.0.readings.0.daily_pages', [
+                ['day' => '2026-01-05', 'pages' => 40],
+                ['day' => '2026-01-07', 'pages' => 30],
+            ]));
+});
+
+test('uma leitura sem sessões tem a lista de páginas por dia vazia e páginas desconhecidas', function () {
+    Reading::factory()->for(Book::factory()->create(['pages' => null]))->create(['status' => ReadingStatus::Read, 'started_at' => '2026-01-05', 'finished_at' => '2026-01-09']);
+
+    $this->get(route('timeline.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('years.0.readings.0.pages', null)
+            ->where('years.0.readings.0.daily_pages', []));
+});
+
+test('as sessões de todas as leituras da linha do tempo são carregadas em uma consulta', function () {
+    Reading::factory()->count(5)->for(Book::factory()->create())->create(['status' => ReadingStatus::Read, 'started_at' => '2026-01-01', 'finished_at' => '2026-01-02'])
+        ->each(fn (Reading $reading) => ReadingSession::factory()->for($reading)->create());
+
+    DB::enableQueryLog();
+    $this->get(route('timeline.index'))->assertOk();
+    $queries = collect(DB::getQueryLog())->filter(fn (array $query) => str_contains($query['query'], 'from "reading_sessions" where "reading_sessions"."reading_id" in'));
 
     expect($queries)->toHaveCount(1);
 });

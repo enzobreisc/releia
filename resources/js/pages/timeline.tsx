@@ -1,18 +1,18 @@
+import { useState } from 'react';
 import { Segmented } from '@/components/form';
 import { PageHeader } from '@/components/page-header';
-import { TimelineCovers } from '@/components/timeline-covers';
-import { TimelineAgenda } from '@/components/timeline-agenda';
-import { TimelineGantt } from '@/components/timeline-gantt';
-import { TimelineMonths } from '@/components/timeline-months';
-import { Legend } from '@/components/timeline-parts';
+import { TimelineMonthView } from '@/components/timeline/timeline-month-view';
+import { TimelineYearView } from '@/components/timeline/timeline-year-view';
 import { useStored } from '@/hooks/use-stored';
 import { useTranslation } from '@/hooks/use-translation';
-import { readingsEndingIn } from '@/lib/timeline';
+import { yearMonthOf, type YearMonth } from '@/lib/timeline';
 import type { TimelineYear } from '@/types';
 
-type TimelineView = 'agenda' | 'year' | 'month' | 'covers';
+type TimelineZoom = 'year' | 'month';
 
-const VIEWS: TimelineView[] = ['agenda', 'year', 'month', 'covers'];
+function toZoom(value: string): TimelineZoom {
+    return value === 'month' ? 'month' : 'year';
+}
 
 export default function Timeline({
     today,
@@ -21,57 +21,67 @@ export default function Timeline({
     today: string;
     years: TimelineYear[];
 }) {
-    const { t, monthNames } = useTranslation();
-    const [view, setView] = useStored<TimelineView>('timeline.view', 'agenda');
-    const activeView = VIEWS.includes(view) ? view : 'agenda';
-    const coverGroups = years
-        .map(({ year }) => ({
-            year,
-            readings: readingsEndingIn(years, year, today),
-        }))
-        .filter(({ readings }) => readings.length > 0);
+    const { t } = useTranslation();
+    const [storedZoom, setZoom] = useStored<TimelineZoom>(
+        'timeline.zoom',
+        'year',
+    );
+    const zoom = toZoom(storedZoom);
+    const [year, setYear] = useState(years[0]?.year ?? yearMonthOf(today).year);
+    const [yearMonth, setYearMonth] = useState<YearMonth>(() =>
+        yearMonthOf(today),
+    );
+
+    function openMonth(next: YearMonth) {
+        setYearMonth(next);
+        setZoom('month');
+    }
+
+    function backToYear() {
+        setYear(yearMonth.year);
+        setZoom('year');
+    }
 
     return (
         <div className="flex flex-col gap-8">
             <PageHeader
                 title={t('Linha do tempo')}
+                description={
+                    zoom === 'year'
+                        ? t(
+                              'Os livros de :year, mês a mês, pelo mês em que terminaram',
+                              { year },
+                          )
+                        : undefined
+                }
                 actions={
                     <Segmented
-                        className="w-md max-md:w-full"
-                        value={activeView}
-                        onChange={(next) => setView(next as TimelineView)}
+                        value={zoom}
+                        onChange={(next) => setZoom(toZoom(next))}
                         options={[
-                            { value: 'agenda', label: t('Agenda') },
-                            { value: 'year', label: t('Por ano') },
-                            { value: 'month', label: t('Por mês') },
-                            { value: 'covers', label: t('Capas') },
+                            { value: 'year', label: t('Ano') },
+                            { value: 'month', label: t('Mês') },
                         ]}
                     />
                 }
             />
-            <Legend />
-            {activeView === 'agenda' && (
-                <TimelineAgenda
-                    groups={[...coverGroups].reverse()}
+            {zoom === 'year' ? (
+                <TimelineYearView
+                    years={years}
+                    year={year}
                     today={today}
-                    monthNames={monthNames}
+                    onYearChange={setYear}
+                    onOpenMonth={openMonth}
                 />
-            )}
-            {activeView === 'year' && (
-                <TimelineGantt
+            ) : (
+                <TimelineMonthView
                     years={years}
                     today={today}
-                    monthNames={monthNames}
+                    yearMonth={yearMonth}
+                    onYearMonthChange={setYearMonth}
+                    onBackToYear={backToYear}
                 />
             )}
-            {activeView === 'month' && (
-                <TimelineMonths
-                    years={years}
-                    today={today}
-                    monthNames={monthNames}
-                />
-            )}
-            {activeView === 'covers' && <TimelineCovers groups={coverGroups} />}
         </div>
     );
 }

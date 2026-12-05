@@ -179,3 +179,31 @@ export function formatBRL(languageTag: string, cents: number): string {
         currency: 'BRL',
     }).format(cents / 100);
 }
+
+/** Full month name: "março" (pt-BR, lowercase mid-sentence) or "March". */
+export function longMonthName(languageTag: string, month: number): string {
+    return new Intl.DateTimeFormat(languageTag, {
+        month: 'long',
+        timeZone: 'UTC',
+    }).format(new Date(Date.UTC(2000, month - 1, 1)));
+}
+
+/** "3 e 5" (pt-BR) or "3 and 5" (en). */
+export function formatList(languageTag: string, items: string[]): string {
+    return new Intl.ListFormat(languageTag, {
+        style: 'long',
+        type: 'conjunction',
+    }).format(items);
+}
+
+/** Always the same number of decimals: "4,0" (pt-BR) or "4.0" (en). */
+export function formatDecimal(
+    languageTag: string,
+    value: number,
+    fractionDigits: number,
+): string {
+    return new Intl.NumberFormat(languageTag, {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits,
+    }).format(value);
+}
