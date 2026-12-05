@@ -1,52 +1,53 @@
 import { Link } from '@inertiajs/react';
 import { BookCover } from '@/components/book-cover';
-import { Chip } from '@/components/form';
+import { BookPanel } from '@/components/book/panel/book-panel';
 import { FIRST_READING_NUMBER } from '@/components/book/constants';
 import { StatusActions } from '@/components/book/status-actions';
+import { Chip } from '@/components/form';
 import { DisplayTitle } from '@/components/page-header';
 import type { Status } from '@/components/status';
 import type { DialogState } from '@/hooks/use-book-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
+import type { ReadingActions } from '@/lib/reading-actions';
 import { show as authorShow } from '@/routes/authors';
-import type { BookDetail, ReadingHistory } from '@/types';
+import type { BookDetail, ReadingHistory, ReadingProgress } from '@/types';
 
 export function BookHeader({
     book,
     status,
+    progress,
     current,
     previous,
     queuePosition,
     canMoveToShopping,
+    actions,
     onOpenDialog,
     onEdit,
+    onEditDates,
 }: {
     book: BookDetail;
     status: Status;
+    progress: ReadingProgress | null;
     current: ReadingHistory | null;
     previous: ReadingHistory | null;
     queuePosition: number | null;
     canMoveToShopping: boolean;
+    actions: ReadingActions;
     onOpenDialog: (dialog: DialogState) => void;
     onEdit: () => void;
+    onEditDates: () => void;
 }) {
-    const { t, monthYear, translateText, ordinal } = useTranslation();
+    const { t, monthYear, ordinal } = useTranslation();
     const number = current?.number ?? FIRST_READING_NUMBER;
-    const facts = [
-        book.pages && t(':pages págs', { pages: book.pages }),
-        book.publisher,
-        book.published_year,
-        book.genre && translateText(book.genre),
-        book.isbn_13 && `ISBN ${book.isbn_13}`,
-    ].filter(Boolean);
 
     return (
-        <header className="flex flex-wrap items-end gap-12">
+        <header className="flex flex-wrap items-start gap-12">
             <BookCover
                 src={book.cover_url}
                 title={book.title}
                 className="w-60 shadow-hero"
             />
-            <div className="flex min-w-0 flex-[1_1_400px] flex-col gap-4.5 pb-1">
+            <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4.5">
                 {number > 1 && previous && (
                     <Chip tone="neutral" className="self-start">
                         <span>↻</span>
@@ -84,22 +85,28 @@ export function BookHeader({
                     </p>
                 </div>
 
-                {facts.length > 0 && (
-                    <p className="flex flex-wrap gap-x-4.5 gap-y-1.5 text-caption text-muted">
-                        {facts.map((fact, index) => (
-                            <span key={index}>{fact}</span>
-                        ))}
-                    </p>
-                )}
-
                 <StatusActions
                     book={book}
                     status={status}
                     current={current}
                     queuePosition={queuePosition}
                     canMoveToShopping={canMoveToShopping}
+                    actions={actions}
                     onOpenDialog={onOpenDialog}
                     onEdit={onEdit}
+                />
+            </div>
+            <div className="flex min-w-0 flex-[1_1_360px] flex-col">
+                <BookPanel
+                    book={book}
+                    status={status}
+                    progress={progress}
+                    current={current}
+                    previous={previous}
+                    number={number}
+                    queuePosition={queuePosition}
+                    onRate={actions.rate}
+                    onEditDates={onEditDates}
                 />
             </div>
         </header>

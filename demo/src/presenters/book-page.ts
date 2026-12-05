@@ -32,7 +32,6 @@ type BookPageProps = {
     statuses: SelectOption<ReadingStatus>[];
     progress: ReadingProgressValues | null;
     sessions: ReadingSession[];
-    can_log: boolean;
     readings: ReadingHistory[];
     notes: NoteCard[];
     note_kinds: SelectOption<NoteKind>[];
@@ -50,7 +49,6 @@ const READING_STATUSES: readonly ReadingStatus[] = [
     'abandoned',
 ];
 const NOTE_KINDS: readonly NoteKind[] = ['excerpt', 'reflection', 'quote'];
-const LOGGABLE_STATUSES: readonly ReadingStatus[] = ['want_to_read', 'reading'];
 
 function notesOfBook(model: ReadModel, bookId: number) {
     return model.state.tables.notes
@@ -120,7 +118,6 @@ export function bookPageProps(model: ReadModel, book: BookRow): BookPageProps {
         progress: reading === null ? null : readingProgress(model, reading),
         sessions:
             reading === null ? [] : readingHistory(model, reading).sessions,
-        can_log: reading !== null && LOGGABLE_STATUSES.includes(reading.status),
         readings: readingsOfBook(model, book.id)
             .slice()
             .sort((left, right) => left.id - right.id)

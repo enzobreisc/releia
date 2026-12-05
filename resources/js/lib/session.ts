@@ -3,6 +3,9 @@ const MINUTES_PER_HOUR = 60;
 
 export const PAGE_BUMPS = [10, 25, 50];
 
+export const MIN_SESSION_MINUTES = 1;
+export const MAX_SESSION_MINUTES = 1440;
+
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 /** Moves the page forward by `pages`, never past the last page when the total is known. */

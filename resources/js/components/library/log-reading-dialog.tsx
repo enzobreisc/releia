@@ -5,12 +5,14 @@ import { Button, Chip, Field, Input } from '@/components/form';
 import { FinishDialog } from '@/components/reading-dialogs';
 import { usePageLogger } from '@/hooks/use-page-logger';
 import { useTranslation } from '@/hooks/use-translation';
-import { PAGE_BUMPS } from '@/lib/session';
+import {
+    MAX_SESSION_MINUTES,
+    MIN_SESSION_MINUTES,
+    PAGE_BUMPS,
+} from '@/lib/session';
 import type { HomeReading } from '@/types';
 
 const FORM_ID = 'log-reading-form';
-const MIN_SESSION_MINUTES = 1;
-const MAX_SESSION_MINUTES = 1440;
 
 /** Finishing swaps this dialog for the finish dialog, so only one is open at a time. */
 export function LogReadingDialog({

@@ -88,7 +88,6 @@ final class BookPresenter
             'series_position' => $book->series_position,
             'description' => $book->description,
             'cover_url' => self::coverUrl($book),
-            'source_label' => $book->source->label(),
             'reading' => $reading === null ? null : [
                 'id' => $reading->id,
                 'status' => $reading->status->value,

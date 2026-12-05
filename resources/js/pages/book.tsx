@@ -1,24 +1,26 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { BookEditor } from '@/components/book-editor';
+import { BookNotes } from '@/components/book-notes';
 import { BookDialogs } from '@/components/book/book-dialogs';
 import { BookHeader } from '@/components/book/book-header';
-import { BookTabs } from '@/components/book/book-tabs';
-import type { BookTab } from '@/components/book/book-tabs';
-import { ClosedCard } from '@/components/book/closed-card';
+import { BookSection } from '@/components/book/book-section';
+import { BookTopBar } from '@/components/book/book-top-bar';
+import { BookDetails } from '@/components/book/book-details';
 import { FIRST_READING_NUMBER } from '@/components/book/constants';
 import { Description } from '@/components/book/description';
-import { PlannedReadingCard } from '@/components/book/planned-reading-card';
-import { ProgressCard } from '@/components/book/progress-card';
+import { RatingSection } from '@/components/book/rating-section';
 import { ReadingsSection } from '@/components/book/readings-section';
+import { ReviewSection } from '@/components/book/review-section';
+import { SessionsSection } from '@/components/book/sessions-section';
 import type { Removal } from '@/components/reading-dialogs';
 import type { Status } from '@/components/status';
 import { useBookDialogs } from '@/hooks/use-book-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
-import { index as libraryIndex } from '@/routes/library';
+import { createReadingActions } from '@/lib/reading-actions';
 import type {
-    Candidate,
     BookDetail,
+    Candidate,
     Option,
     ReadingHistory,
     ReadingProgress,
@@ -31,7 +33,6 @@ type BookProps = {
     slug: string;
     progress: ReadingProgress | null;
     sessions: ReadingSession[];
-    can_log: boolean;
     readings: ReadingHistory[];
     notes: NoteCard[];
     note_kinds: Option[];
@@ -45,7 +46,6 @@ export default function Book({
     book,
     progress,
     sessions,
-    can_log,
     readings,
     notes,
     note_kinds,
@@ -54,7 +54,7 @@ export default function Book({
     genres,
     lookup,
 }: BookProps) {
-    const { t, plural } = useTranslation();
+    const { t } = useTranslation();
     const status = (book.reading?.status ?? 'want_to_read') as Status;
     const current = readings.at(-1) ?? null;
     const previous =
@@ -68,8 +68,14 @@ export default function Book({
         readings.length <= 1 &&
         sessions.length === 0 &&
         notes.length === 0;
-    const [tab, setTab] = useState<BookTab>(
-        status === 'read' ? 'review' : 'sessions',
+    const showsSessions =
+        status === 'reading' ||
+        (status === 'want_to_read' && sessions.length > 0);
+    const showsRating = status === 'reading' || status === 'want_to_read';
+    const showsReadings =
+        status === 'read' || status === 'abandoned' || readings.length > 1;
+    const [expandedReadingId, setExpandedReadingId] = useState<number | null>(
+        null,
     );
     const {
         dialog,
@@ -79,137 +85,96 @@ export default function Book({
         startEditing,
         stopEditing,
     } = useBookDialogs();
+    const actions = createReadingActions(book.id, status, openDialog);
+
+    function openDates(reading: ReadingHistory) {
+        openDialog({ kind: 'dates', reading });
+    }
+
+    function editCurrentDates() {
+        if (current) {
+            openDates(current);
+        }
+    }
+
+    function showSessionsAfterEditing() {
+        stopEditing();
+
+        if (showsSessions) {
+            scrollToSection('sessions');
+
+            return;
+        }
+
+        if (current && showsReadings) {
+            setExpandedReadingId(current.id);
+            scrollToSection('readings');
+        }
+    }
 
     return (
         <div className="flex max-w-270 flex-col gap-12">
             <Head title={book.title} />
-            <div className="flex flex-wrap justify-between gap-3 text-caption font-semibold text-muted">
-                <span>
-                    <Link
-                        href={libraryIndex.url()}
-                        className="text-secondary hover:text-text"
-                    >
-                        {t('Biblioteca')}
-                    </Link>{' '}
-                    <span aria-hidden="true">/</span>{' '}
-                    <span className="text-text">{book.title}</span>
-                </span>
-                <span className="text-label max-md:hidden">
-                    {t('⌘E edita')}
-                </span>
-            </div>
+            <BookTopBar status={status} current={current} />
 
             <BookHeader
                 book={book}
                 status={status}
+                progress={progress}
                 current={current}
                 previous={previous}
                 queuePosition={queue_position}
                 canMoveToShopping={canMoveToShopping}
+                actions={actions}
                 onOpenDialog={openDialog}
                 onEdit={startEditing}
+                onEditDates={editCurrentDates}
             />
 
             {book.description && <Description text={book.description} />}
 
-            {status === 'want_to_read' && (
-                <PlannedReadingCard
-                    number={number}
-                    progress={progress}
-                    queuePosition={queue_position}
-                />
-            )}
-
-            {status === 'reading' && progress && current && (
-                <ProgressCard
-                    bookId={book.id}
-                    reading={current}
-                    progress={progress}
-                    canLog={can_log}
-                    onFinish={() => openDialog({ kind: 'finish' })}
-                    onEditDates={() =>
-                        openDialog({ kind: 'dates', reading: current })
+            {showsSessions && (
+                <SessionsSection
+                    sessions={sessions}
+                    emptyText={
+                        number > 1
+                            ? t(
+                                  'Nenhuma sessão nesta leitura. Registre a página em que você parou.',
+                              )
+                            : undefined
                     }
                 />
             )}
 
-            {status === 'read' && current && (
-                <ClosedCard
-                    tone="read"
-                    title={
-                        current.days
-                            ? t('Lido em :duration', {
-                                  duration: plural(current.days, 'dia', 'dias'),
-                              })
-                            : t('Lido')
-                    }
-                    reading={current}
-                    onEditDates={() =>
-                        openDialog({ kind: 'dates', reading: current })
-                    }
-                    extra={
-                        current.rating === null && (
-                            <span className="text-caption font-semibold text-warn">
-                                {t('sem nota ainda: dê estrelas acima')}
-                            </span>
-                        )
-                    }
-                />
+            {showsRating && (
+                <RatingSection rating={book.reading?.rating ?? null} />
             )}
 
-            {status === 'abandoned' && current && (
-                <ClosedCard
-                    tone="abandoned"
-                    title={
-                        book.pages
-                            ? t('Abandonado na p. :page de :pages', {
-                                  page: current.current_page,
-                                  pages: book.pages,
-                              })
-                            : t('Abandonado na p. :page', {
-                                  page: current.current_page,
-                              })
-                    }
-                    reading={current}
-                    onEditDates={() =>
-                        openDialog({ kind: 'dates', reading: current })
-                    }
-                    extra={
-                        <span className="text-caption font-semibold text-muted">
-                            {t('motivo: :reason', {
-                                reason:
-                                    current.abandon_reason ??
-                                    t('não informado'),
-                            })}
-                        </span>
-                    }
-                />
-            )}
-
-            <BookTabs
-                book={book}
-                current={current}
-                sessions={sessions}
-                notes={notes}
-                noteKinds={note_kinds}
-                tab={tab}
-                onTabChange={setTab}
+            <ReviewSection
+                bookId={book.id}
+                readingId={current?.id ?? null}
+                number={number}
+                review={book.reading?.review ?? null}
             />
 
-            <ReadingsSection
-                readings={readings}
-                pages={book.pages}
-                onEditDates={(reading) =>
-                    openDialog({ kind: 'dates', reading })
-                }
-                onDelete={(reading) =>
-                    openDialog({ kind: 'deleteReading', reading })
-                }
-            />
+            <BookSection id="notes" title={t('Notas')}>
+                <BookNotes bookId={book.id} notes={notes} kinds={note_kinds} />
+            </BookSection>
 
-            <footer className="border-t border-border pt-4.5 text-label text-faint">
-                {t('dados: :source', { source: book.source_label })}
-            </footer>
+            {showsReadings && (
+                <ReadingsSection
+                    readings={readings}
+                    pages={book.pages}
+                    expandedId={expandedReadingId}
+                    onExpand={setExpandedReadingId}
+                    onEditDates={openDates}
+                    onDelete={(reading) =>
+                        openDialog({ kind: 'deleteReading', reading })
+                    }
+                />
+            )}
+
+            <BookDetails book={book} onEdit={startEditing} />
 
             <BookDialogs
                 book={book}
@@ -228,12 +193,13 @@ export default function Book({
                     genres={genres}
                     lookup={lookup}
                     onClose={stopEditing}
-                    onShowSessions={() => {
-                        stopEditing();
-                        setTab('sessions');
-                    }}
+                    onShowSessions={showSessionsAfterEditing}
                 />
             )}
         </div>
     );
+}
+
+function scrollToSection(id: string) {
+    document.getElementById(id)?.scrollIntoView({ block: 'start' });
 }

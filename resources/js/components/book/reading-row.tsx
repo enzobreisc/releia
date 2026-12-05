@@ -81,7 +81,10 @@ export function ReadingRow({
             </div>
             {expanded && (
                 <div className="flex flex-col gap-4 px-5 pb-5">
-                    <SessionLog sessions={reading.sessions} readOnly />
+                    <SessionLog
+                        sessions={reading.sessions}
+                        readOnly={!isCurrent}
+                    />
                     {reading.review && (
                         <div className="flex flex-col gap-1.5">
                             <span className="text-caption font-bold text-muted">

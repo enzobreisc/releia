@@ -84,8 +84,6 @@ class BookController extends Controller
                 ->sortByDesc(fn ($session) => [$session->read_on->toDateString(), $session->id])
                 ->map(ReadingPresenter::session(...))
                 ->values(),
-            // Sessions only go into "want to read" or "reading" books (see ReadingService).
-            'can_log' => $reading !== null && in_array($reading->status, [ReadingStatus::WantToRead, ReadingStatus::Reading], true),
             'readings' => ReadingPresenter::histories($history, $book->pages),
             'notes' => fn () => Note::query()
                 ->with(['book:id,title', 'tags:id,name'])

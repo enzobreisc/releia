@@ -1,12 +1,12 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import {
-    MIN_SESSION_MINUTES,
     MINUTES_PER_HOUR,
     SECONDS_PER_MINUTE,
 } from '@/components/quick-log/constants';
 import type { Timer } from '@/components/quick-log/types';
 import { useElapsed } from '@/hooks/use-elapsed';
+import { MIN_SESSION_MINUTES } from '@/lib/session';
 import { finish } from '@/routes/quick-log/timer';
 import type { ReadingSummary } from '@/types';
 

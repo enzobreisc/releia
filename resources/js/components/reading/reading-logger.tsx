@@ -4,7 +4,11 @@ import { Button, Chip, Input } from '@/components/form';
 import { FinishDialog } from '@/components/reading-dialogs';
 import { usePageLogger } from '@/hooks/use-page-logger';
 import { useTranslation } from '@/hooks/use-translation';
-import { PAGE_BUMPS } from '@/lib/session';
+import {
+    MAX_SESSION_MINUTES,
+    MIN_SESSION_MINUTES,
+    PAGE_BUMPS,
+} from '@/lib/session';
 import { start as startLiveSession } from '@/routes/live-session';
 import type { HomeReading } from '@/types';
 import { PageSlider } from './page-slider';
@@ -15,11 +19,13 @@ export function ReadingLogger({
     variant,
     hasLiveSession = false,
     autoFocus = false,
+    withMinutes = false,
 }: {
     item: HomeReading;
     variant: 'hero' | 'compact';
     hasLiveSession?: boolean;
     autoFocus?: boolean;
+    withMinutes?: boolean;
 }) {
     const { t, number } = useTranslation();
     const { form, typedPage, isUnchanged, save, bump } = usePageLogger(item);
@@ -98,6 +104,21 @@ export function ReadingLogger({
                             {t('+:pages pág.', { pages: pagesAhead })}
                         </Chip>
                     )}
+                    {withMinutes && (
+                        <label className="flex items-center gap-2.5 text-body text-secondary">
+                            {t('Minutos (opcional)')}
+                            <Input
+                                type="number"
+                                min={MIN_SESSION_MINUTES}
+                                max={MAX_SESSION_MINUTES}
+                                value={form.data.minutes}
+                                onChange={(event) =>
+                                    form.setData('minutes', event.target.value)
+                                }
+                                className="h-10 w-24 font-mono"
+                            />
+                        </label>
+                    )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -145,12 +166,12 @@ export function ReadingLogger({
                     </div>
                 </div>
 
-                {form.errors.page_to && (
+                {(form.errors.page_to ?? form.errors.minutes) && (
                     <p
                         role="alert"
                         className="text-caption font-semibold text-warn"
                     >
-                        {form.errors.page_to}
+                        {form.errors.page_to ?? form.errors.minutes}
                     </p>
                 )}
             </form>

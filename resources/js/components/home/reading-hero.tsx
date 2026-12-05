@@ -4,7 +4,7 @@ import { SectionTitle } from '@/components/page-header';
 import { useTranslation } from '@/hooks/use-translation';
 import { show as showBook } from '@/routes/books';
 import type { HomeReading } from '@/types';
-import { ReadingLogger } from './reading-logger';
+import { ReadingLogger } from '@/components/reading/reading-logger';
 
 export function ReadingHero({
     item,

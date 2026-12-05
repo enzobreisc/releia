@@ -59,3 +59,5 @@ export function createReadingActions(
 
     return { primaryAction: primaryActions[status], pickStatus, rate };
 }
+
+export type ReadingActions = ReturnType<typeof createReadingActions>;

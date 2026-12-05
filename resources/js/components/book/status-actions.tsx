@@ -1,16 +1,12 @@
 import { BookMenu } from '@/components/book/book-menu';
-import {
-    FIRST_READING_NUMBER,
-    STAR_RATING_SIZE,
-} from '@/components/book/constants';
-import { StatusPills } from '@/components/book/status-pills';
+import { FIRST_READING_NUMBER } from '@/components/book/constants';
+import { StatusMenu } from '@/components/book/status-menu';
 import { Button } from '@/components/form';
 import { QueueButton } from '@/components/queue-button';
-import { StarRating } from '@/components/star-rating';
 import type { Status } from '@/components/status';
 import type { DialogState } from '@/hooks/use-book-dialogs';
-import { createReadingActions } from '@/lib/reading-actions';
 import { useTranslation } from '@/hooks/use-translation';
+import type { ReadingActions } from '@/lib/reading-actions';
 import type { BookDetail, ReadingHistory } from '@/types';
 
 export function StatusActions({
@@ -19,6 +15,7 @@ export function StatusActions({
     current,
     queuePosition,
     canMoveToShopping,
+    actions,
     onOpenDialog,
     onEdit,
 }: {
@@ -27,30 +24,25 @@ export function StatusActions({
     current: ReadingHistory | null;
     queuePosition: number | null;
     canMoveToShopping: boolean;
+    actions: ReadingActions;
     onOpenDialog: (dialog: DialogState) => void;
     onEdit: () => void;
 }) {
     const { t } = useTranslation();
-    const { primaryAction, pickStatus, rate } = createReadingActions(
-        book.id,
-        status,
-        onOpenDialog,
-    );
     const number = current?.number ?? FIRST_READING_NUMBER;
 
     return (
-        <div className="relative mt-1 flex flex-wrap items-center gap-3">
-            <Button size="lg" onClick={primaryAction.run}>
-                {t(primaryAction.label)}
-            </Button>
-            <StatusPills status={status} number={number} onPick={pickStatus} />
-            {(status === 'read' || status === 'abandoned') && (
-                <StarRating
-                    value={book.reading?.rating ?? null}
-                    onChange={rate}
-                    size={STAR_RATING_SIZE}
-                />
+        <div className="flex flex-wrap items-center gap-3">
+            {status !== 'reading' && (
+                <Button size="lg" onClick={actions.primaryAction.run}>
+                    {t(actions.primaryAction.label)}
+                </Button>
             )}
+            <StatusMenu
+                status={status}
+                number={number}
+                onPick={actions.pickStatus}
+            />
             {status === 'want_to_read' && (
                 <QueueButton
                     bookId={book.id}

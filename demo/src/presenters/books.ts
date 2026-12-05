@@ -11,7 +11,7 @@ import {
     readingsOfBook,
 } from '../domain/books';
 import type { ReadModel } from '../domain/read-model';
-import { bookSourceLabel, readingStatusLabel } from '../support/labels';
+import { readingStatusLabel } from '../support/labels';
 
 type BookCardOptions = {
     queuePosition?: number | null;
@@ -83,7 +83,6 @@ export function bookDetail(model: ReadModel, book: BookRow): BookDetail {
         series_position: book.series_position,
         description: book.description,
         cover_url: bookCoverUrl(book),
-        source_label: bookSourceLabel(model.locale, book.source),
         reading:
             reading === null
                 ? null

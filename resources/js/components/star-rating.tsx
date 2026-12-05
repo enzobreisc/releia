@@ -8,7 +8,7 @@ export function StarRating({
     size = 28,
 }: {
     value: number | null;
-    onChange: (value: number | null) => void;
+    onChange?: (value: number | null) => void;
     disabled?: boolean;
     size?: number;
 }) {
@@ -28,7 +28,7 @@ export function StarRating({
                     aria-checked={value === star}
                     aria-label={t(':star de 5', { star })}
                     disabled={disabled}
-                    onClick={() => onChange(value === star ? null : star)}
+                    onClick={() => onChange?.(value === star ? null : star)}
                     className="rounded-full p-0.5 hover:bg-active"
                 >
                     <svg

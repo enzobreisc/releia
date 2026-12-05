@@ -1,10 +1,5 @@
 import { translateText, type Locale } from '@/lib/i18n';
-import type {
-    BookSource,
-    NoteKind,
-    ReadingStatus,
-    StoreType,
-} from '../state/types';
+import type { NoteKind, ReadingStatus, StoreType } from '../state/types';
 
 const READING_STATUS_LABELS: Record<ReadingStatus, string> = {
     want_to_read: 'Quero ler',
@@ -32,13 +27,6 @@ const STORE_TYPE_LABELS: Record<StoreType, string> = {
     online: 'Online',
 };
 
-const BOOK_SOURCE_LABELS: Record<BookSource, string> = {
-    open_library: 'Open Library',
-    google_books: 'Google Books',
-    brasil_api: 'BrasilAPI',
-    manual: 'Manual',
-};
-
 const LANGUAGE_TAGS: Record<Locale, string> = { pt_BR: 'pt-BR', en: 'en-US' };
 
 export function readingStatusLabel(
@@ -61,11 +49,6 @@ export function noteKindLabel(locale: Locale, kind: NoteKind): string {
 
 export function storeTypeLabel(locale: Locale, store: StoreType): string {
     return translateText(locale, STORE_TYPE_LABELS[store]);
-}
-
-/** Source names are product names, so only the "Manual" label is translated. */
-export function bookSourceLabel(locale: Locale, source: BookSource): string {
-    return translateText(locale, BOOK_SOURCE_LABELS[source]);
 }
 
 export function languageTag(locale: Locale): string {

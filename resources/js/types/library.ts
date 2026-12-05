@@ -93,7 +93,6 @@ export type BookDetail = {
     series_position: number | null;
     description: string | null;
     cover_url: string | null;
-    source_label: string;
     reading: {
         id: number;
         status: string;

@@ -10,12 +10,14 @@ export function ReviewForm({
     bookId,
     review,
     label,
-    active,
+    onCancel,
+    onSaved,
 }: {
     bookId: number;
     review: string;
     label: string;
-    active: boolean;
+    onCancel: () => void;
+    onSaved: () => void;
 }) {
     const { t } = useTranslation();
     const form = useForm({ review });
@@ -29,15 +31,14 @@ export function ReviewForm({
 
         form.submit(readingRoute(bookId), {
             preserveScroll: true,
-            onSuccess: () => form.setDefaults(),
+            onSuccess: () => {
+                form.setDefaults();
+                onSaved();
+            },
         });
     }
 
     useEffect(() => {
-        if (!active) {
-            return;
-        }
-
         function onKeyDown(event: KeyboardEvent) {
             if (event.metaKey && event.key.toLowerCase() === 's') {
                 event.preventDefault();
@@ -62,6 +63,7 @@ export function ReviewForm({
             </label>
             <Textarea
                 id="review"
+                autoFocus
                 value={form.data.review}
                 onChange={(event) => form.setData('review', event.target.value)}
                 placeholder={t(
@@ -74,21 +76,23 @@ export function ReviewForm({
                     className={cn(
                         'text-caption',
                         form.isDirty ? 'text-warn' : 'text-muted',
-                        !form.recentlySuccessful && 'max-md:hidden',
                     )}
                 >
-                    {form.recentlySuccessful
-                        ? t('salvo')
-                        : form.isDirty
-                          ? t('alterações não salvas · ⌘S salva')
-                          : t('markdown · ⌘S salva')}
+                    {form.isDirty
+                        ? t('alterações não salvas · ⌘S salva')
+                        : t('markdown · ⌘S salva')}
                 </span>
-                <Button
-                    type="submit"
-                    disabled={!form.isDirty || form.processing}
-                >
-                    {form.processing ? t('Salvando…') : t('Salvar')}
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button variant="secondary" size="sm" onClick={onCancel}>
+                        {t('Cancelar')}
+                    </Button>
+                    <Button
+                        type="submit"
+                        disabled={!form.isDirty || form.processing}
+                    >
+                        {form.processing ? t('Salvando…') : t('Salvar')}
+                    </Button>
+                </div>
             </div>
         </form>
     );

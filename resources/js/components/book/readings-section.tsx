@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { BookSection } from '@/components/book/book-section';
 import { ReadingRow } from '@/components/book/reading-row';
 import { cardClass } from '@/components/card';
 import { useTranslation } from '@/hooks/use-translation';
@@ -8,27 +8,24 @@ import type { ReadingHistory } from '@/types';
 export function ReadingsSection({
     readings,
     pages,
+    expandedId,
+    onExpand,
     onEditDates,
     onDelete,
 }: {
     readings: ReadingHistory[];
     pages: number | null;
+    expandedId: number | null;
+    onExpand: (id: number | null) => void;
     onEditDates: (reading: ReadingHistory) => void;
     onDelete: (reading: ReadingHistory) => void;
 }) {
     const { t, ordinal } = useTranslation();
-    const [open, setOpen] = useState<number | null>(null);
     const finished = readings.filter((item) => item.status === 'read');
     const latest = readings.at(-1);
 
     return (
-        <section aria-labelledby="readings" className="flex flex-col gap-3.5">
-            <h2
-                id="readings"
-                className="font-display text-title font-extrabold"
-            >
-                {t('Leituras')}
-            </h2>
+        <BookSection id="readings" title={t('Leituras')}>
             {finished.length >= 2 && <Comparison readings={finished} />}
             <div className={cardClass('overflow-hidden')}>
                 {[...readings].reverse().map((item) => (
@@ -37,10 +34,10 @@ export function ReadingsSection({
                         reading={item}
                         pages={pages}
                         isCurrent={item.id === latest?.id}
-                        expanded={open === item.id}
+                        expanded={expandedId === item.id}
                         canDelete={readings.length > 1}
                         onToggle={() =>
-                            setOpen(open === item.id ? null : item.id)
+                            onExpand(expandedId === item.id ? null : item.id)
                         }
                         onEditDates={() => onEditDates(item)}
                         onDelete={() => onDelete(item)}
@@ -55,7 +52,7 @@ export function ReadingsSection({
                     )}
                 </p>
             )}
-        </section>
+        </BookSection>
     );
 }
 
