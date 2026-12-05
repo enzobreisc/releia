@@ -22,20 +22,21 @@ export type ActivityItem =
           date: string;
           pages: number;
       }
-    | { type: 'added'; book_id: number; title: string; date: string }
+    | {
+          type: 'added';
+          book_id: number | null;
+          title: string | null;
+          date: string;
+          count: number;
+      }
     | { type: 'reread'; book_id: number; title: string; date: string };
 
 export type Reader = { name: string | null; bio: string | null };
 
-export type ReaderTotals = {
-    books_read: number;
-    pages_read: number;
-    pages_per_day: number | null;
-    streak: number;
-    longest_streak: number;
+export type ProfileGoals = {
+    yearly: number | null;
+    daily: number | null;
 };
-
-export type GenreCount = { label: string; count: number };
 
 export type PinOption = { id: number; title: string };
 

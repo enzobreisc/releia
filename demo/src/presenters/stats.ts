@@ -1,5 +1,6 @@
 import { monthNames } from '@/lib/i18n';
 import type {
+    AuthorsSummary,
     CalendarDay,
     Forecast,
     Indicators,
@@ -15,8 +16,9 @@ import type { ReadModel } from '../domain/read-model';
 import { forecast, heatmap, indicators, streaks } from '../domain/stats';
 import {
     authorCounts,
+    authorTotal,
     bestMonth,
-    booksPerBucket,
+    bucketTotals,
     fastestReading,
     genreCounts,
     longestReading,
@@ -35,8 +37,8 @@ import { nullableDayOf } from '../support/day';
 import { monthFullName, monthNumberOf } from '../support/months';
 
 const HISTORY_SELECTION = 'all';
-const GENRE_LIMIT = 6;
-const AUTHOR_LIMIT = 6;
+const MIN_HISTORY_YEARS = 2;
+const LEADER_LIMIT = 1;
 
 type StatsProps = {
     selected: string;
@@ -44,9 +46,8 @@ type StatsProps = {
     indicators: Indicators;
     monthly: MonthlyBar[];
     genres: NamedCount[];
-    authors: NamedCount[];
+    authors: AuthorsSummary;
     extremes: { fastest: ReadingRef | null; longest: ReadingRef | null };
-    best_month: NamedCount | null;
     streak: Streak;
     calendar: CalendarDay[];
     forecast: Forecast | null;
@@ -101,11 +102,28 @@ function bucketLabel(model: ReadModel, key: string, history: boolean): string {
     return monthNames(model.locale)[monthNumberOf(key) - 1];
 }
 
+function bucketName(model: ReadModel, key: string, history: boolean): string {
+    if (history) {
+        return key;
+    }
+
+    return monthFullName(model.locale, monthNumberOf(key));
+}
+
 function monthlyBars(model: ReadModel, period: StatsPeriod): MonthlyBar[] {
-    return booksPerBucket(model, period).map((bucket) => ({
+    return bucketTotals(model, period).map((bucket) => ({
         label: bucketLabel(model, bucket.key, period.history),
-        count: bucket.count,
+        name: bucketName(model, bucket.key, period.history),
+        books: bucket.books,
+        pages: bucket.pages,
     }));
+}
+
+function authorsSummary(model: ReadModel, period: StatsPeriod): AuthorsSummary {
+    return {
+        total: authorTotal(model, period),
+        leader: authorCounts(model, period, LEADER_LIMIT)[0] ?? null,
+    };
 }
 
 function selectedPeriod(
@@ -123,7 +141,8 @@ export function statsProps(
     requested: string | null,
 ): StatsProps {
     const years = yearsWithActivity(model);
-    const history = requested === HISTORY_SELECTION;
+    const history =
+        requested === HISTORY_SELECTION && years.length >= MIN_HISTORY_YEARS;
     const year = pickYear(requested, years, defaultYear(model));
     const period = selectedPeriod(model, history, year);
 
@@ -132,13 +151,12 @@ export function statsProps(
         years,
         indicators: indicators(model, period),
         monthly: monthlyBars(model, period),
-        genres: genreCounts(model, period, GENRE_LIMIT),
-        authors: authorCounts(model, period, AUTHOR_LIMIT),
+        genres: genreCounts(model, period),
+        authors: authorsSummary(model, period),
         extremes: {
             fastest: optionalReadingRef(model, fastestReading(model, period)),
             longest: optionalReadingRef(model, longestReading(model, period)),
         },
-        best_month: bestMonthCount(model, period),
         streak: streaks(model, period),
         calendar: heatmap(model, calendarPeriod(period, model.today)),
         forecast: forecast(model, period),

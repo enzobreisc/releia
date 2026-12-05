@@ -10,9 +10,7 @@ export function useReadingNote(reading: ReadingRef | null): string {
 
     return [
         reading.days !== null ? plural(reading.days, 'dia', 'dias') : null,
-        reading.pages !== null
-            ? plural(reading.pages, 'página', 'páginas')
-            : null,
+        reading.pages !== null ? plural(reading.pages, 'pág', 'págs') : null,
     ]
         .filter(Boolean)
         .join(' · ');

@@ -5,10 +5,10 @@ import { StepHeading } from '@/components/bookcase-setup/step-heading';
 import { Field, Input } from '@/components/form';
 import type { BookcaseSetup } from '@/hooks/use-bookcase-setup';
 import { useTranslation } from '@/hooks/use-translation';
+import { NAME_MAX_LENGTH } from '@/lib/input-limits';
 import { chosenGroups, MERGED_NAME_SEPARATOR } from '@/lib/shelf/setup';
 import type { ShelfGroupingOption } from '@/types';
 
-const MAX_NAME_LENGTH = 60;
 const MIN_MERGEABLE_GROUPS = 2;
 const TEXT_ACTION_CLASS =
     'text-caption font-semibold text-link hover:text-text disabled:text-faint';
@@ -105,7 +105,7 @@ export function ShelvesStep({
                 <Field label={t('Prateleira para o restante')}>
                     <Input
                         required
-                        maxLength={MAX_NAME_LENGTH}
+                        maxLength={NAME_MAX_LENGTH}
                         value={setup.catchAllName}
                         onChange={(event) =>
                             setup.setCatchAllName(event.target.value)

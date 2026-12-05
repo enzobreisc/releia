@@ -128,14 +128,6 @@ export function PlusIcon(props: IconProps) {
     );
 }
 
-export function PencilIcon(props: IconProps) {
-    return (
-        <LineIcon {...props}>
-            <path d="M10.5 2.5l3 3-8 8H2.5v-3z" />
-        </LineIcon>
-    );
-}
-
 export function ClockIcon(props: IconProps) {
     return (
         <LineIcon {...props}>

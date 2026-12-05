@@ -52,11 +52,49 @@ describe('profile update', () => {
         const response = act({
             method: 'PUT',
             url: '/profile',
-            body: { name: '  Ana  ', bio: '   ' },
+            body: { name: '  Ana  ', bio: '   ', locale: 'en' },
         });
 
         expect(settingOf(READER_KEY)).toBe('{"name":"Ana","bio":null}');
         expect(toastOf(response)?.title).toBe('Profile saved');
+    });
+
+    it('saves both goals and clears them when they are left blank', () => {
+        act({
+            method: 'PUT',
+            url: '/profile',
+            body: {
+                name: 'Ana',
+                yearly_goal: '30',
+                daily_goal: '20',
+                locale: 'en',
+            },
+        });
+
+        expect(profileProps().goals).toEqual({ yearly: 30, daily: 20 });
+
+        act({
+            method: 'PUT',
+            url: '/profile',
+            body: {
+                name: 'Ana',
+                yearly_goal: '',
+                daily_goal: '',
+                locale: 'en',
+            },
+        });
+
+        expect(profileProps().goals).toEqual({ yearly: null, daily: null });
+    });
+
+    it('applies the saved locale before it translates the toast', () => {
+        const response = act({
+            method: 'PUT',
+            url: '/profile',
+            body: { name: 'Ana', locale: 'pt_BR' },
+        });
+
+        expect(toastOf(response)?.title).toBe('Perfil salvo');
     });
 
     it('keeps the saved profile when the name is longer than 60 characters', () => {
@@ -65,7 +103,7 @@ describe('profile update', () => {
         const response = act({
             method: 'PUT',
             url: '/profile',
-            body: { name: 'x'.repeat(61) },
+            body: { name: 'x'.repeat(61), locale: 'en' },
         });
 
         expect(response.status).toBe(200);

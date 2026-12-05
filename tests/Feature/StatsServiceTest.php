@@ -7,6 +7,7 @@ use App\Models\ReadingSession;
 use App\Models\Setting;
 use App\Services\StatsService;
 use App\Support\StatsPeriod;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 
 /*
@@ -106,7 +107,7 @@ test('releitura conta cada leitura como um livro lido', function () {
 
     // Book A was read twice in 2026 (a1 and a2): both count.
     expect($service->indicators(StatsPeriod::year(2026))['books_read'])->toBe(4)
-        ->and($service->authors(StatsPeriod::year(2026))[0])->toBe(['label' => 'Ana', 'count' => 3]);
+        ->and($service->topAuthor(StatsPeriod::year(2026)))->toBe(['label' => 'Ana', 'count' => 3]);
 });
 
 test('o ano filtra pelas datas de fim e de sessão', function () {
@@ -131,19 +132,30 @@ test('o ano filtra pelas datas de fim e de sessão', function () {
     expect($service->indicators(StatsPeriod::year(2026))['pages_read'])->toBe(780);
 });
 
-test('gêneros e autores são contados por livros concluídos', function () {
+test('gêneros são contados por livros concluídos, todos eles', function () {
+    statsSample2026();
+
+    expect(app(StatsService::class)->genres(StatsPeriod::year(2026)))->toBe([
+        ['label' => 'Romance', 'count' => 3],
+        ['label' => 'Ficção', 'count' => 1],
+    ]);
+});
+
+test('o total de autores conta os distintos, e o líder é o mais lido', function () {
     statsSample2026();
     $service = app(StatsService::class);
     $period = StatsPeriod::year(2026);
 
-    expect($service->genres($period))->toBe([
-        ['label' => 'Romance', 'count' => 3],
-        ['label' => 'Ficção', 'count' => 1],
-    ])->and($service->authors($period))->toBe([
-        ['label' => 'Ana', 'count' => 3],
-        ['label' => 'Bruno', 'count' => 1],
-        ['label' => 'Carla', 'count' => 1],
-    ]);
+    // Ana, Bruno and Carla: Ana leads with the two readings of A and the one of C.
+    expect($service->authorTotal($period))->toBe(3)
+        ->and($service->topAuthor($period))->toBe(['label' => 'Ana', 'count' => 3]);
+});
+
+test('sem leituras concluídas o líder de autores não existe', function () {
+    $service = app(StatsService::class);
+
+    expect($service->authorTotal(StatsPeriod::year(2026)))->toBe(0)
+        ->and($service->topAuthor(StatsPeriod::year(2026)))->toBeNull();
 });
 
 test('mais rápido, mais longo e melhor mês', function () {
@@ -164,6 +176,31 @@ test('sequência atual e maior', function () {
     expect(app(StatsService::class)->streaks(StatsPeriod::year(2026)))->toBe([
         'current' => 2, // 13 and 14 Oct
         'longest' => 3, // 10 to 12 Jan
+        'longest_from' => '2026-01-10',
+        'longest_to' => '2026-01-12',
+    ]);
+});
+
+test('a maior sequência guarda as datas da primeira de mesmo tamanho', function () {
+    $reading = statsReading(Book::factory()->create(), ReadingStatus::Reading, '2026-01-01', null);
+    statsSession($reading, '2026-02-01', 1, 10);
+    statsSession($reading, '2026-02-02', 11, 20);
+    statsSession($reading, '2026-05-10', 1, 10);
+    statsSession($reading, '2026-05-11', 11, 20);
+
+    expect(app(StatsService::class)->streaks(StatsPeriod::year(2026)))->toMatchArray([
+        'longest' => 2,
+        'longest_from' => '2026-02-01',
+        'longest_to' => '2026-02-02',
+    ]);
+});
+
+test('sem sessões a maior sequência não tem datas', function () {
+    expect(app(StatsService::class)->streaks(StatsPeriod::year(2026)))->toBe([
+        'current' => 0,
+        'longest' => 0,
+        'longest_from' => null,
+        'longest_to' => null,
     ]);
 });
 
@@ -175,16 +212,34 @@ test('sequência atual vale até ontem quando hoje não teve leitura', function 
     expect(app(StatsService::class)->streaks(StatsPeriod::year(2026))['current'])->toBe(2);
 });
 
-test('livros por mês com zeros e a previsão do ano', function () {
+test('livros e páginas por mês, com zeros, somam as páginas do ano', function () {
+    statsSample2026();
+    $service = app(StatsService::class);
+
+    $buckets = $service->bucketTotals(StatsPeriod::year(2026));
+
+    expect(array_column($buckets, 'books'))->toBe([1, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0])
+        // Jan: sessions of A1. Feb: E1. Mar: C1 sessions and B1 without sessions (300). Jun: A2. Aug: D1. Oct: D1.
+        ->and(array_column($buckets, 'pages'))->toBe([200, 10, 450, 0, 0, 40, 0, 30, 0, 40, 0, 0])
+        ->and(array_sum(array_column($buckets, 'pages')))->toBe($service->indicators(StatsPeriod::year(2026))['pages_read']);
+});
+
+test('livros e páginas por ano no histórico', function () {
+    statsSample2026();
+
+    expect(app(StatsService::class)->bucketTotals(StatsPeriod::history(CarbonImmutable::parse('2025-12-01'))))->toBe([
+        ['key' => '2025', 'books' => 1, 'pages' => 100],
+        ['key' => '2026', 'books' => 4, 'pages' => 770],
+    ]);
+});
+
+test('previsão do ano usa a meta salva', function () {
     statsSample2026();
     Setting::put('yearly_goal', 12);
     $service = app(StatsService::class);
 
-    $counts = array_column($service->booksPerBucket(StatsPeriod::year(2026)), 'count');
-
-    expect($counts)->toBe([1, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0])
-        // 4 books ÷ 287 days × 365 = 5.02; goal 12.
-        ->and($service->forecast(StatsPeriod::year(2026)))->toBe(['projection' => 5, 'goal' => 12, 'books' => 4])
+    // 4 books ÷ 287 days × 365 = 5.02; goal 12.
+    expect($service->forecast(StatsPeriod::year(2026)))->toBe(['projection' => 5, 'goal' => 12, 'books' => 4])
         ->and($service->forecast(StatsPeriod::year(2025)))->toBeNull();
 });
 
@@ -235,7 +290,6 @@ test('o Wrapped junta as métricas do ano', function () {
 
     expect($wrapped['indicators']['books_read'])->toBe(4)
         ->and($wrapped['genre'])->toBe(['label' => 'Romance', 'count' => 3])
-        ->and($wrapped['author'])->toBe(['label' => 'Ana', 'count' => 3])
         ->and($wrapped['streak']['longest'])->toBe(3)
         ->and($wrapped['best_month'])->toBe(['month' => '2026-03', 'count' => 2]);
 });
@@ -257,6 +311,5 @@ test('estatísticas sem dados nenhum não quebram', function () {
     ])
         ->and($service->bestMonth($period))->toBeNull()
         ->and($service->extremes($period))->toBe(['fastest' => null, 'longest' => null])
-        ->and($service->streaks($period))->toBe(['current' => 0, 'longest' => 0])
         ->and($service->topRated($period))->toHaveCount(0);
 });

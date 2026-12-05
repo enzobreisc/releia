@@ -9,8 +9,3 @@ export type NoteCard = {
     tags: string[];
     updated_at: string | null;
 };
-
-export type NoteBook = {
-    id: number;
-    title: string;
-};

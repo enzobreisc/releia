@@ -481,12 +481,19 @@ describe('reading goal (PUT /goal)', () => {
 
 describe('reader profile (PUT /profile)', () => {
     const PROFILE = '/profile';
+    const SAVED_FORM = {
+        name: 'Ana',
+        bio: '',
+        yearly_goal: '',
+        daily_goal: '',
+        locale: 'pt_BR',
+    };
 
     it('refuses a name longer than 60 characters', () => {
         const response = send(
             'PUT',
             '/profile',
-            { name: 'a'.repeat(61), bio: '' },
+            { ...SAVED_FORM, name: 'a'.repeat(61) },
             PROFILE,
         );
 
@@ -499,13 +506,49 @@ describe('reader profile (PUT /profile)', () => {
         const response = send(
             'PUT',
             '/profile',
-            { name: 'Ana', bio: 'b'.repeat(161) },
+            { ...SAVED_FORM, bio: 'b'.repeat(161) },
             PROFILE,
         );
 
         expectFieldErrors(response, {
             bio: 'O campo sobre você deve ter no máximo 160 caracteres.',
         });
+    });
+
+    it('refuses a yearly goal outside 1 to 999 and a daily goal outside 1 to 2000', () => {
+        const response = send(
+            'PUT',
+            '/profile',
+            { ...SAVED_FORM, yearly_goal: 1000, daily_goal: 0 },
+            PROFILE,
+        );
+
+        expectFieldErrors(response, {
+            yearly_goal: 'A meta vai de 1 a 999 livros.',
+            daily_goal: 'A meta diária vai de 1 a 2000 páginas.',
+        });
+    });
+
+    it('refuses a locale outside the supported ones', () => {
+        const response = send(
+            'PUT',
+            '/profile',
+            { ...SAVED_FORM, locale: 'fr' },
+            PROFILE,
+        );
+
+        expectFieldErrors(response, { locale: 'Escolha um idioma da lista.' });
+    });
+
+    it('asks for a locale when it is missing', () => {
+        const response = send(
+            'PUT',
+            '/profile',
+            { ...SAVED_FORM, locale: '' },
+            PROFILE,
+        );
+
+        expectFieldErrors(response, { locale: 'Escolha um idioma.' });
     });
 });
 

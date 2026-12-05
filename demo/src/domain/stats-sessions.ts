@@ -10,7 +10,7 @@ export function sessionPagesOf(session: ReadingSessionRow): number {
     return Math.max(0, rawSessionPages(session));
 }
 
-function sessionsIn(
+export function sessionsIn(
     model: ReadModel,
     period: StatsPeriod,
 ): ReadingSessionRow[] {

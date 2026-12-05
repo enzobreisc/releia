@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enums\ReadingStatus;
 use App\Models\Reading;
 use App\Models\ReadingSession;
-use App\Models\Setting;
 use App\Support\StatsPeriod;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
@@ -21,6 +20,11 @@ use Illuminate\Support\Collection;
  */
 class StatsService
 {
+    /** The history view compares years, so it needs activity in at least two of them. */
+    public const MIN_HISTORY_YEARS = 2;
+
+    public function __construct(private readonly GoalService $goals) {}
+
     public function period(?int $year): StatsPeriod
     {
         if ($year !== null) {
@@ -67,17 +71,26 @@ class StatsService
     }
 
     /**
-     * @return list<array{key: string, count: int}>
+     * Books and pages for each bucket of the period: a year for the history, a month otherwise.
+     * Pages follow the indicators: session pages by their day, plus the pages of books finished
+     * without sessions by their finish day. Empty buckets are kept.
+     *
+     * @return list<array{key: string, books: int, pages: int}>
      */
-    public function booksPerBucket(StatsPeriod $period): array
+    public function bucketTotals(StatsPeriod $period): array
     {
         $format = $period->history ? '%Y' : '%Y-%m';
-
-        $counts = $this->concluded($period)
-            ->selectRaw("strftime('{$format}', readings.finished_at) AS bucket, COUNT(*) AS total")
+        $books = $this->concluded($period)
+            ->selectRaw('strftime(?, readings.finished_at) AS bucket, COUNT(*) AS total', [$format])
             ->groupBy('bucket')
             ->toBase()
             ->pluck('total', 'bucket');
+
+        $pages = $this->sessionPagesByBucket($period, $format);
+
+        foreach ($this->fallbackPagesByBucket($period, $format) as $bucket => $total) {
+            $pages[$bucket] = ($pages[$bucket] ?? 0) + $total;
+        }
 
         $keys = $period->history
             ? array_map(fn (int $year) => (string) $year, range($period->start->year, $period->end->year))
@@ -85,16 +98,17 @@ class StatsService
 
         return array_map(fn (string $key) => [
             'key' => $key,
-            'count' => (int) ($counts[$key] ?? 0),
+            'books' => (int) ($books[$key] ?? 0),
+            'pages' => (int) ($pages[$key] ?? 0),
         ], $keys);
     }
 
     /**
-     * Most read genres by finished-book count. Ties are sorted alphabetically.
+     * Genres by finished-book count, most read first. Ties are sorted alphabetically.
      *
      * @return list<array{label: string, count: int}>
      */
-    public function genres(StatsPeriod $period, int $limit = 6): array
+    public function genres(StatsPeriod $period): array
     {
         $rows = $this->concluded($period)
             ->join('books', 'books.id', '=', 'readings.book_id')
@@ -103,19 +117,28 @@ class StatsService
             ->groupBy('books.genre')
             ->orderByDesc('total')
             ->orderBy('label')
-            ->limit($limit)
             ->toBase()
             ->get();
 
         return $this->labelCounts($rows);
     }
 
+    /** Distinct authors of the finished readings of the period. */
+    public function authorTotal(StatsPeriod $period): int
+    {
+        return (int) $this->concluded($period)
+            ->join('books', 'books.id', '=', 'readings.book_id')
+            ->join('author_book', 'author_book.book_id', '=', 'books.id')
+            ->distinct()
+            ->count('author_book.author_id');
+    }
+
     /**
-     * Most read authors. A book with two authors counts for both of them.
+     * The most read author. A book with two authors counts for both of them; ties are sorted alphabetically.
      *
-     * @return list<array{label: string, count: int}>
+     * @return array{label: string, count: int}|null
      */
-    public function authors(StatsPeriod $period, int $limit = 6): array
+    public function topAuthor(StatsPeriod $period): ?array
     {
         $rows = $this->concluded($period)
             ->join('books', 'books.id', '=', 'readings.book_id')
@@ -125,11 +148,11 @@ class StatsService
             ->groupBy('authors.id', 'authors.name')
             ->orderByDesc('total')
             ->orderBy('label')
-            ->limit($limit)
+            ->limit(1)
             ->toBase()
             ->get();
 
-        return $this->labelCounts($rows);
+        return $this->labelCounts($rows)[0] ?? null;
     }
 
     /**
@@ -175,11 +198,11 @@ class StatsService
     }
 
     /**
-     * Streak of consecutive days with at least one session. The current streak ends on the
+     * Streaks of consecutive days with at least one session. The current streak ends on the
      * last day of the period that has already happened; if today has no reading yet, it still
-     * counts until yesterday.
+     * counts until yesterday. The longest run is the first one of its length.
      *
-     * @return array{current: int, longest: int}
+     * @return array{current: int, longest: int, longest_from: string|null, longest_to: string|null}
      */
     public function streaks(StatsPeriod $period): array
     {
@@ -192,13 +215,23 @@ class StatsService
             ->all();
 
         $longest = 0;
+        $longestFrom = null;
+        $longestTo = null;
         $run = 0;
+        $runStart = null;
         $previous = null;
 
         foreach ($days as $day) {
             $consecutive = $previous !== null && Carbon::parse($previous)->addDay()->toDateString() === $day;
+            $runStart = $consecutive ? $runStart : $day;
             $run = $consecutive ? $run + 1 : 1;
-            $longest = max($longest, $run);
+
+            if ($run > $longest) {
+                $longest = $run;
+                $longestFrom = $runStart;
+                $longestTo = $day;
+            }
+
             $previous = $day;
         }
 
@@ -216,7 +249,12 @@ class StatsService
             $cursor = $cursor->subDay();
         }
 
-        return ['current' => $current, 'longest' => $longest];
+        return [
+            'current' => $current,
+            'longest' => $longest,
+            'longest_from' => $longestFrom,
+            'longest_to' => $longestTo,
+        ];
     }
 
     /**
@@ -278,11 +316,10 @@ class StatsService
         }
 
         $books = $this->concluded($period)->count();
-        $goal = Setting::get('yearly_goal');
 
         return [
             'projection' => (int) round($books / $period->elapsedDays() * $period->daysInYear()),
-            'goal' => $goal === null ? null : (int) $goal,
+            'goal' => $this->goals->yearly(),
             'books' => $books,
         ];
     }
@@ -307,7 +344,7 @@ class StatsService
     }
 
     /**
-     * @return array{indicators: array<string, mixed>, genre: array{label: string, count: int}|null, author: array{label: string, count: int}|null, extremes: array{fastest: Reading|null, longest: Reading|null}, best_month: array{month: string, count: int}|null, streak: array{current: int, longest: int}, top: Collection<int, Reading>, rereads: list<string>}
+     * @return array{indicators: array<string, mixed>, genre: array{label: string, count: int}|null, extremes: array{fastest: Reading|null, longest: Reading|null}, best_month: array{month: string, count: int}|null, streak: array{current: int, longest: int, longest_from: string|null, longest_to: string|null}, top: Collection<int, Reading>, rereads: list<string>}
      */
     public function wrapped(int $year): array
     {
@@ -315,8 +352,7 @@ class StatsService
 
         return [
             'indicators' => $this->indicators($period),
-            'genre' => $this->genres($period, 1)[0] ?? null,
-            'author' => $this->authors($period, 1)[0] ?? null,
+            'genre' => $this->genres($period)[0] ?? null,
             'extremes' => $this->extremes($period),
             'best_month' => $this->bestMonth($period),
             'streak' => $this->streaks($period),
@@ -350,6 +386,36 @@ class StatsService
             'readings.finished_at',
             $period,
         );
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function sessionPagesByBucket(StatsPeriod $period, string $format): array
+    {
+        return $this->inPeriod(ReadingSession::query(), 'read_on', $period)
+            ->selectRaw('strftime(?, read_on) AS bucket, SUM(MAX(page_to - page_from + 1, 0)) AS total', [$format])
+            ->groupBy('bucket')
+            ->toBase()
+            ->pluck('total', 'bucket')
+            ->map(fn ($total) => (int) $total)
+            ->all();
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function fallbackPagesByBucket(StatsPeriod $period, string $format): array
+    {
+        return $this->concluded($period)
+            ->whereDoesntHave('sessions')
+            ->join('books', 'books.id', '=', 'readings.book_id')
+            ->selectRaw('strftime(?, readings.finished_at) AS bucket, SUM(books.pages) AS total', [$format])
+            ->groupBy('bucket')
+            ->toBase()
+            ->pluck('total', 'bucket')
+            ->map(fn ($total) => (int) $total)
+            ->all();
     }
 
     private function sessionPages(StatsPeriod $period): int

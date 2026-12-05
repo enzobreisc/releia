@@ -1,8 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useTranslation } from '@/hooks/use-translation';
+import { ALL_PERIOD } from '@/lib/stats';
 import { index as statsIndex } from '@/routes/stats';
-
-const ALL_PERIOD = 'all';
 
 export function useStatsPeriod(years: number[]) {
     const { t } = useTranslation();

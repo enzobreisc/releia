@@ -8,6 +8,14 @@ final class InputLimits
 
     public const BIO = 160;
 
+    public const YEARLY_GOAL_MIN = 1;
+
+    public const YEARLY_GOAL_MAX = 999;
+
+    public const DAILY_GOAL_MIN = 1;
+
+    public const DAILY_GOAL_MAX = 2000;
+
     public const API_KEY_MIN = 20;
 
     public const API_KEY_MAX = 200;

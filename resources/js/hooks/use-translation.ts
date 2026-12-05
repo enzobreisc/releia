@@ -13,6 +13,7 @@ import {
     monthYear,
     ordinal,
     plural,
+    pluralWord,
     shortDate,
     translate,
     translateText,
@@ -33,6 +34,11 @@ export function useTranslation() {
             ordinal(locale, number, gender),
         plural: (count: number, one: TranslationKey, many: TranslationKey) =>
             plural(locale, languageTag, count, one, many),
+        pluralWord: (
+            count: number,
+            one: TranslationKey,
+            many: TranslationKey,
+        ) => pluralWord(locale, count, one, many),
         number: (value: number, maximumFractionDigits?: number) =>
             formatNumber(languageTag, value, maximumFractionDigits),
         decimal: (value: number, fractionDigits: number) =>

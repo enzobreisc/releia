@@ -7,7 +7,6 @@ use App\Http\Presenters\BookPresenter;
 use App\Http\Presenters\ReadingPresenter;
 use App\Models\QueueItem;
 use App\Models\Reading;
-use App\Models\Setting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -19,6 +18,7 @@ class DashboardService
     public function __construct(
         private readonly ReadingService $readings,
         private readonly ReadingActivity $activity,
+        private readonly GoalService $goals,
     ) {}
 
     /**
@@ -72,11 +72,9 @@ class DashboardService
         $daysPassed = $today->dayOfYear;
         $daysInYear = $today->copy()->endOfYear()->dayOfYear;
 
-        $goal = Setting::get('yearly_goal');
-
         return [
             'year' => $year,
-            'goal' => is_int($goal) ? $goal : null,
+            'goal' => $this->goals->yearly(),
             'finished' => $finished,
             'projected' => (int) round($finished / $daysPassed * $daysInYear),
         ];
@@ -84,9 +82,7 @@ class DashboardService
 
     public function dailyGoal(): ?int
     {
-        $goal = Setting::get('daily_goal');
-
-        return is_int($goal) ? $goal : null;
+        return $this->goals->daily();
     }
 
     /**

@@ -24,7 +24,14 @@ export type CalendarDay = {
 
 export type MonthlyBar = {
     label: string;
-    count: number;
+    name: string;
+    books: number;
+    pages: number;
+};
+
+export type AuthorsSummary = {
+    total: number;
+    leader: NamedCount | null;
 };
 
 export type Indicators = {
@@ -41,6 +48,14 @@ export type Indicators = {
 export type Streak = {
     current: number;
     longest: number;
+    longest_from: string | null;
+    longest_to: string | null;
+};
+
+export type WrappedStreak = {
+    length: number;
+    from: string | null;
+    to: string | null;
 };
 
 export type Forecast = {

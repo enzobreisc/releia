@@ -13,7 +13,7 @@ export const PINS_SETTING = 'pinned_books';
 export const READER_SETTING = 'reader';
 export const MAX_PINS = 6;
 
-const ACTIVITY_LIMIT = 8;
+const ACTIVITY_LIMIT = 5;
 
 export type ReaderDetails = { name: string | null; bio: string | null };
 
@@ -33,7 +33,14 @@ export type ActivityEvent =
           pages: number;
       }
     | {
-          type: 'added' | 'reread';
+          type: 'added';
+          book_id: number | null;
+          title: string | null;
+          date: string;
+          count: number;
+      }
+    | {
+          type: 'reread';
           book_id: number;
           title: string;
           date: string;
@@ -95,39 +102,59 @@ function finishedEvents(model: ReadModel): ActivityEvent[] {
         });
 }
 
+type SessionDay = { book_id: number; date: string; pages: number };
+
+/** Sessions of one book on one day are summed, newest day first, then the higher book id. */
+function sessionDays(model: ReadModel): SessionDay[] {
+    const days = new Map<string, SessionDay>();
+
+    for (const session of model.state.tables.reading_sessions) {
+        const bookId = readingOf(model, session.reading_id).book_id;
+        const date = dayOf(session.read_on);
+        const key = `${bookId}|${date}`;
+        const day = days.get(key) ?? { book_id: bookId, date, pages: 0 };
+
+        days.set(key, { ...day, pages: day.pages + sessionPagesOf(session) });
+    }
+
+    return [...days.values()].sort(
+        (left, right) =>
+            compareText(right.date, left.date) || right.book_id - left.book_id,
+    );
+}
+
 function sessionEvents(model: ReadModel): ActivityEvent[] {
-    return [...model.state.tables.reading_sessions]
-        .sort(
-            (left, right) =>
-                compareText(right.read_on, left.read_on) || right.id - left.id,
-        )
+    return sessionDays(model)
         .slice(0, ACTIVITY_LIMIT)
-        .map((session): ActivityEvent => {
-            const book = bookOf(
-                model,
-                readingOf(model, session.reading_id).book_id,
-            );
+        .map((day): ActivityEvent => {
+            const book = bookOf(model, day.book_id);
 
             return {
                 type: 'session',
                 book_id: book.id,
                 title: book.title,
-                date: dayOf(session.read_on),
-                pages: sessionPagesOf(session),
+                date: day.date,
+                pages: day.pages,
             };
         });
 }
 
-/** The first reading of a book is "added"; the readings after it are rereads. */
-function addedEvents(model: ReadModel): ActivityEvent[] {
+type ReadingEntry = {
+    book_id: number;
+    title: string;
+    day: string;
+    isFirst: boolean;
+};
+
+/** Every reading, newest first; the first reading of a book is the one that adds it. */
+function readingEntries(model: ReadModel): ReadingEntry[] {
     return [...model.state.tables.readings]
         .sort(
             (left, right) =>
                 compareText(right.created_at, left.created_at) ||
                 right.id - left.id,
         )
-        .slice(0, ACTIVITY_LIMIT)
-        .map((reading): ActivityEvent => {
+        .map((reading) => {
             const book = bookOf(model, reading.book_id);
             const firstId = Math.min(
                 ...readingsOfBook(model, reading.book_id).map(
@@ -136,23 +163,62 @@ function addedEvents(model: ReadModel): ActivityEvent[] {
             );
 
             return {
-                type: firstId === reading.id ? 'added' : 'reread',
                 book_id: book.id,
                 title: book.title,
-                date: dayOf(reading.created_at),
+                day: dayOf(reading.created_at),
+                isFirst: firstId === reading.id,
             };
         });
 }
 
+/** Books added on the same day form one event; the book is given only when the day has one. */
+function addedEvents(entries: readonly ReadingEntry[]): ActivityEvent[] {
+    const days = new Map<string, ReadingEntry[]>();
+
+    for (const entry of entries.filter((reading) => reading.isFirst)) {
+        days.set(entry.day, [...(days.get(entry.day) ?? []), entry]);
+    }
+
+    return [...days.entries()]
+        .slice(0, ACTIVITY_LIMIT)
+        .map(([date, added]): ActivityEvent => {
+            const single = added.length === 1 ? added[0] : undefined;
+
+            return {
+                type: 'added',
+                book_id: single?.book_id ?? null,
+                title: single?.title ?? null,
+                date,
+                count: added.length,
+            };
+        });
+}
+
+function rereadEvents(entries: readonly ReadingEntry[]): ActivityEvent[] {
+    return entries
+        .filter((reading) => !reading.isFirst)
+        .slice(0, ACTIVITY_LIMIT)
+        .map((reading): ActivityEvent => ({
+            type: 'reread',
+            book_id: reading.book_id,
+            title: reading.title,
+            date: reading.day,
+        }));
+}
+
 /**
- * The latest finished readings, sessions and added books, newest day first. Each kind is
- * cut to the limit before the three lists are merged, as ProfileService does.
+ * The newest finished readings, sessions, rereads and added books, newest day first. Each kind
+ * is cut to the limit before the merge, as ProfileService does; on a tie the merge keeps the
+ * order finished, session, reread, added.
  */
 export function recentActivity(model: ReadModel): ActivityEvent[] {
+    const entries = readingEntries(model);
+
     return [
         ...finishedEvents(model),
         ...sessionEvents(model),
-        ...addedEvents(model),
+        ...rereadEvents(entries),
+        ...addedEvents(entries),
     ]
         .sort((left, right) => compareText(right.date, left.date))
         .slice(0, ACTIVITY_LIMIT);

@@ -48,12 +48,6 @@ export const emptyForm: BookForm = {
     undated: false,
 };
 
-export const SOURCE_NAMES: Record<string, string> = {
-    open_library: 'Open Library',
-    google_books: 'Google Books',
-    brasil_api: 'BrasilAPI',
-};
-
 export function toForm(candidate: Candidate): BookDetails {
     return {
         title: candidate.title,

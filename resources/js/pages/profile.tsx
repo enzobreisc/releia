@@ -1,37 +1,28 @@
-import { Head } from '@inertiajs/react';
+import { PageHeader } from '@/components/page-header';
 import { ActivitySection } from '@/components/profile/activity-section';
-import { PinnedSection } from '@/components/profile/pinned-section';
-import { ReaderCard } from '@/components/profile/reader-card';
-import { ReadingCalendar } from '@/components/profile/reading-calendar';
+import { ProfileSettings } from '@/components/profile/profile-settings';
+import { ReaderMonogram } from '@/components/profile/reader-monogram';
 import type {
     ActivityItem,
-    GenreCount,
     GoogleBooksKeyStatus,
-    PinOption,
     PinnedBook,
+    PinOption,
+    ProfileGoals,
     Reader,
-    ReaderTotals,
 } from '@/components/profile/types';
-import { YearShelf } from '@/components/profile/year-shelf';
+import { useProfileForm } from '@/hooks/use-profile-form';
 import { useTranslation } from '@/hooks/use-translation';
-import type { CalendarDay, Option, SpineBook } from '@/types';
+import type { Option } from '@/types';
 
 type ProfileProps = {
     reader: Reader;
     locales: Option[];
     google_books_key: GoogleBooksKeyStatus;
     since: string;
-    totals: ReaderTotals;
-    genres: GenreCount[];
-    avatar: number[];
+    goals: ProfileGoals;
     pinned: PinnedBook[];
     pin_options: PinOption[];
     pin_limit: number;
-    year_books: SpineBook[];
-    year: number;
-    years: number[];
-    calendar: CalendarDay[];
-    year_summary: { reading_days: number; longest_streak: number };
     activity: ActivityItem[];
 };
 
@@ -40,52 +31,44 @@ export default function Profile({
     locales,
     google_books_key,
     since,
-    totals,
-    genres,
-    avatar,
+    goals,
     pinned,
     pin_options,
     pin_limit,
-    year_books,
-    year,
-    years,
-    calendar,
-    year_summary,
     activity,
 }: ProfileProps) {
-    const { t } = useTranslation();
+    const { t, locale, monthYear } = useTranslation();
+    const editor = useProfileForm({ reader, goals, locale });
 
     return (
-        <>
-            <Head title={t('Perfil')} />
-
-            <div className="flex flex-wrap items-start gap-8">
-                <ReaderCard
-                    reader={reader}
-                    locales={locales}
-                    googleBooksKey={google_books_key}
-                    since={since}
-                    totals={totals}
-                    genres={genres}
-                    avatar={avatar}
+        <div className="flex flex-col gap-8">
+            <div className="flex items-center gap-5">
+                <ReaderMonogram name={reader.name} />
+                <PageHeader
+                    title={reader.name ?? t('Seu perfil')}
+                    headTitle={t('Perfil')}
+                    label={t('Seu histórico')}
+                    description={t('Lendo desde :date', {
+                        date: monthYear(`${since}-01`),
+                    })}
                 />
+            </div>
 
-                <div className="flex min-w-0 flex-[3_1_520px] flex-col gap-8">
-                    <PinnedSection
+            <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
+                <div className="w-full lg:w-150 lg:shrink-0">
+                    <ProfileSettings
+                        editor={editor}
+                        locales={locales}
+                        googleBooksKey={google_books_key}
                         pinned={pinned}
-                        options={pin_options}
-                        limit={pin_limit}
+                        pinOptions={pin_options}
+                        pinLimit={pin_limit}
                     />
-                    <YearShelf books={year_books} year={year} />
-                    <ReadingCalendar
-                        calendar={calendar}
-                        year={year}
-                        years={years}
-                        summary={year_summary}
-                    />
+                </div>
+                <div className="min-w-0 flex-1">
                     <ActivitySection activity={activity} />
                 </div>
             </div>
-        </>
+        </div>
     );
 }

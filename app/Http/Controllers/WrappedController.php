@@ -20,6 +20,7 @@ class WrappedController extends Controller
 
         $wrapped = $this->stats->wrapped($year);
         $best = $wrapped['best_month'];
+        $streak = $wrapped['streak'];
 
         return Inertia::render('wrapped', [
             'year' => $year,
@@ -27,16 +28,20 @@ class WrappedController extends Controller
             'summary' => [
                 'books_read' => $wrapped['indicators']['books_read'],
                 'pages_read' => $wrapped['indicators']['pages_read'],
+                'pages_per_day' => $wrapped['indicators']['pages_per_day'],
             ],
             'genre' => $wrapped['genre'],
-            'author' => $wrapped['author'],
             'fastest' => StatsPresenter::reading($wrapped['extremes']['fastest']),
             'longest' => StatsPresenter::reading($wrapped['extremes']['longest']),
             'best_month' => $best === null ? null : [
                 'label' => StatsPresenter::monthName($best['month']),
                 'count' => $best['count'],
             ],
-            'streak' => $wrapped['streak']['longest'],
+            'streak' => [
+                'length' => $streak['longest'],
+                'from' => $streak['longest_from'],
+                'to' => $streak['longest_to'],
+            ],
             'top' => $wrapped['top']->map(fn ($reading) => StatsPresenter::reading($reading))->values(),
             'rereads' => $wrapped['rereads'],
         ]);

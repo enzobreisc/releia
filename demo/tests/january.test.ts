@@ -76,14 +76,11 @@ describe('a visit on the first January 5 after the export', () => {
         const home = pageProps(sendRequest({ url: '/' }));
         const stats = pageProps(sendRequest({ url: '/stats' }));
         const wrapped = pageProps(sendRequest({ url: '/wrapped' }));
-        const profile = pageProps(sendRequest({ url: '/profile' }));
 
         expect(home.goal).toMatchObject({ year: newYear, finished: 0 });
         expect(stats.selected).toBe(String(PREVIOUS_YEAR));
         expect(wrapped.year).toBe(PREVIOUS_YEAR);
         expect(wrapped.summary).toMatchObject({ books_read: 8 });
-        expect(profile.year).toBe(PREVIOUS_YEAR);
-        expect(profile.year_books).toHaveLength(8);
     });
 
     it('still shows the new year when the visitor selects it', () => {
@@ -94,15 +91,10 @@ describe('a visit on the first January 5 after the export', () => {
         const wrapped = pageProps(
             sendRequest({ url: `/wrapped?year=${newYear}` }),
         );
-        const profile = pageProps(
-            sendRequest({ url: `/profile?year=${newYear}` }),
-        );
 
         expect(stats.selected).toBe(String(newYear));
         expect(wrapped.year).toBe(newYear);
         expect(wrapped.summary).toMatchObject({ books_read: 0 });
-        expect(profile.year).toBe(newYear);
-        expect(profile.year_books).toEqual([]);
     });
 
     it('still has last year finished books one selection away', () => {
@@ -111,11 +103,7 @@ describe('a visit on the first January 5 after the export', () => {
         const wrapped = pageProps(
             sendRequest({ url: `/wrapped?year=${PREVIOUS_YEAR}` }),
         );
-        const profile = pageProps(
-            sendRequest({ url: `/profile?year=${PREVIOUS_YEAR}` }),
-        );
 
         expect(wrapped.summary).toMatchObject({ books_read: 8 });
-        expect(profile.year_books).toHaveLength(8);
     });
 });

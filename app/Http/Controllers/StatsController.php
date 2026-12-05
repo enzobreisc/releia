@@ -17,7 +17,7 @@ class StatsController extends Controller
     {
         $years = $this->stats->years();
         $requested = $request->string('year')->toString();
-        $history = $requested === 'all';
+        $history = $requested === 'all' && count($years) >= StatsService::MIN_HISTORY_YEARS;
         $year = in_array((int) $requested, $years, true) ? (int) $requested : $years[0];
 
         $period = $history ? $this->stats->period(null) : StatsPeriod::year($year);
@@ -28,12 +28,16 @@ class StatsController extends Controller
             'indicators' => $this->stats->indicators($period),
             'monthly' => array_map(fn (array $bucket) => [
                 'label' => StatsPresenter::bucketLabel($bucket['key'], $history),
-                'count' => $bucket['count'],
-            ], $this->stats->booksPerBucket($period)),
+                'name' => StatsPresenter::bucketName($bucket['key'], $history),
+                'books' => $bucket['books'],
+                'pages' => $bucket['pages'],
+            ], $this->stats->bucketTotals($period)),
             'genres' => $this->stats->genres($period),
-            'authors' => $this->stats->authors($period),
+            'authors' => [
+                'total' => $this->stats->authorTotal($period),
+                'leader' => $this->stats->topAuthor($period),
+            ],
             'extremes' => $this->extremes($period),
-            'best_month' => $this->bestMonth($period),
             'streak' => $this->stats->streaks($period),
             'calendar' => $this->stats->heatmap($history ? StatsPeriod::lastDays(365) : $period),
             'forecast' => $this->stats->forecast($period),
@@ -48,17 +52,6 @@ class StatsController extends Controller
         return [
             'fastest' => StatsPresenter::reading($extremes['fastest']),
             'longest' => StatsPresenter::reading($extremes['longest']),
-        ];
-    }
-
-    /** @return array{label: string, count: int}|null */
-    private function bestMonth(StatsPeriod $period): ?array
-    {
-        $best = $this->stats->bestMonth($period);
-
-        return $best === null ? null : [
-            'label' => StatsPresenter::monthName($best['month']),
-            'count' => $best['count'],
         ];
     }
 }

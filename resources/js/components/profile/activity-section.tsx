@@ -1,44 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { cardClass } from '@/components/card';
 import { SectionTitle } from '@/components/page-header';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
 import { show as bookShow } from '@/routes/books';
+import { index as statsIndex } from '@/routes/stats';
 import type { ActivityItem } from './types';
 
-type Translator = ReturnType<typeof useTranslation>;
-
-const ACTIVITY_DOT_CLASSES: Record<ActivityItem['type'], string> = {
-    finished: 'bg-text',
-    session: 'bg-accent',
-    added: 'bg-muted',
-    reread: 'bg-accent',
-};
-
-function describe(item: ActivityItem, { t, plural }: Translator) {
-    switch (item.type) {
-        case 'finished':
-            return {
-                verb: t('Terminou'),
-                extra: item.rating
-                    ? ` · ${t('nota :rating', { rating: item.rating })}`
-                    : '',
-            };
-        case 'session':
-            return {
-                verb: t('Leu'),
-                extra: ` · +${plural(item.pages, 'pág', 'págs')}`,
-            };
-        case 'added':
-            return { verb: t('Adicionou'), extra: ` ${t('à biblioteca')}` };
-        case 'reread':
-            return { verb: t('Começou a reler'), extra: '' };
-    }
-}
-
 export function ActivitySection({ activity }: { activity: ActivityItem[] }) {
-    const translator = useTranslation();
-    const { t, shortDate } = translator;
+    const { t, shortDate } = useTranslation();
 
     return (
         <section
@@ -51,40 +19,88 @@ export function ActivitySection({ activity }: { activity: ActivityItem[] }) {
                     {t('Nenhuma atividade ainda.')}
                 </p>
             ) : (
-                <ol className={cardClass('flex flex-col overflow-hidden')}>
-                    {activity.map((item, index) => {
-                        const { verb, extra } = describe(item, translator);
-
-                        return (
-                            <li
-                                key={`${item.type}-${item.date}-${index}`}
-                                className="flex items-center gap-3.5 border-b border-border px-4.5 py-3.5 last:border-b-0"
+                <ol className="flex flex-col">
+                    {activity.map((item, index) => (
+                        <li
+                            key={`${item.type}-${item.date}-${index}`}
+                            className="flex flex-col gap-1.5 border-b border-border py-3.5 first:pt-0 last:border-b-0"
+                        >
+                            <time
+                                dateTime={item.date}
+                                className="font-mono text-label text-muted"
                             >
-                                <span
-                                    aria-hidden="true"
-                                    className={cn(
-                                        'size-2 shrink-0 rounded-full',
-                                        ACTIVITY_DOT_CLASSES[item.type],
-                                    )}
-                                />
-                                <span className="min-w-0 flex-1 text-body font-medium text-secondary">
-                                    {verb}{' '}
-                                    <Link
-                                        href={bookShow.url(item.book_id)}
-                                        className="font-extrabold text-text hover:underline"
-                                    >
-                                        {item.title}
-                                    </Link>
-                                    {extra}
-                                </span>
-                                <span className="shrink-0 font-mono text-label text-muted">
-                                    {shortDate(item.date)}
-                                </span>
-                            </li>
-                        );
-                    })}
+                                {shortDate(item.date)}
+                            </time>
+                            <p className="text-body font-medium break-words text-secondary">
+                                <ActivitySentence item={item} />
+                            </p>
+                        </li>
+                    ))}
                 </ol>
             )}
+            <Link
+                href={statsIndex.url()}
+                className="self-start text-caption font-bold text-link hover:underline"
+            >
+                {t('Ver as estatísticas')}
+            </Link>
         </section>
+    );
+}
+
+function ActivitySentence({ item }: { item: ActivityItem }) {
+    const { t, plural, number } = useTranslation();
+
+    switch (item.type) {
+        case 'finished':
+            return (
+                <>
+                    {t('Terminou')}{' '}
+                    <BookLink bookId={item.book_id} title={item.title} />
+                    {item.rating !== null &&
+                        ` · ${t('nota :rating', { rating: item.rating })}`}
+                </>
+            );
+        case 'session':
+            return (
+                <>
+                    {t('Leu :pages de', {
+                        pages: plural(item.pages, 'página', 'páginas'),
+                    })}{' '}
+                    <BookLink bookId={item.book_id} title={item.title} />
+                </>
+            );
+        case 'added':
+            if (item.book_id === null || item.title === null) {
+                return t('Adicionou :count livros à biblioteca', {
+                    count: number(item.count),
+                });
+            }
+
+            return (
+                <>
+                    {t('Adicionou')}{' '}
+                    <BookLink bookId={item.book_id} title={item.title} />{' '}
+                    {t('à biblioteca')}
+                </>
+            );
+        case 'reread':
+            return (
+                <>
+                    {t('Começou a reler')}{' '}
+                    <BookLink bookId={item.book_id} title={item.title} />
+                </>
+            );
+    }
+}
+
+function BookLink({ bookId, title }: { bookId: number; title: string }) {
+    return (
+        <Link
+            href={bookShow.url(bookId)}
+            className="font-extrabold text-text hover:underline"
+        >
+            {title}
+        </Link>
     );
 }

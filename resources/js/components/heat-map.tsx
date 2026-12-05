@@ -199,16 +199,15 @@ export function HeatMap({
                 ))}
             </div>
             <div className="flex min-h-5 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-caption">
-                <span className={active ? 'text-text' : 'text-faint'}>
-                    {active
-                        ? active.pages > 0
+                <span className="text-text">
+                    {active &&
+                        (active.pages > 0
                             ? dayTitle(active)
-                            : `${formatDate(active.date)} · ${t('sem leitura')}`
-                        : t('passe o mouse sobre um dia')}
+                            : `${formatDate(active.date)} · ${t('sem leitura')}`)}
                 </span>
                 {showLegend && (
-                    <span className="flex items-center gap-1.5 text-muted">
-                        {t('menos')}
+                    <span className="ml-auto flex items-center gap-1.5 text-muted">
+                        {t('sem leitura')}
                         {[0, 1, 2, 3, 4].map((level) => (
                             <span
                                 key={level}
@@ -219,15 +218,10 @@ export function HeatMap({
                                 )}
                             />
                         ))}
-                        {t('mais')}
+                        {t('71+ págs por dia')}
                     </span>
                 )}
             </div>
-            {showLegend && (
-                <p className="font-mono text-label text-faint">
-                    {t('1–20 · 21–40 · 41–70 · 71+ páginas por dia')}
-                </p>
-            )}
         </div>
     );
 }

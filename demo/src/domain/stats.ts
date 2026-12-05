@@ -87,15 +87,29 @@ export function indicators(model: ReadModel, period: StatsPeriod): Indicators {
     };
 }
 
-/** Length of the longest run of consecutive days in a sorted list. */
-function longestRun(days: readonly string[]): number {
-    let longest = 0;
+type LongestRun = Pick<Streak, 'longest' | 'longest_from' | 'longest_to'>;
+
+/** The longest run of consecutive days in a sorted list; a tie keeps the first run. */
+function longestRun(days: readonly string[]): LongestRun {
+    let longest: LongestRun = {
+        longest: 0,
+        longest_from: null,
+        longest_to: null,
+    };
     let run = 0;
+    let runStart: string | null = null;
     let previous: string | null = null;
 
     for (const day of days) {
-        run = previous !== null && addDays(previous, 1) === day ? run + 1 : 1;
-        longest = Math.max(longest, run);
+        const consecutive = previous !== null && addDays(previous, 1) === day;
+
+        runStart = consecutive ? runStart : day;
+        run = consecutive ? run + 1 : 1;
+
+        if (run > longest.longest) {
+            longest = { longest: run, longest_from: runStart, longest_to: day };
+        }
+
         previous = day;
     }
 
@@ -107,7 +121,7 @@ export function streaks(model: ReadModel, period: StatsPeriod): Streak {
 
     return {
         current: streakLength(days, period.lastDay),
-        longest: longestRun(days),
+        ...longestRun(days),
     };
 }
 

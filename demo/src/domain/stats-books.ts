@@ -3,8 +3,10 @@ import type { BookRow, ReadingRow } from '../state/types';
 import { compareText } from '../support/collections';
 import { dayOf, yearOf } from '../support/day';
 import { authorsOf, bookOf, readingsOfBook } from './books';
+import { sessionsOf } from './readings';
 import type { ReadModel } from './read-model';
 import { containsDay, type StatsPeriod } from './stats-period';
+import { sessionPagesOf, sessionsIn } from './stats-sessions';
 
 const MS_PER_DAY = 86_400_000;
 const YEAR_KEY_LENGTH = 4;
@@ -14,7 +16,7 @@ const DEFAULT_TOP_LIMIT = 5;
 
 export type ConcludedReading = ReadingRow & { finished_at: string };
 export type ConcludedSpan = ConcludedReading & { started_at: string };
-type BucketCount = { key: string; count: number };
+export type BucketTotal = { key: string; books: number; pages: number };
 type MonthCount = { month: string; count: number };
 
 type Labelled = { key: string | number; label: string };
@@ -84,10 +86,10 @@ function rankedCounts(
     return [...groups.values()].sort(byCountThenLabel).slice(0, limit);
 }
 
+/** Every genre of the period, most read first. */
 export function genreCounts(
     model: ReadModel,
     period: StatsPeriod,
-    limit: number,
 ): NamedCount[] {
     const labels = concludedReadings(model, period).flatMap((reading) => {
         const genre = bookOf(model, reading.book_id).genre;
@@ -95,7 +97,16 @@ export function genreCounts(
         return genre === null ? [] : [{ key: genre, label: genre }];
     });
 
-    return rankedCounts(labels, limit);
+    return rankedCounts(labels, Number.POSITIVE_INFINITY);
+}
+
+/** Distinct authors of the finished readings of the period. */
+export function authorTotal(model: ReadModel, period: StatsPeriod): number {
+    const authorIds = concludedReadings(model, period).flatMap((reading) =>
+        authorsOf(model, reading.book_id).map((author) => author.id),
+    );
+
+    return new Set(authorIds).size;
 }
 
 /** A book with two authors counts for both of them. */
@@ -118,23 +129,44 @@ function finishedKey(reading: ConcludedReading, length: number): string {
     return dayOf(reading.finished_at).slice(0, length);
 }
 
-/** Books per year for the history, per month otherwise; empty buckets are kept. */
-export function booksPerBucket(
+/**
+ * Books and pages per year for the history, per month otherwise; empty buckets are kept.
+ * Pages follow the indicators: session pages by their day, plus the pages of the books
+ * finished without sessions by their finish day.
+ */
+export function bucketTotals(
     model: ReadModel,
     period: StatsPeriod,
-): BucketCount[] {
+): BucketTotal[] {
     const keyLength = period.history ? YEAR_KEY_LENGTH : MONTH_KEY_LENGTH;
-    const counts = new Map<string, number>();
+    const books = new Map<string, number>();
+    const pages = new Map<string, number>();
+
+    const addPages = (key: string, count: number): void => {
+        pages.set(key, (pages.get(key) ?? 0) + count);
+    };
 
     for (const reading of concludedReadings(model, period)) {
         const key = finishedKey(reading, keyLength);
 
-        counts.set(key, (counts.get(key) ?? 0) + 1);
+        books.set(key, (books.get(key) ?? 0) + 1);
+
+        if (sessionsOf(model, reading.id).length === 0) {
+            addPages(key, pagesOf(model, reading));
+        }
+    }
+
+    for (const session of sessionsIn(model, period)) {
+        addPages(
+            dayOf(session.read_on).slice(0, keyLength),
+            sessionPagesOf(session),
+        );
     }
 
     return bucketKeys(period).map((key) => ({
         key,
-        count: counts.get(key) ?? 0,
+        books: books.get(key) ?? 0,
+        pages: pages.get(key) ?? 0,
     }));
 }
 

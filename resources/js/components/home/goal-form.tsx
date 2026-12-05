@@ -4,6 +4,12 @@ import { useId } from 'react';
 import { Dialog } from '@/components/dialog';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
+import {
+    DAILY_GOAL_MAX,
+    DAILY_GOAL_MIN,
+    YEARLY_GOAL_MAX,
+    YEARLY_GOAL_MIN,
+} from '@/lib/input-limits';
 import { update as updateGoal } from '@/routes/goal';
 
 export function GoalForm({
@@ -56,8 +62,8 @@ export function GoalForm({
                 >
                     <Input
                         type="number"
-                        min={1}
-                        max={999}
+                        min={YEARLY_GOAL_MIN}
+                        max={YEARLY_GOAL_MAX}
                         value={form.data.yearly_goal}
                         onChange={(event) =>
                             form.setData('yearly_goal', event.target.value)
@@ -70,8 +76,8 @@ export function GoalForm({
                 >
                     <Input
                         type="number"
-                        min={1}
-                        max={2000}
+                        min={DAILY_GOAL_MIN}
+                        max={DAILY_GOAL_MAX}
                         value={form.data.daily_goal}
                         onChange={(event) =>
                             form.setData('daily_goal', event.target.value)

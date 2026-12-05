@@ -1,4 +1,4 @@
-import { Segmented } from '@/components/form';
+import { Chip, Segmented } from '@/components/form';
 import { useStatsPeriod } from '@/hooks/use-stats-period';
 
 export function PeriodSelector({
@@ -10,7 +10,17 @@ export function PeriodSelector({
 }) {
     const { options, changePeriod } = useStatsPeriod(years);
 
+    if (years.length === 1) {
+        return <Chip>{years[0]}</Chip>;
+    }
+
     return (
-        <Segmented options={options} value={selected} onChange={changePeriod} />
+        <div className="max-w-full overflow-x-auto">
+            <Segmented
+                options={options}
+                value={selected}
+                onChange={changePeriod}
+            />
+        </div>
     );
 }

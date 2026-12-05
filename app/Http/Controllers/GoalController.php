@@ -3,18 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateGoalRequest;
-use App\Models\Setting;
+use App\Services\GoalService;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 
 class GoalController extends Controller
 {
-    public function update(UpdateGoalRequest $request): RedirectResponse
+    public function update(UpdateGoalRequest $request, GoalService $goals): RedirectResponse
     {
-        Setting::put('yearly_goal', $request->integer('yearly_goal'));
-        Setting::put('daily_goal', $request->filled('daily_goal') ? $request->integer('daily_goal') : null);
+        $yearly = $request->integer('yearly_goal');
 
-        Toast::success(__('Meta salva'), __(':count livros em :year', ['count' => $request->integer('yearly_goal'), 'year' => now()->year]));
+        $goals->save($yearly, $request->dailyGoal());
+
+        Toast::success(__('Meta salva'), __(':count livros em :year', ['count' => $yearly, 'year' => now()->year]));
 
         return back();
     }

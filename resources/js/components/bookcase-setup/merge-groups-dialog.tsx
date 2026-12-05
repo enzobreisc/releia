@@ -4,11 +4,11 @@ import { GroupChip } from '@/components/bookcase-setup/group-chip';
 import { Dialog } from '@/components/dialog';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
+import { NAME_MAX_LENGTH } from '@/lib/input-limits';
 import { MERGED_NAME_SEPARATOR } from '@/lib/shelf/setup';
 import type { ShelfDraft } from '@/lib/shelf/setup';
 import type { ShelfGroup } from '@/types';
 
-const MAX_NAME_LENGTH = 60;
 const MIN_MERGED_GROUPS = 2;
 const MERGE_FORM_ID = 'merge-groups-form';
 
@@ -28,7 +28,7 @@ export function MergeGroupsDialog({
         .filter((group) => pickedKeys.includes(group.key))
         .map((group) => translateText(group.label))
         .join(MERGED_NAME_SEPARATOR)
-        .slice(0, MAX_NAME_LENGTH);
+        .slice(0, NAME_MAX_LENGTH);
 
     function toggle(key: string) {
         setPickedKeys((picked) =>
@@ -83,7 +83,7 @@ export function MergeGroupsDialog({
                 </div>
                 <Field label={t('Nome')}>
                     <Input
-                        maxLength={MAX_NAME_LENGTH}
+                        maxLength={NAME_MAX_LENGTH}
                         value={name}
                         placeholder={suggestedName}
                         onChange={(event) => setName(event.target.value)}

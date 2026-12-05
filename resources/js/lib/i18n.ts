@@ -68,6 +68,15 @@ export function translate(
     return translateText(locale, key, replacements);
 }
 
+export function pluralWord(
+    locale: Locale,
+    count: number,
+    one: TranslationKey,
+    many: TranslationKey,
+): string {
+    return translate(locale, count === 1 ? one : many);
+}
+
 export function plural(
     locale: Locale,
     languageTag: string,
@@ -75,7 +84,7 @@ export function plural(
     one: TranslationKey,
     many: TranslationKey,
 ): string {
-    return `${formatNumber(languageTag, count)} ${translate(locale, count === 1 ? one : many)}`;
+    return `${formatNumber(languageTag, count)} ${pluralWord(locale, count, one, many)}`;
 }
 
 /** "2º" or "2ª" (pt-BR, by grammatical gender) or "2nd" (en). */

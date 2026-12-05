@@ -1,10 +1,9 @@
-import type { NamedCount, ReadingRef } from '@/types';
+import type { NamedCount, ReadingRef, Streak, WrappedStreak } from '@/types';
 import { bookOf } from '../domain/books';
 import { indicators, streaks } from '../domain/stats';
 import { defaultYear } from '../domain/stats-year';
 import type { ReadModel } from '../domain/read-model';
 import {
-    authorCounts,
     fastestReading,
     genreCounts,
     longestReading,
@@ -25,16 +24,27 @@ const TOP_LIMIT = 5;
 type WrappedProps = {
     year: number;
     years: number[];
-    summary: { books_read: number; pages_read: number };
+    summary: {
+        books_read: number;
+        pages_read: number;
+        pages_per_day: number | null;
+    };
     genre: NamedCount | null;
-    author: NamedCount | null;
     fastest: ReadingRef | null;
     longest: ReadingRef | null;
     best_month: NamedCount | null;
-    streak: number;
+    streak: WrappedStreak;
     top: ReadingRef[];
     rereads: string[];
 };
+
+function longestStreakOf(streak: Streak): WrappedStreak {
+    return {
+        length: streak.longest,
+        from: streak.longest_from,
+        to: streak.longest_to,
+    };
+}
 
 /** Titles of the rereads, in the order they were finished. */
 function rereadTitles(model: ReadModel, period: StatsPeriod): string[] {
@@ -62,13 +72,13 @@ export function wrappedProps(
         summary: {
             books_read: totals.books_read,
             pages_read: totals.pages_read,
+            pages_per_day: totals.pages_per_day,
         },
-        genre: genreCounts(model, period, 1).at(0) ?? null,
-        author: authorCounts(model, period, 1).at(0) ?? null,
+        genre: genreCounts(model, period).at(0) ?? null,
         fastest: optionalReadingRef(model, fastestReading(model, period)),
         longest: optionalReadingRef(model, longestReading(model, period)),
         best_month: bestMonthCount(model, period),
-        streak: streaks(model, period).longest,
+        streak: longestStreakOf(streaks(model, period)),
         top: topRated(model, period, TOP_LIMIT).map((reading) =>
             readingRef(model, reading),
         ),

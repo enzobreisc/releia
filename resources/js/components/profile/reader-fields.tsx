@@ -1,24 +1,23 @@
-import { Button, Field, Input, Textarea } from '@/components/form';
+import { Field, Input, Textarea } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
-import type { ReaderEditor } from '@/hooks/use-reader-editor';
+import type { ProfileEditor } from '@/hooks/use-profile-form';
+import { NAME_MAX_LENGTH } from '@/lib/input-limits';
+import { SettingsGroup } from './settings-group';
 
-export function ReaderEditForm({
-    editor: { form, save, cancel },
-}: {
-    editor: ReaderEditor;
-}) {
+const BIO_MAX_LENGTH = 160;
+
+export function ReaderFields({ form }: { form: ProfileEditor['form'] }) {
     const { t } = useTranslation();
 
     return (
-        <form onSubmit={save} className="flex flex-col gap-3">
+        <SettingsGroup label={t('Perfil')}>
             <Field label={t('Nome')} error={form.errors.name}>
                 <Input
-                    autoFocus
                     value={form.data.name}
                     onChange={(event) =>
                         form.setData('name', event.target.value)
                     }
-                    maxLength={60}
+                    maxLength={NAME_MAX_LENGTH}
                 />
             </Field>
             <Field label={t('Sobre você')} error={form.errors.bio}>
@@ -28,23 +27,11 @@ export function ReaderEditForm({
                     onChange={(event) =>
                         form.setData('bio', event.target.value)
                     }
-                    maxLength={160}
+                    maxLength={BIO_MAX_LENGTH}
                     placeholder={t('O que você gosta de ler')}
                     className="min-h-0"
                 />
             </Field>
-            <div className="flex gap-2">
-                <Button type="submit" disabled={form.processing}>
-                    {t('Salvar')}
-                </Button>
-                <Button
-                    variant="secondary"
-                    onClick={cancel}
-                    className="bg-transparent"
-                >
-                    {t('Cancelar')}
-                </Button>
-            </div>
-        </form>
+        </SettingsGroup>
     );
 }

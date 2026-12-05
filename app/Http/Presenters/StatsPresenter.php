@@ -43,6 +43,15 @@ final class StatsPresenter
         return DateLabel::monthAbbreviation((int) substr($key, 5, 2));
     }
 
+    public static function bucketName(string $key, bool $history): string
+    {
+        if ($history) {
+            return $key;
+        }
+
+        return self::monthName($key);
+    }
+
     public static function monthName(string $month): string
     {
         return DateLabel::monthName((int) substr($month, 5, 2));

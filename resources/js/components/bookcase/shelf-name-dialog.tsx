@@ -3,10 +3,10 @@ import type { FormEvent } from 'react';
 import { Dialog } from '@/components/dialog';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
+import { NAME_MAX_LENGTH } from '@/lib/input-limits';
 import { store, update } from '@/routes/bookshelves';
 
 const SHELF_NAME_FORM_ID = 'shelf-name-form';
-const MAX_NAME_LENGTH = 60;
 
 export function ShelfNameDialog({
     shelf,
@@ -61,7 +61,7 @@ export function ShelfNameDialog({
                     <Input
                         autoFocus
                         required
-                        maxLength={MAX_NAME_LENGTH}
+                        maxLength={NAME_MAX_LENGTH}
                         value={form.data.name}
                         onChange={(event) =>
                             form.setData('name', event.target.value)

@@ -32,10 +32,3 @@ export function formatStopwatch(totalSeconds: number): string {
 export function minutesToRead(pagesLeft: number, pagesPerHour: number): number {
     return Math.ceil((pagesLeft / pagesPerHour) * MINUTES_PER_HOUR);
 }
-
-export function splitMinutes(minutes: number) {
-    return {
-        hours: Math.floor(minutes / MINUTES_PER_HOUR),
-        minutes: minutes % MINUTES_PER_HOUR,
-    };
-}

@@ -22,7 +22,14 @@ test('estatísticas mostram o ano pedido e os indicadores dele', function () {
             ->where('indicators.books_read', 4)
             ->where('indicators.pages_read', 770)
             ->where('forecast.projection', 5)
+            ->where('monthly.0.books', 1)
+            ->where('monthly.2.pages', 450)
             ->has('monthly', 12)
+            ->has('genres', 2)
+            ->where('authors.total', 3)
+            ->where('authors.leader.label', 'Ana')
+            ->where('streak.longest_from', '2026-01-10')
+            ->missing('best_month')
             ->has('calendar', 365));
 });
 
@@ -37,7 +44,25 @@ test('estatísticas aceitam o histórico completo', function () {
             ->has('calendar', 365));
 });
 
-test('wrapped mostra o ano e o destaque de gênero e autor', function () {
+test('o histórico cai para o ano quando há atividade em um ano só', function () {
+    $book = Book::factory()->withAuthors(['Ana'])->create(['pages' => 200, 'genre' => 'Romance']);
+    Reading::factory()->for($book)->create([
+        'status' => ReadingStatus::Read,
+        'started_at' => '2026-01-10',
+        'finished_at' => '2026-01-14',
+        'rating' => 5,
+    ]);
+
+    $this->get(route('stats.index', ['year' => 'all']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('selected', '2026')
+            ->where('years', [2026])
+            ->has('monthly', 12)
+            ->where('forecast.books', 1));
+});
+
+test('wrapped mostra o ano, o destaque de gênero e a maior sequência', function () {
     pagesSample2026();
 
     $this->get(route('wrapped.show', ['year' => 2026]))
@@ -46,15 +71,18 @@ test('wrapped mostra o ano e o destaque de gênero e autor', function () {
             ->component('wrapped')
             ->where('year', 2026)
             ->where('genre.label', 'Romance')
-            ->where('author.label', 'Ana')
+            ->where('summary.pages_per_day', 2.7)
             ->where('fastest.title', 'Livro C')
             ->where('longest.title', 'Livro B')
             ->where('best_month.label', 'março')
-            ->where('streak', 3)
+            ->where('streak.length', 3)
+            ->where('streak.from', '2026-01-10')
+            ->where('streak.to', '2026-01-12')
+            ->missing('author')
             ->has('top', 4));
 });
 
-test('perfil mostra totais, calendário e atividade recente', function () {
+test('perfil mostra as metas, os fixados e até cinco eventos de atividade', function () {
     pagesSample2026();
 
     $this->get(route('profile.show'))
@@ -62,11 +90,12 @@ test('perfil mostra totais, calendário e atividade recente', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('profile')
             ->where('since', '2025-12')
-            ->where('totals.books_read', 5)
-            ->where('totals.pages_read', 870)
-            ->where('totals.streak', 2)
-            ->has('calendar', 365)
-            ->has('activity', 8));
+            ->where('goals.yearly', null)
+            ->where('goals.daily', null)
+            ->has('activity', 5)
+            ->missing('totals')
+            ->missing('calendar')
+            ->missing('year_books'));
 });
 
 test('fixar e desafixar livros no perfil', function () {
@@ -107,19 +136,18 @@ test('a rota do perfil é a de perfil e não há mais a placeholder', function (
 test('livro abandonado não aparece como terminado na atividade', function () {
     pagesSample2026();
 
-    $events = app(ProfileService::class)->recentActivity(50);
+    $events = app(ProfileService::class)->recentActivity();
 
-    // Book E was abandoned (it has finished_at but is not read): it may only appear as a session.
+    // Book E was abandoned: it has finished_at but is not read, so it is never a finished event.
     $finishedTitles = collect($events)->where('type', 'finished')->pluck('title')->all();
 
-    expect($finishedTitles)->not->toContain('Livro E')
-        ->and(collect($events)->where('type', 'session')->pluck('title')->all())->toContain('Livro E');
+    expect($finishedTitles)->not->toContain('Livro E');
 });
 
 test('cada evento da atividade aponta para o livro', function () {
     pagesSample2026();
 
-    $events = collect(app(ProfileService::class)->recentActivity(50));
+    $events = collect(app(ProfileService::class)->recentActivity())->whereNotNull('book_id');
     $bookIdsByTitle = Book::query()->pluck('id', 'title');
 
     expect($events)->not->toBeEmpty()
@@ -153,40 +181,3 @@ function pagesSample2026(): void
         $reading->sessions()->create(['read_on' => $day, 'page_from' => $from, 'page_to' => $to]);
     }
 }
-
-test('perfil guarda nome e frase do leitor, e o nome aparece no Início', function () {
-    $this->put(route('profile.update'), ['name' => '  Ana  ', 'bio' => 'Romances brasileiros'])->assertRedirect();
-
-    $this->get(route('profile.show'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('reader.name', 'Ana')
-            ->where('reader.bio', 'Romances brasileiros')
-            ->has('avatar', 25));
-
-    $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('reader_name', 'Ana'));
-
-    $this->put(route('profile.update'), ['name' => '', 'bio' => ''])->assertRedirect();
-    $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('reader_name', null));
-
-    $this->put(route('profile.update'), ['name' => str_repeat('a', 61)])->assertSessionHasErrors('name');
-});
-
-test('o calendário do perfil troca de ano só entre anos com atividade', function () {
-    $current = (int) now()->year;
-
-    $this->get(route('profile.show', ['year' => 1999]))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('year', $current)
-            ->where('years', [$current]));
-});
-
-test('o perfil manda a estante com os livros terminados no ano, na ordem em que terminaram', function () {
-    $first = Book::factory()->create(['title' => 'Primeiro']);
-    $second = Book::factory()->create(['title' => 'Segundo']);
-    $second->readings()->create(['status' => ReadingStatus::Read, 'finished_at' => '2026-02-01']);
-    $first->readings()->create(['status' => ReadingStatus::Read, 'finished_at' => '2026-03-01']);
-
-    $this->get(route('profile.show', ['year' => 2026]))->assertInertia(fn ($page) => $page
-        ->where('year_books.0.title', 'Segundo')
-        ->where('year_books.1.title', 'Primeiro'));
-});
