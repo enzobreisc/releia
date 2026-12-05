@@ -1,7 +1,7 @@
 import { BookCover } from '@/components/book-cover';
 import { cardClass } from '@/components/card';
 import { Chip } from '@/components/form';
-import { ItemMenu } from '@/components/shopping/item-menu';
+import { BoughtItemMenu } from '@/components/shopping/item-menu';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ShoppingEntry } from '@/types/queue';
 
@@ -39,7 +39,7 @@ function BoughtRow({ item }: { item: ShoppingEntry }) {
             />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-body font-bold text-secondary">
+                    <span className="text-body font-bold break-words text-secondary">
                         {item.title}
                     </span>
                     {item.queued && <Chip tone="accent">{t('na fila')}</Chip>}
@@ -57,7 +57,7 @@ function BoughtRow({ item }: { item: ShoppingEntry }) {
                     {formatBRL(item.estimated_price_cents)}
                 </span>
             )}
-            <ItemMenu item={item} />
+            <BoughtItemMenu item={item} />
         </li>
     );
 }

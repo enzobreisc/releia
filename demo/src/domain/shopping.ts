@@ -136,7 +136,3 @@ export function isQueueOnBuy(model: ReadModel): boolean {
 }
 
 export const QUEUE_ON_BUY_KEY = QUEUE_ON_BUY_SETTING;
-
-export function pendingShoppingCount(state: DemoState): number {
-    return state.tables.shopping_items.filter(isPending).length;
-}

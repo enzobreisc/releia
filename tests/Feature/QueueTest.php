@@ -12,6 +12,7 @@ use App\Support\Money;
 use App\Support\StoreLinks;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -210,7 +211,7 @@ test('comprar um ISBN que já está na biblioteca reaproveita o livro', function
         ->and(ShoppingItem::sole()->book_id)->toBe($existing->id);
 });
 
-test('a fila traz itens e estimativas; as compras, a lista e o total só dos pendentes', function () {
+test('a fila traz itens e estimativas; a lista de compras traz só os pendentes', function () {
     $book = wantToRead(['pages' => 200]);
     app(QueueService::class)->add($book);
 
@@ -223,8 +224,7 @@ test('a fila traz itens e estimativas; as compras, a lista e o total só dos pen
             ->component('queue')
             ->has('queue', 1)
             ->where('queue.0.estimated_days', 10)
-            ->where('pace.pages_per_day', 20)
-            ->where('shopping_pending', 1));
+            ->where('pace.pages_per_day', 20));
 
     $this->get(route('shopping.index'))
         ->assertInertia(fn (Assert $page) => $page
@@ -251,8 +251,31 @@ test('a fila oferece quero ler e lidos para reler, mas não o que já está nela
     $this->get(route('queue.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->has('available', 2)
-            ->where('available.0', ['id' => $wanted->id, 'title' => 'A', 'is_reread' => false])
-            ->where('available.1', ['id' => $finished->id, 'title' => 'B', 'is_reread' => true]));
+            ->where('available.0', ['id' => $wanted->id, 'title' => 'A', 'authors' => '', 'cover_url' => null, 'is_reread' => false])
+            ->where('available.1', ['id' => $finished->id, 'title' => 'B', 'authors' => '', 'cover_url' => null, 'is_reread' => true]));
+});
+
+test('o candidato traz os autores e a capa, buscando autores em uma só consulta', function () {
+    $books = collect(range(1, 3))->map(fn (int $number) => wantToRead(['title' => "Livro $number"]));
+    $books->each(fn (Book $book) => $book->syncAuthors(['Autora '.$book->id]));
+
+    DB::enableQueryLog();
+    $this->get(route('queue.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('available', 3)
+            ->where('available.0.authors', 'Autora '.$books[0]->id)
+            ->where('available.2.title', 'Livro 3'));
+    $authorQueries = collect(DB::getQueryLog())->filter(fn (array $query) => str_contains($query['query'], 'from "authors"'));
+
+    expect($authorQueries)->toHaveCount(1);
+});
+
+test('o candidato traz a capa do livro quando ela existe', function () {
+    $book = wantToRead(['cover_path' => 'covers/livro.jpg']);
+
+    $this->get(route('queue.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('available.0.cover_url', fn (?string $url) => str_contains($url, "/library/{$book->id}/cover")));
 });
 
 test('pôr um livro lido na fila começa uma releitura e desfazer volta ao lido', function () {
@@ -515,13 +538,13 @@ test('fila e compras são telas separadas, cada uma só com os seus dados', func
         ->component('queue')
         ->has('queue')
         ->missing('shopping')
-        ->has('shopping_pending'));
+        ->missing('shopping_pending'));
 
     $this->get(route('shopping.index'))->assertInertia(fn (Assert $page) => $page
         ->component('shopping')
         ->has('shopping')
         ->missing('queue')
-        ->has('queue_count'));
+        ->missing('queue_count'));
 });
 
 test('o contador de compras da barra lateral conta só o que falta comprar', function () {

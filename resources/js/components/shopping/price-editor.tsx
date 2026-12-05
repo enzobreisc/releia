@@ -78,7 +78,7 @@ export function PriceEditor({
                 className,
             )}
         >
-            <span className="font-display text-title font-extrabold">
+            <span className="font-mono text-title font-bold">
                 {item.estimated_price_cents === null
                     ? t('sem preço')
                     : formatBRL(item.estimated_price_cents)}

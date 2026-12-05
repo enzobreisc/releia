@@ -7,7 +7,6 @@ use App\Http\Presenters\QueuePresenter;
 use App\Http\Requests\ReorderQueueRequest;
 use App\Models\Book;
 use App\Models\QueueItem;
-use App\Models\ShoppingItem;
 use App\Services\QueueService;
 use App\Services\ReadingService;
 use App\Services\UndoService;
@@ -50,7 +49,6 @@ class QueueController extends Controller
             'queue' => $queue,
             'pace' => [...$pace, 'queue_days' => $elapsed],
             'available' => $this->findQueueCandidates($queuedBookIds),
-            'shopping_pending' => ShoppingItem::query()->whereNull('bought_at')->count(),
         ]);
     }
 
@@ -100,7 +98,7 @@ class QueueController extends Controller
 
         $this->queue->remove($queueItem);
 
-        Toast::success(__('Tirado da fila'), $title.' · '.__('era o :position', ['position' => Ordinal::masculine($position)]), null, $undo->remember($snapshot));
+        Toast::success(__('Removido da fila'), $title.' · '.__('era o :position', ['position' => Ordinal::masculine($position)]), null, $undo->remember($snapshot));
 
         return back();
     }
@@ -117,19 +115,19 @@ class QueueController extends Controller
 
     /**
      * @param  Collection<int, int>  $queuedBookIds
-     * @return Collection<int, array{id: int, title: string, is_reread: bool}>
+     * @return Collection<int, array{id: int, title: string, authors: string, cover_url: string|null, is_reread: bool}>
      */
     private function findQueueCandidates(Collection $queuedBookIds): Collection
     {
         return Book::query()
-            ->with('currentReading')
+            ->with(['currentReading', 'authors'])
             ->whereNotIn('id', $queuedBookIds)
             ->whereHas('currentReading', fn ($query) => $query->whereIn('status', [
                 ReadingStatus::WantToRead->value,
                 ReadingStatus::Read->value,
             ]))
             ->orderBy('title')
-            ->get(['id', 'title'])
+            ->get()
             ->map(fn (Book $book) => QueuePresenter::candidate($book))
             ->values();
     }

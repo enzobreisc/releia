@@ -2,15 +2,12 @@ import { router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { useAutoDismiss } from '@/hooks/use-auto-dismiss';
 import { useTranslation } from '@/hooks/use-translation';
+import { UNDO_WINDOW_MS, undoRequest } from '@/lib/undo';
 import { cn } from '@/lib/utils';
-import { undo } from '@/routes';
 import type { Toast } from '@/types';
 import { buttonClass, IconButton } from './form';
 
 const MAX_VISIBLE = 3;
-
-/** ⌘Z undoes the last undoable action for up to a minute (UndoService::TTL_SECONDS). */
-const UNDO_WINDOW_MS = 60_000;
 
 const TOAST_DURATION_MS = 6000;
 
@@ -18,7 +15,7 @@ let lastUndo: { token: string; at: number } | null = null;
 
 function runUndo(token: string) {
     lastUndo = null;
-    router.post(undo(token).url, {}, { preserveScroll: true });
+    undoRequest(token);
 }
 
 function isEditable(target: EventTarget | null): boolean {

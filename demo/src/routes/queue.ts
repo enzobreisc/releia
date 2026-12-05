@@ -10,7 +10,6 @@ import {
 } from '../domain/queue-writes';
 import { currentReadingOf } from '../domain/books';
 import { createReadModel } from '../domain/read-model';
-import { pendingShoppingCount } from '../domain/shopping';
 import { captureUndo, rememberUndo, undoScope } from '../domain/undo';
 import { queuePageProps } from '../presenters/queue-page';
 import {
@@ -55,7 +54,7 @@ function removeFromQueue(
 
     return redirectBack({
         toast: {
-            ...successToast(translateText(locale, 'Tirado da fila'), sub),
+            ...successToast(translateText(locale, 'Removido da fila'), sub),
             undo: rememberUndo(snapshot),
         },
     });
@@ -87,7 +86,7 @@ function addedToQueueToast(
 route('GET', QUEUE_PATH, ({ state, today }) => {
     const model = createReadModel(state, today, new Date());
 
-    return render('queue', queuePageProps(model, pendingShoppingCount(state)));
+    return render('queue', queuePageProps(model));
 });
 
 route('POST', '/queue/books', (context) => {

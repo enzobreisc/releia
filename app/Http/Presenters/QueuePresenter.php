@@ -31,13 +31,17 @@ final class QueuePresenter
     }
 
     /**
-     * @return array{id: int, title: string, is_reread: bool}
+     * @return array{id: int, title: string, authors: string, cover_url: string|null, is_reread: bool}
      */
     public static function candidate(Book $book): array
     {
+        $card = BookPresenter::card($book);
+
         return [
-            'id' => $book->id,
-            'title' => $book->title,
+            'id' => $card['id'],
+            'title' => $card['title'],
+            'authors' => $card['authors'],
+            'cover_url' => $card['cover_url'],
             'is_reread' => $book->currentReading?->status === ReadingStatus::Read,
         ];
     }

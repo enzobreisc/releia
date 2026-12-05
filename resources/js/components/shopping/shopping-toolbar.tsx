@@ -12,8 +12,6 @@ export type ShoppingFilters = {
     sort: string | null;
 };
 
-export type ShoppingView = 'grid' | 'list';
-
 const SORT_OPTIONS: { value: string; label: TranslationKey }[] = [
     { value: '', label: 'Ordem de adição' },
     { value: 'recent', label: 'Mais recentes' },
@@ -27,13 +25,9 @@ const SEARCH_DELAY_MS = 300;
 export function ShoppingToolbar({
     stores,
     filters,
-    view,
-    onViewChange,
 }: {
     stores: StoreOption[];
     filters: ShoppingFilters;
-    view: ShoppingView;
-    onViewChange: (view: ShoppingView) => void;
 }) {
     const { t } = useTranslation();
     const [search, setSearch] = useState(filters.q ?? '');
@@ -101,15 +95,6 @@ export function ShoppingToolbar({
                         </option>
                     ))}
                 </Select>
-                <Segmented
-                    className="w-40"
-                    value={view}
-                    onChange={(next) => onViewChange(next as ShoppingView)}
-                    options={[
-                        { value: 'grid', label: t('Capas') },
-                        { value: 'list', label: t('Lista') },
-                    ]}
-                />
             </div>
         </div>
     );

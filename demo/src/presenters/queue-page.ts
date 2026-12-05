@@ -10,7 +10,6 @@ type QueuePageProps = {
     queue: QueueEntry[];
     pace: Pace;
     available: QueueCandidate[];
-    shopping_pending: number;
 };
 
 const CANDIDATE_STATUSES: readonly string[] = ['want_to_read', 'read'];
@@ -62,10 +61,7 @@ function queueCandidates(model: ReadModel): QueueCandidate[] {
         .map((book) => queueCandidate(model, book));
 }
 
-export function queuePageProps(
-    model: ReadModel,
-    shoppingPending: number,
-): QueuePageProps {
+export function queuePageProps(model: ReadModel): QueuePageProps {
     const pace = queuePace(model);
     const { entries, queueDays } = scheduledEntries(model, pace.pages_per_day);
 
@@ -73,6 +69,5 @@ export function queuePageProps(
         queue: entries,
         pace: { ...pace, queue_days: queueDays },
         available: queueCandidates(model),
-        shopping_pending: shoppingPending,
     };
 }

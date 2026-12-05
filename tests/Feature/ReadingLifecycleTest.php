@@ -416,7 +416,7 @@ test('tirar da fila pelo livro', function () {
     $this->delete(route('queue.books.destroy', $book))->assertRedirect();
 
     expect(QueueItem::query()->count())->toBe(0)
-        ->and(lastToast()['title'])->toBe('Tirado da fila');
+        ->and(lastToast()['title'])->toBe('Removido da fila');
 });
 
 test('só a última ação se desfaz: um desfazer antigo não reverte o que veio depois', function () {

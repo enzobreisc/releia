@@ -16,6 +16,8 @@ export type QueueEntry = {
 export type QueueCandidate = {
     id: number;
     title: string;
+    authors: string;
+    cover_url: string | null;
     /** Already finished: joining the queue starts a reread. */
     is_reread: boolean;
 };
@@ -66,3 +68,6 @@ export type StoreOption = {
     label: string;
     count: number;
 };
+
+/** Pending items of the shopping list: count and estimated total in cents. */
+export type ShoppingTotals = { pending_count: number; pending_cents: number };

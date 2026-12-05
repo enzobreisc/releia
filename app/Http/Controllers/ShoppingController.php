@@ -78,7 +78,6 @@ class ShoppingController extends Controller
                 'pending_count' => $pending->count(),
                 'pending_cents' => (int) $pending->sum('estimated_price_cents'),
             ],
-            'queue_count' => $queuedBookIds->count(),
         ]);
     }
 

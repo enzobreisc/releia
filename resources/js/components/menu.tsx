@@ -39,27 +39,20 @@ export function PopoverMenu({
     );
 }
 
-/**
- * With `fitToParent`, the menu spans the nearest positioned ancestor, for narrow spots
- * where a wide menu would be clipped.
- */
 export function MoreMenu({
     label,
     triggerClassName,
-    fitToParent = false,
     children,
 }: {
     label?: string;
     triggerClassName?: string;
-    fitToParent?: boolean;
     children: (close: () => void) => ReactNode;
 }) {
     const { t } = useTranslation();
 
     return (
         <PopoverMenu
-            wrapperClassName={fitToParent ? 'static' : 'relative'}
-            panelClassName={fitToParent ? 'inset-x-0' : 'right-0 w-67.5'}
+            panelClassName="right-0 w-67.5"
             trigger={({ isOpen, toggle }) => (
                 <IconButton
                     label={label ?? t('Mais ações')}
@@ -82,12 +75,14 @@ export function MenuItem({
     onClick,
     hint,
     shortcut,
+    description,
     danger = false,
 }: {
     children: string;
     onClick: () => void;
     hint?: string;
     shortcut?: string;
+    description?: string;
     danger?: boolean;
 }) {
     return (
@@ -96,13 +91,21 @@ export function MenuItem({
             role="menuitem"
             onClick={onClick}
             className={cn(
-                'flex h-11 items-center justify-between rounded-xs px-3 text-left text-body font-semibold',
+                'flex items-center justify-between rounded-xs px-3 text-left text-body font-semibold',
+                description ? 'min-h-11 py-2' : 'h-11',
                 danger
                     ? 'text-danger hover:bg-danger-fill/15'
                     : 'text-text hover:bg-active',
             )}
         >
-            {children}
+            <span className="flex flex-col gap-0.5">
+                {children}
+                {description && (
+                    <span className="text-label font-normal text-muted">
+                        {description}
+                    </span>
+                )}
+            </span>
             {shortcut && (
                 <span className="text-label font-normal text-muted max-md:hidden">
                     {shortcut}

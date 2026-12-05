@@ -151,6 +151,7 @@ export type RecommendationRow = {
     isbn_13: string | null;
     cover_url: string | null;
     reason: string;
+    pages: number | null;
     based_on_book_id: number | null;
     status: RecommendationStatus;
     work_key: string | null;

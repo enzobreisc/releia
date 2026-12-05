@@ -7,11 +7,13 @@ const controlClass =
 
 export function Field({
     label,
+    hint,
     error,
     className,
     children,
 }: {
     label: ReactNode;
+    hint?: ReactNode;
     error?: string;
     className?: string;
     children: ReactNode;
@@ -22,6 +24,7 @@ export function Field({
                 {label}
             </span>
             {children}
+            {hint && <span className="text-caption text-muted">{hint}</span>}
             {error && (
                 <span className="text-caption font-semibold text-danger">
                     {error}

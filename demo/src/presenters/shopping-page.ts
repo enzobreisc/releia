@@ -19,7 +19,6 @@ type ShoppingPageProps = {
         sort: string | null;
     };
     queue_on_buy: boolean;
-    queue_count: number;
     totals: { pending_count: number; pending_cents: number };
 };
 
@@ -66,7 +65,6 @@ export function shoppingPageProps(
             sort: filter.sort,
         },
         queue_on_buy: isQueueOnBuy(model),
-        queue_count: model.queueItems.length,
         totals: pendingTotals(shopping),
     };
 }

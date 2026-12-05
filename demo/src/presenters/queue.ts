@@ -1,7 +1,13 @@
 import type { QueueCandidate, QueueEntry, ShoppingEntry } from '@/types/queue';
 import { translateText } from '@/lib/i18n';
 import type { BookRow, QueueItemRow, ShoppingItemRow } from '../state/types';
-import { bookOf, currentReadingOf, isInQueue } from '../domain/books';
+import {
+    authorNamesOf,
+    bookCoverUrl,
+    bookOf,
+    currentReadingOf,
+    isInQueue,
+} from '../domain/books';
 import type { ReadModel } from '../domain/read-model';
 import {
     amazonIsbnLink,
@@ -46,6 +52,8 @@ export function queueCandidate(
     return {
         id: book.id,
         title: book.title,
+        authors: authorNamesOf(model, book.id),
+        cover_url: bookCoverUrl(book),
         is_reread: currentReadingOf(model, book.id)?.status === 'read',
     };
 }
