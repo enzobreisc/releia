@@ -6,7 +6,7 @@ import { Field, Input } from '@/components/form';
 import type { BookcaseSetup } from '@/hooks/use-bookcase-setup';
 import { useTranslation } from '@/hooks/use-translation';
 import { NAME_MAX_LENGTH } from '@/lib/input-limits';
-import { chosenGroups, MERGED_NAME_SEPARATOR } from '@/lib/shelf/setup';
+import { MERGED_NAME_SEPARATOR, unmergedGroups } from '@/lib/shelf/setup';
 import type { ShelfGroupingOption } from '@/types';
 
 const MIN_MERGEABLE_GROUPS = 2;
@@ -23,7 +23,11 @@ export function ShelvesStep({
     const { t, plural, translateText } = useTranslation();
     const [isMerging, setIsMerging] = useState(false);
     const restCount = setup.sections.at(-1)?.books.length ?? 0;
-    const chosen = chosenGroups(grouping, setup.groupKeys);
+    const mergeableGroups = unmergedGroups(
+        grouping,
+        setup.groupKeys,
+        setup.merges,
+    );
     const labelOf = (key: string) =>
         translateText(
             grouping.groups.find((group) => group.key === key)?.label ?? key,
@@ -66,7 +70,7 @@ export function ShelvesStep({
                     <button
                         type="button"
                         className={TEXT_ACTION_CLASS}
-                        disabled={chosen.length < MIN_MERGEABLE_GROUPS}
+                        disabled={mergeableGroups.length < MIN_MERGEABLE_GROUPS}
                         onClick={() => setIsMerging(true)}
                     >
                         {t('Unir prateleiras')}
@@ -125,7 +129,7 @@ export function ShelvesStep({
             </div>
             {isMerging && (
                 <MergeGroupsDialog
-                    groups={chosen}
+                    groups={mergeableGroups}
                     onMerge={setup.mergeGroups}
                     onClose={() => setIsMerging(false)}
                 />

@@ -25,15 +25,26 @@ export function chosenGroups(
     return grouping.groups.filter((group) => groupKeys.includes(group.key));
 }
 
+export function unmergedGroups(
+    grouping: ShelfGroupingOption,
+    groupKeys: string[],
+    merges: ShelfDraft[],
+): ShelfGroup[] {
+    const mergedKeys = new Set(merges.flatMap((merge) => merge.groupKeys));
+
+    return chosenGroups(grouping, groupKeys).filter(
+        (group) => !mergedKeys.has(group.key),
+    );
+}
+
 export function draftShelves(
     grouping: ShelfGroupingOption,
     groupKeys: string[],
     merges: ShelfDraft[],
 ): ShelfDraft[] {
-    const mergedKeys = new Set(merges.flatMap((merge) => merge.groupKeys));
-    const singles = chosenGroups(grouping, groupKeys)
-        .filter((group) => !mergedKeys.has(group.key))
-        .map((group) => ({ name: group.label, groupKeys: [group.key] }));
+    const singles = unmergedGroups(grouping, groupKeys, merges).map(
+        (group) => ({ name: group.label, groupKeys: [group.key] }),
+    );
 
     return [...merges, ...singles].sort((a, b) => a.name.localeCompare(b.name));
 }
