@@ -6,6 +6,7 @@ import { pageInputClass } from './constants';
 
 export function PageField({
     label,
+    name,
     value,
     pages,
     gainLabel,
@@ -13,6 +14,7 @@ export function PageField({
     onChange,
 }: {
     label: string;
+    name: string;
     value: string;
     pages: number | null;
     gainLabel: string;
@@ -31,6 +33,7 @@ export function PageField({
             <label className="flex flex-col items-center gap-1 text-caption font-bold text-muted in-data-mobile:text-body">
                 {label}
                 <input
+                    name={name}
                     type="number"
                     inputMode="numeric"
                     autoFocus

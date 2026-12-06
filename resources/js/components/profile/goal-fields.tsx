@@ -9,7 +9,8 @@ import {
 } from '@/lib/input-limits';
 import { SettingsGroup } from './settings-group';
 
-export function GoalFields({ form }: { form: ProfileEditor['form'] }) {
+export function GoalFields({ editor }: { editor: ProfileEditor }) {
+    const { form, setGoal } = editor;
     const { t } = useTranslation();
 
     return (
@@ -20,13 +21,14 @@ export function GoalFields({ form }: { form: ProfileEditor['form'] }) {
                     error={form.errors.yearly_goal}
                 >
                     <Input
+                        name="yearly_goal"
                         type="number"
                         inputMode="numeric"
                         min={YEARLY_GOAL_MIN}
                         max={YEARLY_GOAL_MAX}
                         value={form.data.yearly_goal}
                         onChange={(event) =>
-                            form.setData('yearly_goal', event.target.value)
+                            setGoal('yearly_goal', event.target.value)
                         }
                     />
                 </Field>
@@ -35,13 +37,14 @@ export function GoalFields({ form }: { form: ProfileEditor['form'] }) {
                     error={form.errors.daily_goal}
                 >
                     <Input
+                        name="daily_goal"
                         type="number"
                         inputMode="numeric"
                         min={DAILY_GOAL_MIN}
                         max={DAILY_GOAL_MAX}
                         value={form.data.daily_goal}
                         onChange={(event) =>
-                            form.setData('daily_goal', event.target.value)
+                            setGoal('daily_goal', event.target.value)
                         }
                     />
                 </Field>

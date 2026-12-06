@@ -24,7 +24,7 @@ export function EditorFooter({
             <Button variant="secondary" onClick={onCancel}>
                 {t('Cancelar')}
             </Button>
-            <Button onClick={onSave} disabled={processing || changed === 0}>
+            <Button onClick={onSave} disabled={processing}>
                 {processing ? t('Salvando…') : t('Salvar')}
                 <span className="text-label opacity-85 max-md:hidden">⌘S</span>
             </Button>

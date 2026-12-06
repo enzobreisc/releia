@@ -1,5 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { useExplainedError } from '@/hooks/use-explained-error';
 import { useTranslation } from '@/hooks/use-translation';
 import { today } from '@/lib/dates';
 import { finish } from '@/routes/readings';
@@ -12,7 +13,8 @@ export type FinishChoice = 'today' | 'yesterday' | 'other' | 'undated';
 
 export function useFinishReading(reading: ReadingHistory, onClose: () => void) {
     const { t, shortDate } = useTranslation();
-    const [choice, setChoice] = useState<FinishChoice>('today');
+    const [choice, setChoiceValue] = useState<FinishChoice>('today');
+    const explained = useExplainedError();
     const form = useForm({
         finished_on: today(),
         rating: reading.rating ?? 0,
@@ -56,8 +58,20 @@ export function useFinishReading(reading: ReadingHistory, onClose: () => void) {
             ? Math.round(reading.current_page / days)
             : null;
 
+    function setChoice(next: FinishChoice) {
+        setChoiceValue(next);
+        explained.clear();
+    }
+
+    function changeFinishedOn(value: string) {
+        form.setData('finished_on', value);
+        explained.clear();
+    }
+
     function save() {
         if (clientError) {
+            explained.explain('finished_on', clientError);
+
             return;
         }
 
@@ -89,10 +103,11 @@ export function useFinishReading(reading: ReadingHistory, onClose: () => void) {
         form,
         undated,
         minimum,
-        clientError,
+        explainedError: explained.message,
         days,
         pace,
         isDirty: form.isDirty || choice !== 'today',
+        changeFinishedOn,
         save,
         skip,
     };

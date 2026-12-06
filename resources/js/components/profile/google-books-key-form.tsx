@@ -2,6 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
+import { focusField } from '@/lib/focus-field';
 import { destroy, update } from '@/routes/profile/google-books-key';
 import type { GoogleBooksKeyStatus } from './types';
 
@@ -16,6 +17,17 @@ export function GoogleBooksKeyForm({
 
     const save = (event: FormEvent) => {
         event.preventDefault();
+
+        if (form.data.google_books_key.trim() === '') {
+            form.setError(
+                'google_books_key',
+                t('Cole a chave do Google Books.'),
+            );
+            focusField('google_books_key');
+
+            return;
+        }
+
         form.put(update.url(), {
             preserveScroll: true,
             onSuccess: () => form.reset(),
@@ -29,12 +41,14 @@ export function GoogleBooksKeyForm({
                 error={form.errors.google_books_key}
             >
                 <Input
+                    name="google_books_key"
                     type="password"
                     autoComplete="off"
                     value={form.data.google_books_key}
-                    onChange={(event) =>
-                        form.setData('google_books_key', event.target.value)
-                    }
+                    onChange={(event) => {
+                        form.setData('google_books_key', event.target.value);
+                        form.clearErrors('google_books_key');
+                    }}
                     placeholder={t('Cole a chave aqui')}
                 />
             </Field>
@@ -45,9 +59,7 @@ export function GoogleBooksKeyForm({
                 <Button
                     type="submit"
                     variant="secondary"
-                    disabled={
-                        form.processing || form.data.google_books_key === ''
-                    }
+                    disabled={form.processing}
                 >
                     {t('Salvar')}
                 </Button>

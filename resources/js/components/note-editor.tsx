@@ -1,5 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Dialog, DialogCancelButton } from '@/components/dialog';
 import { Markdown } from '@/components/markdown';
 import {
@@ -12,6 +13,9 @@ import {
     Textarea,
 } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
+import { saveStep } from '@/lib/field-problem';
+import { focusField } from '@/lib/focus-field';
+import { noteProblem } from '@/lib/note-problem';
 import { destroy, store, update } from '@/routes/notes';
 import type { NoteCard } from '@/types/notes';
 import type { Option } from '@/types';
@@ -23,6 +27,8 @@ type NoteEditorProps = {
     onClose: () => void;
 };
 
+type NoteField = 'kind' | 'page' | 'body_md';
+
 export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
     const { t } = useTranslation();
     const form = useForm({
@@ -33,7 +39,34 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
     });
     const [tab, setTab] = useState<'edit' | 'preview'>('edit');
 
+    function setNoteField(field: NoteField, value: string) {
+        form.setData(field, value);
+        form.clearErrors(field);
+    }
+
     function save() {
+        const step = saveStep(
+            noteProblem({ body: form.data.body_md, page: form.data.page }),
+            !form.isDirty,
+        );
+
+        if (step.kind === 'skip') {
+            onClose();
+
+            return;
+        }
+
+        if (step.kind === 'explain') {
+            flushSync(() => setTab('edit'));
+            form.setError(
+                step.problem.field,
+                t(step.problem.key, step.problem.params),
+            );
+            focusField(step.problem.field);
+
+            return;
+        }
+
         form.transform((data) => ({
             ...data,
             page: data.page === '' ? null : Number(data.page),
@@ -79,12 +112,7 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
                         </Button>
                     )}
                     <DialogCancelButton />
-                    <Button
-                        onClick={save}
-                        disabled={
-                            form.processing || form.data.body_md.trim() === ''
-                        }
-                    >
+                    <Button onClick={save} disabled={form.processing}>
                         {form.processing ? t('Salvando…') : t('Salvar')}
                     </Button>
                 </>
@@ -97,9 +125,10 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
                     className="flex-[2_1_180px]"
                 >
                     <Select
+                        name="kind"
                         value={form.data.kind}
                         onChange={(event) =>
-                            form.setData('kind', event.target.value)
+                            setNoteField('kind', event.target.value)
                         }
                     >
                         {kinds.map((option) => (
@@ -115,12 +144,13 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
                     className="flex-[1_1_100px]"
                 >
                     <Input
+                        name="page"
                         type="number"
                         min={1}
                         inputMode="numeric"
                         value={form.data.page}
                         onChange={(event) =>
-                            form.setData('page', event.target.value)
+                            setNoteField('page', event.target.value)
                         }
                     />
                 </Field>
@@ -143,10 +173,11 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
                     error={form.errors.body_md}
                 >
                     <Textarea
+                        name="body_md"
                         autoFocus
                         value={form.data.body_md}
                         onChange={(event) =>
-                            form.setData('body_md', event.target.value)
+                            setNoteField('body_md', event.target.value)
                         }
                         className="min-h-56 text-body"
                         placeholder={t(

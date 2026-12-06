@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Button, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
+import { focusField } from '@/lib/focus-field';
 import { cn } from '@/lib/utils';
 import { show } from '@/routes/books';
 import { ErrorAlert } from './error-alert';
@@ -19,6 +20,17 @@ export function IsbnField({
     const { t } = useTranslation();
     const errors = serverErrors(form);
 
+    function refresh() {
+        if (form.data.isbn_13.trim() === '') {
+            form.setError('isbn_13', t('Informe o ISBN.'));
+            focusField('isbn_13');
+
+            return;
+        }
+
+        onRefresh();
+    }
+
     return (
         <>
             <div className="flex flex-col gap-1.5 text-caption text-muted">
@@ -26,11 +38,13 @@ export function IsbnField({
                 <span className="flex gap-1.5">
                     <Input
                         id="book-editor-isbn"
+                        name="isbn_13"
                         value={form.data.isbn_13}
                         aria-invalid={errors.isbn_13 !== undefined}
-                        onChange={(event) =>
-                            form.setData('isbn_13', event.target.value)
-                        }
+                        onChange={(event) => {
+                            form.setData('isbn_13', event.target.value);
+                            form.clearErrors('isbn_13');
+                        }}
                         className={cn(
                             'flex-1 font-mono',
                             errors.isbn_13 && 'inset-ring-danger-line',
@@ -38,8 +52,8 @@ export function IsbnField({
                     />
                     <Button
                         variant="secondary"
-                        onClick={onRefresh}
-                        disabled={searching || form.data.isbn_13.trim() === ''}
+                        onClick={refresh}
+                        disabled={searching}
                         title={t('Buscar os dados de novo por este ISBN')}
                     >
                         {searching ? t('buscando…') : t('↻ buscar')}

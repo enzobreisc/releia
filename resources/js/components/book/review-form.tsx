@@ -86,10 +86,7 @@ export function ReviewForm({
                     <Button variant="secondary" size="sm" onClick={onCancel}>
                         {t('Cancelar')}
                     </Button>
-                    <Button
-                        type="submit"
-                        disabled={!form.isDirty || form.processing}
-                    >
+                    <Button type="submit" disabled={form.processing}>
                         {form.processing ? t('Salvando…') : t('Salvar')}
                     </Button>
                 </div>

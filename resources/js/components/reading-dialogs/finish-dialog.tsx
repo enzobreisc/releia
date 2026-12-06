@@ -28,10 +28,11 @@ export function FinishDialog({
         form,
         undated,
         minimum,
-        clientError,
+        explainedError,
         days,
         pace,
         isDirty,
+        changeFinishedOn,
         save,
         skip,
     } = useFinishReading(reading, onClose);
@@ -50,11 +51,7 @@ export function FinishDialog({
                     >
                         {t('Pular')}
                     </Button>
-                    <Button
-                        autoFocus
-                        onClick={save}
-                        disabled={form.processing || clientError !== null}
-                    >
+                    <Button autoFocus onClick={save} disabled={form.processing}>
                         {form.processing ? t('Salvando…') : t('Salvar')}
                         <span className="text-label opacity-85 max-md:hidden">
                             ⌘↵
@@ -98,14 +95,15 @@ export function FinishDialog({
                 </div>
                 {choice === 'other' && (
                     <DatePicker
+                        name="finished_on"
                         aria-label={t('Data de término')}
                         max={today()}
                         min={minimum}
                         value={form.data.finished_on}
-                        onChange={(value) => form.setData('finished_on', value)}
+                        onChange={changeFinishedOn}
                         className={cn(
                             'h-10 bg-bg',
-                            clientError && 'inset-ring-danger-line',
+                            explainedError && 'inset-ring-danger-line',
                         )}
                     />
                 )}
@@ -116,9 +114,9 @@ export function FinishDialog({
                         )}
                     </span>
                 )}
-                {(clientError ?? form.errors.finished_on) && (
+                {(explainedError ?? form.errors.finished_on) && (
                     <span role="alert" className="text-caption text-danger">
-                        {clientError ?? form.errors.finished_on}
+                        {explainedError ?? form.errors.finished_on}
                     </span>
                 )}
             </div>

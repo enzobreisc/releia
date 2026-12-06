@@ -28,7 +28,11 @@ export function DatesDialog({
         end,
         undated,
         error,
+        explainedError,
         earlySessions,
+        changeStart,
+        changeEnd,
+        changeUndated,
         save,
     } = useReadingDates(reading, onClose);
 
@@ -44,7 +48,7 @@ export function DatesDialog({
                         type="submit"
                         form={DATES_FORM_ID}
                         autoFocus
-                        disabled={form.processing || error !== null}
+                        disabled={form.processing}
                     >
                         {t('Salvar')}
                     </Button>
@@ -54,19 +58,19 @@ export function DatesDialog({
             <form
                 id={DATES_FORM_ID}
                 onSubmit={save}
+                noValidate
                 className="flex flex-col gap-3.5"
             >
                 <div className="grid grid-cols-2 gap-3">
                     <div className="flex flex-col gap-1.5 text-caption text-muted">
                         {t('Começou em')}
                         <DatePicker
+                            name="started_at"
                             aria-label={t('Data de início')}
                             max={today()}
                             clearable={undated}
                             value={start}
-                            onChange={(value) =>
-                                form.setData('started_at', value)
-                            }
+                            onChange={changeStart}
                             className={cn(
                                 'h-10.5 bg-bg text-body',
                                 earlySessions.length > 0 && 'inset-ring-warn',
@@ -76,16 +80,17 @@ export function DatesDialog({
                     <div className="flex flex-col gap-1.5 text-caption text-muted">
                         {t('Terminou em')}
                         <DatePicker
+                            name="finished_at"
                             aria-label={t('Data de término')}
                             max={today()}
                             disabled={!closed || undated}
                             value={closed && !undated ? end : ''}
-                            onChange={(value) =>
-                                form.setData('finished_at', value)
-                            }
+                            onChange={changeEnd}
                             className={cn(
                                 'h-10.5 bg-bg text-body',
-                                closed && error && 'inset-ring-danger-line',
+                                closed &&
+                                    explainedError &&
+                                    'inset-ring-danger-line',
                             )}
                         />
                     </div>
@@ -97,7 +102,7 @@ export function DatesDialog({
                             type="checkbox"
                             checked={undated}
                             onChange={(event) =>
-                                form.setData('undated', event.target.checked)
+                                changeUndated(event.target.checked)
                             }
                             className="accent-primary"
                         />
@@ -111,19 +116,16 @@ export function DatesDialog({
                         start={start}
                         firstSessionOn={reading.first_session_on}
                         onUseFirstSession={() =>
-                            form.setData(
-                                'started_at',
-                                reading.first_session_on!,
-                            )
+                            changeStart(reading.first_session_on!)
                         }
                     />
                 )}
 
-                {(error ??
+                {(explainedError ??
                     form.errors.started_at ??
                     form.errors.finished_at) && (
                     <span role="alert" className="text-caption text-danger">
-                        {error ??
+                        {explainedError ??
                             form.errors.started_at ??
                             form.errors.finished_at}
                     </span>

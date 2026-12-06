@@ -36,11 +36,12 @@ export function TitleSection({
             <div className="flex min-w-0 flex-1 flex-col gap-2.5">
                 <Field label={t('Título')} error={form.errors.title}>
                     <Input
-                        required
+                        name="title"
                         value={form.data.title}
-                        onChange={(event) =>
-                            form.setData('title', event.target.value)
-                        }
+                        onChange={(event) => {
+                            form.setData('title', event.target.value);
+                            form.clearErrors('title');
+                        }}
                         className="font-semibold"
                     />
                 </Field>

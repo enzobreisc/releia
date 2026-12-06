@@ -23,6 +23,7 @@ export function AddItemFields({
                 error={form.errors.title}
             >
                 <Input
+                    name="title"
                     value={form.data.title}
                     onChange={(event) => {
                         form.setData('title', event.target.value);

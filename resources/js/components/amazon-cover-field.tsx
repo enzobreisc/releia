@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Button, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
+import { focusField } from '@/lib/focus-field';
 import { amazonCover } from '@/routes/books';
 
 /**
@@ -18,7 +19,19 @@ export function AmazonCoverField({
     const [message, setMessage] = useState<{ ok: boolean; text: string }>();
 
     async function search() {
-        if (link.trim() === '' || loading) {
+        if (loading) {
+            return;
+        }
+
+        if (link.trim() === '') {
+            setMessage({
+                ok: false,
+                text: t(
+                    'Cole o link da página do produto na Amazon (o que tem /dp/ no endereço).',
+                ),
+            });
+            focusField('url');
+
             return;
         }
 
@@ -70,16 +83,20 @@ export function AmazonCoverField({
             <div className="flex gap-2">
                 <Input
                     id="amazon-cover-link"
+                    name="url"
                     type="url"
                     value={link}
                     placeholder="https://www.amazon.com.br/dp/…"
-                    onChange={(event) => setLink(event.target.value)}
+                    onChange={(event) => {
+                        setLink(event.target.value);
+                        setMessage(undefined);
+                    }}
                     onKeyDown={onKeyDown}
                     className="min-w-0 flex-1"
                 />
                 <Button
                     variant="secondary"
-                    disabled={loading || link.trim() === ''}
+                    disabled={loading}
                     onClick={() => void search()}
                 >
                     {loading ? t('buscando…') : t('buscar capa')}

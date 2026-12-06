@@ -1,6 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import { useExplainedError } from '@/hooks/use-explained-error';
 import { useTranslation } from '@/hooks/use-translation';
+import { saveStep } from '@/lib/field-problem';
 import { today } from '@/lib/dates';
 import { dates } from '@/routes/readings';
 import type { ReadingHistory } from '@/types';
@@ -18,6 +20,7 @@ export function useReadingDates(reading: ReadingHistory, onClose: () => void) {
         finished_at: reading.finished_at ?? '',
         undated: canBeUndated && reading.finished_at === null,
     });
+    const explained = useExplainedError();
     const { started_at: start, finished_at: end, undated } = form.data;
 
     const error = undated
@@ -47,10 +50,42 @@ export function useReadingDates(reading: ReadingHistory, onClose: () => void) {
             ? reading.sessions.filter((session) => session.read_on < start)
             : [];
 
+    function changeStart(value: string) {
+        form.setData('started_at', value);
+        explained.clear();
+    }
+
+    function changeEnd(value: string) {
+        form.setData('finished_at', value);
+        explained.clear();
+    }
+
+    function changeUndated(value: boolean) {
+        form.setData('undated', value);
+        explained.clear();
+    }
+
     function save(event?: FormEvent) {
         event?.preventDefault();
 
-        if (error) {
+        // Without a stored start the form pre-fills today, which is not saved yet: that is never unchanged.
+        const step = saveStep(
+            error,
+            !form.isDirty && reading.started_at !== null,
+        );
+
+        if (step.kind === 'skip') {
+            onClose();
+
+            return;
+        }
+
+        if (step.kind === 'explain') {
+            explained.explain(
+                closed ? 'finished_at' : 'started_at',
+                step.problem,
+            );
+
             return;
         }
 
@@ -72,7 +107,11 @@ export function useReadingDates(reading: ReadingHistory, onClose: () => void) {
         end,
         undated,
         error,
+        explainedError: explained.message,
         earlySessions,
+        changeStart,
+        changeEnd,
+        changeUndated,
         save,
     };
 }

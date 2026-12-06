@@ -28,8 +28,13 @@ export function SearchForm({ search, firstChoice, onChoose }: SearchFormProps) {
             onSubmit={search.submit}
             className="flex flex-wrap items-end gap-2.5"
         >
-            <Field label={t('ISBN ou título')} className="flex-[3_1_260px]">
+            <Field
+                label={t('ISBN ou título')}
+                error={search.termError}
+                className="flex-[3_1_260px]"
+            >
                 <Input
+                    name="term"
                     autoFocus
                     type="search"
                     value={search.term}
@@ -47,10 +52,7 @@ export function SearchForm({ search, firstChoice, onChoose }: SearchFormProps) {
                     placeholder={t('qualquer')}
                 />
             </Field>
-            <Button
-                type="submit"
-                disabled={search.searching || search.term.trim() === ''}
-            >
+            <Button type="submit" disabled={search.searching}>
                 {search.searching ? t('Buscando…') : t('Buscar')}
             </Button>
         </form>

@@ -28,7 +28,8 @@ export function ReadingLogger({
     withMinutes?: boolean;
 }) {
     const { t, number } = useTranslation();
-    const { form, typedPage, isUnchanged, save, bump } = usePageLogger(item);
+    const { form, typedPage, save, bump, setPageInput, setMinutes } =
+        usePageLogger(item);
     const [finishing, setFinishing] = useState(false);
     const isHero = variant === 'hero';
     const canStartSession = isHero && !hasLiveSession && !item.finish_suggested;
@@ -36,7 +37,7 @@ export function ReadingLogger({
 
     return (
         <Fragment>
-            <form onSubmit={save} className="flex flex-col gap-3">
+            <form onSubmit={save} noValidate className="flex flex-col gap-3">
                 {item.finish_suggested && (
                     <div className="flex flex-wrap items-center gap-3 rounded-sm bg-active px-4 py-3 text-body font-semibold inset-ring inset-ring-primary">
                         <span className="flex-1">
@@ -54,9 +55,7 @@ export function ReadingLogger({
                         savedPage={item.current_page}
                         typedPage={typedPage}
                         label={t('Página atual')}
-                        onChange={(page) =>
-                            form.setData('page_to', String(page))
-                        }
+                        onChange={(page) => setPageInput(String(page))}
                     />
                 )}
 
@@ -86,10 +85,11 @@ export function ReadingLogger({
                             type="number"
                             min={0}
                             max={item.pages ?? undefined}
+                            name="page_to"
                             autoFocus={autoFocus}
                             value={form.data.page_to}
                             onChange={(event) =>
-                                form.setData('page_to', event.target.value)
+                                setPageInput(event.target.value)
                             }
                             className="h-10 w-24 font-mono"
                         />
@@ -111,9 +111,10 @@ export function ReadingLogger({
                                 type="number"
                                 min={MIN_SESSION_MINUTES}
                                 max={MAX_SESSION_MINUTES}
+                                name="minutes"
                                 value={form.data.minutes}
                                 onChange={(event) =>
-                                    form.setData('minutes', event.target.value)
+                                    setMinutes(event.target.value)
                                 }
                                 className="h-10 w-24 font-mono"
                             />
@@ -159,7 +160,7 @@ export function ReadingLogger({
                         <Button
                             type="submit"
                             size="sm"
-                            disabled={isUnchanged || form.processing}
+                            disabled={form.processing}
                         >
                             {t('Salvar')}
                         </Button>

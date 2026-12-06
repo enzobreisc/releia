@@ -30,6 +30,7 @@ function shift(value: string, days: number): string {
  * does not match the theme. Value as "2026-10-14" (empty = no date).
  */
 export function DatePicker({
+    name,
     value,
     onChange,
     min,
@@ -40,6 +41,7 @@ export function DatePicker({
     className,
     ...aria
 }: {
+    name?: string;
     value: string;
     onChange: (value: string) => void;
     min?: string;
@@ -159,6 +161,7 @@ export function DatePicker({
             <button
                 ref={trigger}
                 type="button"
+                name={name}
                 disabled={disabled}
                 aria-haspopup="dialog"
                 aria-expanded={open}

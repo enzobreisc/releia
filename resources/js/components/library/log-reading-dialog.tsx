@@ -54,10 +54,8 @@ function LogReadingForm({
     onFinish: () => void;
 }) {
     const { t, number, shortDate } = useTranslation();
-    const { form, typedPage, isUnchanged, save, bump } = usePageLogger(
-        reading,
-        onClose,
-    );
+    const { form, typedPage, save, bump, setPageInput, setMinutes } =
+        usePageLogger(reading, onClose);
     const pagesAhead = typedPage - reading.current_page;
     const lastSessionOn = reading.history.last_session_on;
 
@@ -75,7 +73,7 @@ function LogReadingForm({
                     <Button
                         type="submit"
                         form={FORM_ID}
-                        disabled={isUnchanged || form.processing}
+                        disabled={form.processing}
                     >
                         {t('Salvar')}
                     </Button>
@@ -106,7 +104,12 @@ function LogReadingForm({
                 </div>
             </div>
 
-            <form id={FORM_ID} onSubmit={save} className="flex flex-col gap-4">
+            <form
+                id={FORM_ID}
+                onSubmit={save}
+                noValidate
+                className="flex flex-col gap-4"
+            >
                 <div className="flex flex-wrap items-center gap-3">
                     <label className="flex items-center gap-3 font-display text-title font-semibold text-text">
                         {t('Estou na pág.')}
@@ -114,10 +117,11 @@ function LogReadingForm({
                             type="number"
                             min={0}
                             max={reading.pages ?? undefined}
+                            name="page_to"
                             autoFocus
                             value={form.data.page_to}
                             onChange={(event) =>
-                                form.setData('page_to', event.target.value)
+                                setPageInput(event.target.value)
                             }
                             className="h-12 w-28 font-mono text-heading"
                         />
@@ -156,10 +160,9 @@ function LogReadingForm({
                         min={MIN_SESSION_MINUTES}
                         max={MAX_SESSION_MINUTES}
                         inputMode="numeric"
+                        name="minutes"
                         value={form.data.minutes}
-                        onChange={(event) =>
-                            form.setData('minutes', event.target.value)
-                        }
+                        onChange={(event) => setMinutes(event.target.value)}
                         className="font-mono"
                     />
                 </Field>

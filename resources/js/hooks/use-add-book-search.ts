@@ -1,11 +1,14 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { useExplainedError } from '@/hooks/use-explained-error';
+import { useTranslation } from '@/hooks/use-translation';
 import { create as addBook } from '@/routes/books';
 import type { Candidate } from '@/types';
 
 export type BookSearch = {
     term: string;
+    termError: string | undefined;
     publisherFilter: string;
     searching: boolean;
     isShowingResults: boolean;
@@ -25,7 +28,9 @@ export function useAddBookSearch(
     shown: ShownSearch,
     callbacks: BookSearchCallbacks,
 ): BookSearch {
-    const [term, setTerm] = useState(shown.query);
+    const { t } = useTranslation();
+    const [term, setTermValue] = useState(shown.query);
+    const termError = useExplainedError();
     const [publisherFilter, setPublisherFilter] = useState(shown.publisher);
     const [searching, setSearching] = useState(false);
     const isShowingResults =
@@ -34,8 +39,20 @@ export function useAddBookSearch(
         term.trim() === shown.query &&
         publisherFilter.trim() === shown.publisher;
 
+    function setTerm(value: string) {
+        setTermValue(value);
+        termError.clear();
+    }
+
     function submit(event: FormEvent) {
         event.preventDefault();
+
+        if (term.trim() === '') {
+            termError.explain('term', t('Escreva o ISBN ou o título.'));
+
+            return;
+        }
+
         callbacks.onBeforeSearch();
         router.get(
             addBook.url(),
@@ -61,6 +78,7 @@ export function useAddBookSearch(
 
     return {
         term,
+        termError: termError.message,
         publisherFilter,
         searching,
         isShowingResults,

@@ -2,6 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { useRef, useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
+import { focusField } from '@/lib/focus-field';
 import { store as storeShopping } from '@/routes/shopping';
 import type { Option } from '@/types';
 import type { Candidate } from '@/types/library';
@@ -101,6 +102,7 @@ export function useAddItemForm({
 
         if (form.data.title.trim() === '') {
             form.setError('title', t('Informe o título.'));
+            focusField('title');
 
             return;
         }

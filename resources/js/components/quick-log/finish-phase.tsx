@@ -29,10 +29,12 @@ export function FinishPhase({
     return (
         <form
             onSubmit={session.submit}
+            noValidate
             className="flex flex-1 flex-col gap-3.5"
         >
             <PageField
                 label={t('Parei na pág.')}
+                name="page_to"
                 value={session.pageInput}
                 pages={book.pages}
                 gainLabel={t('+:count pág. nesta sessão', {
@@ -43,11 +45,7 @@ export function FinishPhase({
             />
 
             <div className="mt-auto flex flex-col gap-2">
-                <Button
-                    type="submit"
-                    size="lg"
-                    disabled={session.isSaveDisabled}
-                >
+                <Button type="submit" size="lg" disabled={session.isProcessing}>
                     {session.isProcessing ? t('Salvando…') : t('Salvar')}
                     <span className="text-label font-medium opacity-60 in-data-mobile:hidden">
                         ↵

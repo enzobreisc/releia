@@ -32,9 +32,14 @@ export function ProfileSettings({
 
     return (
         <div className="flex flex-col gap-8">
-            <form id={formId} onSubmit={save} className="flex flex-col gap-8">
+            <form
+                id={formId}
+                onSubmit={save}
+                noValidate
+                className="flex flex-col gap-8"
+            >
                 <ReaderFields form={form} />
-                <GoalFields form={form} />
+                <GoalFields editor={editor} />
                 <LocaleField form={form} locales={locales} />
             </form>
 
@@ -53,7 +58,7 @@ export function ProfileSettings({
                     type="submit"
                     form={formId}
                     size="lg"
-                    disabled={form.processing || !form.isDirty}
+                    disabled={form.processing}
                 >
                     {t('Salvar')}
                 </Button>
