@@ -16,6 +16,7 @@ import {
 import { LogReadingDialog } from '@/components/library/log-reading-dialog';
 import { PageHeader } from '@/components/page-header';
 import { useBookcaseEditing } from '@/hooks/use-bookcase-editing';
+import { useDebouncer } from '@/hooks/use-debouncer';
 import { useStored } from '@/hooks/use-stored';
 import { useTranslation } from '@/hooks/use-translation';
 import { create as addBook } from '@/routes/books';
@@ -33,6 +34,8 @@ type LibraryProps = {
 };
 
 type View = 'grid' | 'shelf';
+
+const SEARCH_DELAY_MS = 250;
 
 export default function Library({
     books,
@@ -52,7 +55,7 @@ export default function Library({
     const [search, setSearch] = useState(filters.q);
     const [loggingBookId, setLoggingBookId] = useState<number | null>(null);
     const searchRef = useRef<HTMLInputElement>(null);
-    const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    const searchDebouncer = useDebouncer(SEARCH_DELAY_MS);
     const editing = useBookcaseEditing(books);
     const isShelfView = view === 'shelf';
     const total = shelves[0]?.count ?? 0;
@@ -64,6 +67,7 @@ export default function Library({
     const bookCount = plural(total, 'livro', 'livros');
 
     function apply(changes: Partial<LibraryFilters>) {
+        searchDebouncer.cancel();
         const next = { ...filters, q: search, ...changes };
 
         router.get(
@@ -80,8 +84,7 @@ export default function Library({
 
     function onSearch(value: string) {
         setSearch(value);
-        clearTimeout(searchTimer.current);
-        searchTimer.current = setTimeout(() => apply({ q: value }), 250);
+        searchDebouncer.schedule(() => apply({ q: value }));
     }
 
     useEffect(() => {
