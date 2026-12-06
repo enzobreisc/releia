@@ -96,7 +96,8 @@ function RequestSection({
     return (
         <section aria-label={title} className="flex flex-col gap-3.5">
             <SectionTitle>{title}</SectionTitle>
-            {answeredEveryBook ? (
+            {answeredEveryBook &&
+            dismissals.dismissal?.section !== 'request' ? (
                 <AnsweredPanel onAskAgain={onAskAgain} />
             ) : (
                 <SuggestionList
@@ -152,7 +153,7 @@ function PendingPanel({
 }) {
     const { t } = useTranslation();
 
-    if (pending.length > 0) {
+    if (pending.length > 0 || dismissals.dismissal?.section === 'pending') {
         return (
             <SuggestionList
                 section="pending"
