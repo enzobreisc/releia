@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BookCover } from '@/components/book-cover';
-import { Dialog } from '@/components/dialog';
+import { Dialog, DialogCancelButton } from '@/components/dialog';
 import { Button, Chip, Field, Input } from '@/components/form';
 import { FinishDialog } from '@/components/reading-dialogs';
 import { usePageLogger } from '@/hooks/use-page-logger';
@@ -65,14 +65,13 @@ function LogReadingForm({
         <Dialog
             title={t('Registrar leitura')}
             onClose={onClose}
+            isDirty={form.isDirty}
             footer={
                 <>
                     <span className="mr-auto self-center text-caption text-muted">
                         {t('Enter salva')}
                     </span>
-                    <Button variant="secondary" onClick={onClose}>
-                        {t('Cancelar')}
-                    </Button>
+                    <DialogCancelButton />
                     <Button
                         type="submit"
                         form={FORM_ID}

@@ -1,8 +1,7 @@
 import { router } from '@inertiajs/react';
-import { Dialog, DialogList } from '@/components/dialog';
+import { Dialog, DialogList, DialogCancelButton } from '@/components/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { destroy as destroyBook } from '@/routes/books';
-import { CancelButton } from './cancel-button';
 import { DangerButton } from './danger-button';
 
 export type Removal = {
@@ -46,7 +45,7 @@ export function RemoveBookDialog({
             onClose={onClose}
             footer={
                 <>
-                    <CancelButton autoFocus onClick={onClose} />
+                    <DialogCancelButton autoFocus />
                     <DangerButton
                         onClick={() => router.visit(destroyBook(bookId))}
                     >

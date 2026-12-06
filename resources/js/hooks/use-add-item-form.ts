@@ -33,7 +33,8 @@ export function useAddItemForm({
     onSaved: () => void;
 }) {
     const { t } = useTranslation();
-    const [search, setSearch] = useState(matches?.query ?? '');
+    const initialSearch = matches?.query ?? '';
+    const [search, setSearch] = useState(initialSearch);
     const [searchError, setSearchError] = useState<string | null>(null);
     const [searching, setSearching] = useState(false);
     const [picked, setPicked] = useState<string | null>(null);
@@ -121,5 +122,6 @@ export function useAddItemForm({
         pick,
         submit,
         priceInput,
+        isDirty: form.isDirty || search !== initialSearch,
     };
 }

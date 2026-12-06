@@ -1,7 +1,6 @@
-import { Dialog, DialogChoice } from '@/components/dialog';
+import { Dialog, DialogChoice, DialogCancelButton } from '@/components/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ReadingHistory } from '@/types';
-import { CancelButton } from './cancel-button';
 
 export function BackToReadingDialog({
     title,
@@ -28,7 +27,7 @@ export function BackToReadingDialog({
         <Dialog
             title={`## ${t('voltar a ler :title?', { title })}`}
             onClose={onClose}
-            footer={<CancelButton onClick={onClose} />}
+            footer={<DialogCancelButton />}
         >
             <p className="text-body text-secondary">
                 {reading.finished_at

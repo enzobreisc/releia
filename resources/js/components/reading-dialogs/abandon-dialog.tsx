@@ -1,10 +1,9 @@
-import { Dialog } from '@/components/dialog';
+import { Dialog, DialogCancelButton } from '@/components/dialog';
 import { Button, Input } from '@/components/form';
 import { StarRating } from '@/components/star-rating';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ReadingHistory } from '@/types';
 import { OTHER_REASON, REASONS } from './abandon-reasons';
-import { CancelButton } from './cancel-button';
 import { Chip } from './chip';
 import { useAbandonReading } from './use-abandon-reading';
 
@@ -31,6 +30,7 @@ export function AbandonDialog({
         setRating,
         processing,
         percent,
+        isDirty,
         submit,
     } = useAbandonReading(reading, pages, onClose);
 
@@ -38,9 +38,10 @@ export function AbandonDialog({
         <Dialog
             title={`## ${t('abandonar :title?', { title })}`}
             onClose={onClose}
+            isDirty={isDirty}
             footer={
                 <>
-                    <CancelButton onClick={onClose} />
+                    <DialogCancelButton />
                     <Button
                         variant="secondary"
                         autoFocus

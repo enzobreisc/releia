@@ -1,10 +1,9 @@
 import { router } from '@inertiajs/react';
-import { Dialog, DialogList } from '@/components/dialog';
+import { Dialog, DialogList, DialogCancelButton } from '@/components/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { reopen } from '@/routes/readings';
 import type { ReadingHistory } from '@/types';
 import { Button } from '@/components/form';
-import { CancelButton } from './cancel-button';
 import { requestOptions } from './request-options';
 
 /** Fix: the only path that clears the end date. */
@@ -24,7 +23,7 @@ export function CorrectDialog({
             onClose={onClose}
             footer={
                 <>
-                    <CancelButton autoFocus onClick={onClose} />
+                    <DialogCancelButton autoFocus />
                     <Button
                         onClick={() =>
                             router.post(

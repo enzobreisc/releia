@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { Dialog } from '@/components/dialog';
+import { Dialog, DialogCancelButton } from '@/components/dialog';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { NAME_MAX_LENGTH } from '@/lib/input-limits';
@@ -37,11 +37,10 @@ export function ShelfNameDialog({
                 shelf === null ? t('Nova prateleira') : t('Renomear prateleira')
             }
             onClose={onClose}
+            isDirty={form.isDirty}
             footer={
                 <>
-                    <Button variant="secondary" onClick={onClose}>
-                        {t('Cancelar')}
-                    </Button>
+                    <DialogCancelButton />
                     <Button
                         type="submit"
                         form={SHELF_NAME_FORM_ID}

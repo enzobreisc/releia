@@ -1,11 +1,10 @@
 import { DatePicker } from '@/components/date-picker';
-import { Dialog } from '@/components/dialog';
+import { Dialog, DialogCancelButton } from '@/components/dialog';
 import { Button } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { today } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import type { ReadingHistory } from '@/types';
-import { CancelButton } from './cancel-button';
 import { daysBetween } from './days-between';
 import { EarlySessionsNotice } from './early-sessions-notice';
 import { useReadingDates } from './use-reading-dates';
@@ -37,9 +36,10 @@ export function DatesDialog({
         <Dialog
             title={`## ${t('datas da :ordinal leitura', { ordinal: ordinal(reading.number, 'feminine') })}`}
             onClose={onClose}
+            isDirty={form.isDirty}
             footer={
                 <>
-                    <CancelButton onClick={onClose} />
+                    <DialogCancelButton />
                     <Button
                         type="submit"
                         form={DATES_FORM_ID}

@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { Dialog } from '@/components/dialog';
+import { Dialog, DialogCancelButton } from '@/components/dialog';
 import { Markdown } from '@/components/markdown';
 import {
     Button,
@@ -65,6 +65,7 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
         <Dialog
             title={note ? t('Editar nota') : t('Nova nota')}
             onClose={onClose}
+            isDirty={form.isDirty}
             className="max-w-160"
             footer={
                 <>
@@ -77,9 +78,7 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
                             {t('Excluir')}
                         </Button>
                     )}
-                    <Button variant="secondary" onClick={onClose}>
-                        {t('Cancelar')}
-                    </Button>
+                    <DialogCancelButton />
                     <Button
                         onClick={save}
                         disabled={

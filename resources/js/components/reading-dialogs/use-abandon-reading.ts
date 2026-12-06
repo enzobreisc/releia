@@ -52,6 +52,7 @@ export function useAbandonReading(
         setRating,
         processing,
         percent,
+        isDirty: choice !== null || other.trim() !== '' || rate,
         submit,
     };
 }

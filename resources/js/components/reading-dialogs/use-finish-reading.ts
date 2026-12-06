@@ -92,6 +92,7 @@ export function useFinishReading(reading: ReadingHistory, onClose: () => void) {
         clientError,
         days,
         pace,
+        isDirty: form.isDirty || choice !== 'today',
         save,
         skip,
     };

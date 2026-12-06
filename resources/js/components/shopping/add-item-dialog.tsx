@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { AddItemFields } from '@/components/shopping/add-item-fields';
 import { AddItemMatchList } from '@/components/shopping/add-item-match-list';
 import { AddItemSearch } from '@/components/shopping/add-item-search';
-import { Dialog } from '@/components/dialog';
+import { Dialog, DialogCancelButton } from '@/components/dialog';
 import { Button } from '@/components/form';
 import { useAddItemForm } from '@/hooks/use-add-item-form';
 import { useTranslation } from '@/hooks/use-translation';
@@ -33,11 +33,10 @@ export function AddItemDialog({
         <Dialog
             title={t('Adicionar item')}
             onClose={onClose}
+            isDirty={addItem.isDirty}
             footer={
                 <>
-                    <Button variant="secondary" onClick={onClose}>
-                        {t('Cancelar')}
-                    </Button>
+                    <DialogCancelButton />
                     <Button
                         type="submit"
                         form={formId}

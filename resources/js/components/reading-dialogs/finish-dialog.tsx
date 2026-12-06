@@ -31,6 +31,7 @@ export function FinishDialog({
         clientError,
         days,
         pace,
+        isDirty,
         save,
         skip,
     } = useFinishReading(reading, onClose);
@@ -39,6 +40,7 @@ export function FinishDialog({
         <Dialog
             title={`## ${t('terminou :title', { title })}`}
             onClose={onClose}
+            isDirty={isDirty}
             footer={
                 <>
                     <Button

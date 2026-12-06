@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { update } from '@/routes/books';
 import type { BookDetail } from '@/types';
 import { countChanges, initialFields } from './fields';
@@ -8,17 +9,8 @@ import type { Fields } from './types';
 export function useBookEditorForm(book: BookDetail, onClose: () => void) {
     const initial = useRef(initialFields(book)).current;
     const form = useForm<Fields>(initial);
-    const [confirmClose, setConfirmClose] = useState(false);
-
     const changed = countChanges(form.data, initial);
-
-    function requestClose() {
-        if (changed > 0) {
-            setConfirmClose(true);
-        } else {
-            onClose();
-        }
-    }
+    const guard = useDiscardGuard({ isDirty: changed > 0, onClose });
 
     function save() {
         form.transform((data) => ({
@@ -35,10 +27,7 @@ export function useBookEditorForm(book: BookDetail, onClose: () => void) {
 
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                requestClose();
-            } else if (event.metaKey && event.key.toLowerCase() === 's') {
+            if (event.metaKey && event.key.toLowerCase() === 's') {
                 event.preventDefault();
                 save();
             }
@@ -52,9 +41,9 @@ export function useBookEditorForm(book: BookDetail, onClose: () => void) {
     return {
         form,
         changed,
-        confirmClose,
-        keepEditing: () => setConfirmClose(false),
-        requestClose,
+        confirmClose: guard.isConfirming,
+        keepEditing: guard.keepEditing,
+        requestClose: guard.requestClose,
         save,
     };
 }

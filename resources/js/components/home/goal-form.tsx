@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { useId } from 'react';
-import { Dialog } from '@/components/dialog';
+import { Dialog, DialogCancelButton } from '@/components/dialog';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import {
@@ -42,11 +42,10 @@ export function GoalForm({
         <Dialog
             title={t('Meta de leitura')}
             onClose={onClose}
+            isDirty={form.isDirty}
             footer={
                 <>
-                    <Button variant="secondary" onClick={onClose}>
-                        {t('Cancelar')}
-                    </Button>
+                    <DialogCancelButton />
                     <Button
                         type="submit"
                         form={formId}

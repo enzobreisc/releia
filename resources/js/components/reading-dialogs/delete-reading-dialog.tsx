@@ -1,9 +1,8 @@
 import { router } from '@inertiajs/react';
-import { Dialog, DialogList } from '@/components/dialog';
+import { Dialog, DialogList, DialogCancelButton } from '@/components/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { destroy as destroyReading } from '@/routes/readings';
 import type { ReadingHistory } from '@/types';
-import { CancelButton } from './cancel-button';
 import { DangerButton } from './danger-button';
 import { requestOptions } from './request-options';
 
@@ -25,7 +24,7 @@ export function DeleteReadingDialog({
             onClose={onClose}
             footer={
                 <>
-                    <CancelButton autoFocus onClick={onClose} />
+                    <DialogCancelButton autoFocus />
                     <DangerButton
                         onClick={() =>
                             router.visit(destroyReading(reading.id), {

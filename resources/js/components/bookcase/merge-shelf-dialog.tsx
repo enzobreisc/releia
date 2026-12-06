@@ -1,6 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Dialog } from '@/components/dialog';
-import { Button } from '@/components/form';
+import { Dialog, DialogCancelButton } from '@/components/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { merge } from '@/routes/bookshelves';
 import type { BookcaseShelf } from '@/types';
@@ -29,11 +28,7 @@ export function MergeShelfDialog({
         <Dialog
             title={t('Unir com :name', { name: translateText(shelf.name) })}
             onClose={onClose}
-            footer={
-                <Button variant="secondary" autoFocus onClick={onClose}>
-                    {t('Cancelar')}
-                </Button>
-            }
+            footer={<DialogCancelButton autoFocus />}
         >
             <p className="text-caption font-medium text-secondary">
                 {t(

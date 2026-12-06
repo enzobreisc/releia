@@ -1,8 +1,7 @@
 import { router } from '@inertiajs/react';
-import { Dialog, DialogChoice } from '@/components/dialog';
+import { Dialog, DialogChoice, DialogCancelButton } from '@/components/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { reread } from '@/routes/books';
-import { CancelButton } from './cancel-button';
 import { requestOptions } from './request-options';
 
 export function RereadDialog({
@@ -26,7 +25,7 @@ export function RereadDialog({
         <Dialog
             title={`## ${t('ler de novo')}`}
             onClose={onClose}
-            footer={<CancelButton onClick={onClose} />}
+            footer={<DialogCancelButton />}
         >
             <p className="text-body text-secondary">
                 {t(

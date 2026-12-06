@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { GroupChip } from '@/components/bookcase-setup/group-chip';
-import { Dialog } from '@/components/dialog';
+import { Dialog, DialogCancelButton } from '@/components/dialog';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { NAME_MAX_LENGTH } from '@/lib/input-limits';
@@ -48,11 +48,10 @@ export function MergeGroupsDialog({
         <Dialog
             title={t('Unir prateleiras')}
             onClose={onClose}
+            isDirty={pickedKeys.length > 0 || name !== ''}
             footer={
                 <>
-                    <Button variant="secondary" onClick={onClose}>
-                        {t('Cancelar')}
-                    </Button>
+                    <DialogCancelButton />
                     <Button
                         type="submit"
                         form={MERGE_FORM_ID}

@@ -5,7 +5,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import type { BookDetail, Candidate } from '@/types';
 import { AuthorsField } from './book-editor/authors-field';
 import { CoverPanel } from './book-editor/cover-panel';
-import { DiscardConfirmation } from './book-editor/discard-confirmation';
+import { DiscardConfirmation } from './discard-confirmation';
 import { EditorFooter } from './book-editor/editor-footer';
 import { EditorHeader } from './book-editor/editor-header';
 import { IsbnField } from './book-editor/isbn-field';
@@ -107,7 +107,13 @@ export function BookEditor({
 
                     {confirmClose && (
                         <DiscardConfirmation
-                            changed={changed}
+                            message={
+                                changed === 1
+                                    ? t('Descartar a alteração?')
+                                    : t('Descartar :count alterações?', {
+                                          count: changed,
+                                      })
+                            }
                             onKeepEditing={keepEditing}
                             onDiscard={onClose}
                         />
