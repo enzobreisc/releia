@@ -45,6 +45,7 @@ export function BookHeader({
             <BookCover
                 src={book.cover_url}
                 title={book.title}
+                author={book.authors}
                 className="w-60 shadow-hero"
             />
             <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4.5">

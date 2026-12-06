@@ -44,6 +44,7 @@ export function ResultRow({
                 <BookCover
                     src={result.cover_url}
                     title={result.title}
+                    author={result.authors.join(', ')}
                     className="w-12"
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.75">

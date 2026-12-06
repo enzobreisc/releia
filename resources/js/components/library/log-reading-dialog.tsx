@@ -84,6 +84,7 @@ function LogReadingForm({
                 <BookCover
                     src={reading.cover_url}
                     title={reading.title}
+                    author={reading.authors}
                     className="w-12"
                 />
                 <div className="flex min-w-0 flex-col gap-0.5">

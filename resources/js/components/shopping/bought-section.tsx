@@ -35,6 +35,7 @@ function BoughtRow({ item }: { item: ShoppingEntry }) {
             <BookCover
                 src={item.cover_url}
                 title={item.title}
+                author={item.author}
                 className="w-8 opacity-70"
             />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">

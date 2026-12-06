@@ -84,6 +84,7 @@ function QueueRow({
             <BookCover
                 src={book.cover_url}
                 title={book.title}
+                author={book.authors}
                 className="w-16"
             />
             <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -30,6 +30,7 @@ export function MonthReadingRow({
                 <BookCover
                     src={reading.cover_url}
                     title={reading.title}
+                    author={reading.authors}
                     className="w-10 shrink-0"
                 />
                 <span className="flex min-w-0 flex-col gap-0.5">

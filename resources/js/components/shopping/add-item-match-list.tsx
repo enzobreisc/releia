@@ -49,6 +49,7 @@ export function AddItemMatchList({
                             <BookCover
                                 src={candidate.cover_url}
                                 title={candidate.title}
+                                author={candidate.authors.join(', ')}
                                 className="w-9"
                             />
                             <span className="flex min-w-0 flex-1 flex-col gap-0.5">

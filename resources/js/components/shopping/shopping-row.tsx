@@ -33,6 +33,7 @@ export function ShoppingRow({
             <BookCover
                 src={item.cover_url}
                 title={item.title}
+                author={item.author}
                 className="w-11"
             />
             <div className="flex min-w-0 flex-[1_1_220px] flex-col items-start gap-1.5">

@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { BookCover } from '@/components/book-cover';
-import { Button } from '@/components/form';
+import { Button, Chip } from '@/components/form';
 import { QueueButton } from '@/components/queue-button';
 import { isStatus, STATUS_LABELS } from '@/components/status';
 import { useTranslation } from '@/hooks/use-translation';
@@ -55,17 +55,18 @@ export function LibraryCard({
                 <BookCover
                     src={book.cover_url}
                     title={book.title}
+                    author={book.authors}
                     className="w-full"
                 />
                 {rereadCount > 1 && (
-                    <span className="absolute top-2 left-2 rounded-full bg-bg/85 px-2 py-0.75 font-mono text-label text-text">
+                    <Chip className="absolute top-2 left-2 bg-bg/85 font-mono text-text">
                         ↻ {number(rereadCount)}
-                    </span>
+                    </Chip>
                 )}
                 {book.queue_position !== null && (
-                    <span className="absolute top-2 right-2 rounded-full bg-bg px-2 py-0.75 font-mono text-caption text-link">
+                    <Chip className="absolute top-2 right-2 bg-bg font-mono text-link">
                         {ordinal(book.queue_position)}
-                    </span>
+                    </Chip>
                 )}
                 <div className="absolute inset-x-2.5 bottom-2.5 z-10 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
                     {isReading && (

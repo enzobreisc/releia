@@ -26,6 +26,7 @@ export function OtherReadingRow({ item }: { item: HomeReading }) {
                 <BookCover
                     src={item.cover_url}
                     title={item.title}
+                    author={item.authors}
                     className="w-18"
                 />
             </Link>

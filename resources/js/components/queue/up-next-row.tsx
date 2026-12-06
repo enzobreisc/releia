@@ -51,6 +51,7 @@ export function UpNextRow({
             <BookCover
                 src={item.cover_url}
                 title={item.title}
+                author={item.authors}
                 className="w-9"
             />
             <span className="flex min-w-0 flex-[1_1_200px] flex-col gap-0.5">

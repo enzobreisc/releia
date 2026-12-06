@@ -72,6 +72,7 @@ export function Book3D({ book }: { book: SpineBook }) {
                     <BookCover
                         src={book.cover_url}
                         title={book.title}
+                        author={book.authors}
                         className="size-full rounded-none shadow-none"
                     />
                 </div>

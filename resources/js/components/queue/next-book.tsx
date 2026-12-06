@@ -37,6 +37,7 @@ export function NextBook({
             <BookCover
                 src={item.cover_url}
                 title={item.title}
+                author={item.authors}
                 className="w-42 shadow-hero"
             />
             <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-3.5 pb-1">

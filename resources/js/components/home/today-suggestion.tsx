@@ -25,6 +25,7 @@ export function TodaySuggestion({ suggestion }: { suggestion: Suggestion }) {
                 <BookCover
                     src={suggestion.cover_url}
                     title={suggestion.title}
+                    author={suggestion.authors}
                     className="w-16"
                 />
                 <div className="flex min-w-0 flex-[1_1_180px] flex-col gap-1.5">

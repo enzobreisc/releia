@@ -25,6 +25,7 @@ export function ReadingHero({
                 <BookCover
                     src={item.cover_url}
                     title={item.title}
+                    author={item.authors}
                     className="w-21 shadow-hero md:w-42"
                 />
             </Link>
