@@ -251,6 +251,26 @@ test('tela do registro rápido lista só leituras em andamento', function () {
             ->where('streak', 0));
 });
 
+test('registro rápido mostra as páginas lidas hoje e a meta diária', function () {
+    Carbon::setTestNow('2026-10-14 20:00:00');
+    $this->put(route('goal.update'), ['yearly_goal' => 30, 'daily_goal' => 25]);
+    $reading = Book::factory()->onShelf(ReadingStatus::Reading)->create()->currentReading;
+    sessionOn('2026-10-14', 1, 12, $reading);
+    sessionOn('2026-10-13', 13, 40, $reading);
+
+    $this->get(route('quick-log'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('today_pages', 12)
+            ->where('daily_goal', 25));
+});
+
+test('registro rápido sem meta diária informa a meta como vazia', function () {
+    $this->get(route('quick-log'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('today_pages', 0)
+            ->where('daily_goal', null));
+});
+
 test('registro rápido salva a sessão e volta para a janela', function () {
     $book = Book::factory()->onShelf(ReadingStatus::Reading)->create(['pages' => 300]);
 

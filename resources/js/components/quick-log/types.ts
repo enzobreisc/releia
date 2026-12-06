@@ -3,6 +3,7 @@ import type { ReadingSummary } from '@/types';
 export type Timer = {
     book_id: number;
     start_page: number;
+    page: number;
     elapsed: number;
     paused: boolean;
 };
@@ -26,6 +27,8 @@ export type Saved = {
 
 export type QuickLogProps = {
     readings: ReadingSummary[];
+    today_pages: number;
+    daily_goal: number | null;
     available: AvailableBook[];
     timer: Timer | null;
     week: number[];

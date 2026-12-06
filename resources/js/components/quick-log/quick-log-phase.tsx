@@ -1,62 +1,57 @@
-import type { ReadingSummary } from '@/types';
 import { DonePhase } from './done-phase';
 import { EmptyPhase } from './empty-phase';
 import { FinishedPhase } from './finished-phase';
 import { FinishPhase } from './finish-phase';
 import { IdlePhase } from './idle-phase';
+import type { QuickLogView } from './quick-log-view';
 import { RunningPhase } from './running-phase';
-import type { AvailableBook, Saved, Timer } from './types';
+import type { AvailableBook } from './types';
 
 export function QuickLogPhase({
+    view,
     available,
-    timer,
-    selected,
-    done,
-    finishing,
     onStartFinishing,
     onCancelFinishing,
     onCloseSummary,
 }: {
+    view: QuickLogView;
     available: AvailableBook[];
-    timer: Timer | null;
-    selected: ReadingSummary | null;
-    done: Saved | null;
-    finishing: boolean;
     onStartFinishing: () => void;
     onCancelFinishing: () => void;
     onCloseSummary: () => void;
 }) {
-    if (done) {
-        return done.finished ? (
-            <FinishedPhase saved={done} onClose={onCloseSummary} />
-        ) : (
-            <DonePhase saved={done} onClose={onCloseSummary} />
-        );
+    switch (view.state) {
+        case 'finished':
+            return (
+                <FinishedPhase saved={view.saved} onClose={onCloseSummary} />
+            );
+        case 'done':
+            return <DonePhase saved={view.saved} onClose={onCloseSummary} />;
+        case 'empty':
+            return <EmptyPhase available={available} />;
+        case 'idle':
+            return (
+                <IdlePhase
+                    key={`${view.book.book_id}-${view.book.current_page}`}
+                    book={view.book}
+                />
+            );
+        case 'running':
+            return (
+                <RunningPhase
+                    timer={view.timer}
+                    book={view.book}
+                    onStop={onStartFinishing}
+                />
+            );
+        case 'finishing':
+            return (
+                <FinishPhase
+                    timer={view.timer}
+                    book={view.book}
+                    onSaved={onCancelFinishing}
+                    onCancel={onCancelFinishing}
+                />
+            );
     }
-
-    if (selected === null) {
-        return <EmptyPhase available={available} />;
-    }
-
-    if (timer && finishing) {
-        return (
-            <FinishPhase
-                timer={timer}
-                book={selected}
-                onSaved={onCancelFinishing}
-                onCancel={onCancelFinishing}
-            />
-        );
-    }
-
-    if (timer) {
-        return <RunningPhase timer={timer} onStop={onStartFinishing} />;
-    }
-
-    return (
-        <IdlePhase
-            key={`${selected.book_id}-${selected.current_page}`}
-            book={selected}
-        />
-    );
 }

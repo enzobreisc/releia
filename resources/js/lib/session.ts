@@ -29,6 +29,14 @@ export function formatStopwatch(totalSeconds: number): string {
     return hours > 0 ? `${hours}:${clock}` : clock;
 }
 
+/** A session is at least one minute, so a just-started timer still saves. */
+export function sessionMinutes(totalSeconds: number): number {
+    return Math.max(
+        MIN_SESSION_MINUTES,
+        Math.round(totalSeconds / SECONDS_PER_MINUTE),
+    );
+}
+
 export function minutesToRead(pagesLeft: number, pagesPerHour: number): number {
     return Math.ceil((pagesLeft / pagesPerHour) * MINUTES_PER_HOUR);
 }

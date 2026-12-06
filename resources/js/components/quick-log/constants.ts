@@ -12,8 +12,6 @@ export const MINUTES_PER_HOUR = 60;
 
 export const RATING_STAR_SIZE = 28;
 
-export const PAGE_JUMPS = [5, 10, 20];
-
 /** Option value that starts a book from the "want to read" shelf. */
 export const START_PREFIX = 'start-';
 
@@ -24,4 +22,4 @@ export const START_PREFIX = 'start-';
 export const WIDGET_REFRESH_URL = 'scriptable:///run/releia';
 
 export const pageInputClass =
-    'w-28 in-data-mobile:w-36 [appearance:textfield] bg-transparent text-center font-extrabold tabular-nums outline-none [&::-webkit-inner-spin-button]:appearance-none';
+    'w-[5.5ch] [appearance:textfield] bg-transparent text-center font-extrabold tabular-nums outline-none [&::-webkit-inner-spin-button]:appearance-none';

@@ -18,6 +18,6 @@ The server binds to the Tailscale address only, because the app has no login: no
 1. Install Scriptable on the phone, create a script named `releia`, paste the file and replace `TAILSCALE_IP`.
 2. Add a rectangular Scriptable widget to the lock screen and pick the script.
 
-The counter ticks on its own, but iOS decides when the widget fetches the timer again, so starting, pausing or ending a session can take a few minutes to show. Running the script inside Scriptable refreshes it at once; the "atualizar widget" link at the top of the phone quick log does that through the `scriptable:///run/releia` URL.
+The counter ticks on its own, but iOS decides when the widget fetches the timer again, so starting, pausing or ending a session can take a few minutes to show. Running the script inside Scriptable refreshes it at once; the "atualizar widget" link at the bottom of the phone quick log does that through the `scriptable:///run/releia` URL.
 
 After adding migrations, run `php artisan migrate` against the shared database (`DB_DATABASE="$HOME/Library/Application Support/releia/database/database.sqlite" php artisan migrate`).

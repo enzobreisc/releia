@@ -37,6 +37,8 @@ class QuickLogController extends Controller
 
         return Inertia::render('quick-log', [
             'readings' => $this->dashboard->readingNow(),
+            'today_pages' => $activity->pagesOn($today),
+            'daily_goal' => $this->dashboard->dailyGoal(),
             'available' => Book::query()
                 ->whereHas('currentReading', fn ($query) => $query->where('status', ReadingStatus::WantToRead->value))
                 ->orderByRaw('title COLLATE NOCASE')
@@ -46,6 +48,7 @@ class QuickLogController extends Controller
             'timer' => $timer === null ? null : [
                 'book_id' => $timer['book_id'],
                 'start_page' => $timer['start_page'],
+                'page' => $timer['page'],
                 'elapsed' => $this->timer->elapsedSeconds($timer),
                 'paused' => $timer['paused_at'] !== null,
             ],

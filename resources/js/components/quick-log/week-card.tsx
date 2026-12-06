@@ -40,9 +40,7 @@ export function WeekCard({ week, streak }: { week: number[]; streak: number }) {
                 </div>
             </div>
             <span className="text-caption font-extrabold">
-                {t(':days seguidos', {
-                    days: plural(streak, 'dia', 'dias'),
-                })}
+                {plural(streak, 'dia seguido', 'dias seguidos')}
             </span>
         </div>
     );

@@ -4,9 +4,9 @@ import type {
     QuickLogSaved,
     ReadingSessionRow,
 } from '../state/types';
-import { lastWeekLevels, streak } from '../domain/activity';
+import { lastWeekLevels, pagesOn, streak } from '../domain/activity';
 import { bookOf, currentReadingOf } from '../domain/books';
-import { readingsInProgress } from '../domain/dashboard';
+import { dailyGoal, readingsInProgress } from '../domain/dashboard';
 import { nextInQueue } from '../domain/queue';
 import type { ReadModel } from '../domain/read-model';
 import { readingSpanDays } from '../domain/progress';
@@ -24,6 +24,7 @@ const MILLISECONDS_PER_SECOND = 1000;
 type QuickLogTimer = {
     book_id: number;
     start_page: number;
+    page: number;
     elapsed: number;
     paused: boolean;
 };
@@ -71,6 +72,7 @@ function quickLogTimer(
     return {
         book_id: timer.book_id,
         start_page: timer.start_page,
+        page: timer.page,
         elapsed: elapsedSeconds(timer, now),
         paused: timer.paused_at !== null,
     };
@@ -88,6 +90,8 @@ export function quickLogPage(model: ReadModel, saved: QuickLogSaved | null) {
         readings: readingsInProgress(model).map((reading) =>
             readingSummary(model, reading),
         ),
+        today_pages: pagesOn(model, model.today),
+        daily_goal: dailyGoal(model),
         available: availableBooks(model),
         timer: quickLogTimer(model.state.runtime.liveTimer, model.now),
         week: lastWeekLevels(model),

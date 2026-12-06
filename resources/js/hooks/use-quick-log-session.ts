@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { quickLogViewOf } from '@/components/quick-log/quick-log-view';
 import { pauseTimer } from '@/components/quick-log/session-requests';
 import type { Saved, Timer } from '@/components/quick-log/types';
 import type { ReadingSummary } from '@/types';
@@ -44,9 +45,7 @@ export function useQuickLogSession({
     }
 
     return {
-        selected,
-        done,
-        finishing,
+        view: quickLogViewOf({ done, selected, timer, finishing }),
         selectBook: setBookId,
         startFinishing,
         cancelFinishing: () => setFinishing(false),

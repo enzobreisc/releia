@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { discardTimer } from './session-requests';
 
 /** Two taps to discard: confirm() disappears with the menu bar window. */
-export function DiscardButton() {
+export function DiscardButton({ label }: { label: string }) {
     const { t } = useTranslation();
     const [confirming, setConfirming] = useState(false);
 
@@ -18,7 +18,7 @@ export function DiscardButton() {
                 confirming ? 'text-danger' : 'text-muted hover:text-text',
             )}
         >
-            {confirming ? t('confirmar: descartar sem salvar') : t('descartar')}
+            {confirming ? t('confirmar: descartar sem salvar') : label}
         </button>
     );
 }

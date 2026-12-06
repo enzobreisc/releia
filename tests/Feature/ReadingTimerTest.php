@@ -51,6 +51,17 @@ test('timer conta o tempo, desconta as pausas e salva a sessão com os minutos',
         ->and(app(ReadingTimer::class)->current())->toBeNull();
 });
 
+test('a leitura do dia informa a página em que o cronômetro está', function () {
+    $book = timerBookAt(32);
+
+    $this->post(route('quick-log.timer.start'), ['book_id' => $book->id, 'start_page' => 40]);
+
+    $this->get(route('quick-log'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('timer.start_page', 40)
+            ->where('timer.page', 40));
+});
+
 test('estado do timer para o widget desconta as pausas e informa desde quando conta', function () {
     $this->getJson(route('quick-log.timer.status'))->assertExactJson(['state' => 'idle', 'reading' => null]);
 

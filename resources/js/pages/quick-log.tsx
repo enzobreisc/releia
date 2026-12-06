@@ -1,19 +1,24 @@
 import { Head, usePage } from '@inertiajs/react';
 import { BookPicker } from '@/components/quick-log/book-picker';
+import { WIDGET_REFRESH_URL } from '@/components/quick-log/constants';
 import { QuickLogHeader } from '@/components/quick-log/quick-log-header';
 import { QuickLogPhase } from '@/components/quick-log/quick-log-phase';
 import type { QuickLogProps } from '@/components/quick-log/types';
 import { WeekCard } from '@/components/quick-log/week-card';
 import { Toaster } from '@/components/toaster';
+import { useElapsed } from '@/hooks/use-elapsed';
 import { useQuickLogSession } from '@/hooks/use-quick-log-session';
 import { useTranslation } from '@/hooks/use-translation';
+import { sessionMinutes } from '@/lib/session';
 
 /**
- * Menu bar window (380×680): the day's reading. It does not use the layout with
- * a sidebar: app.tsx skips the layout for this page.
+ * The day's reading, shown in the menu bar window (360×560) and on the phone
+ * (data-mobile). It does not use the layout with a sidebar: app.tsx skips it.
  */
 export default function QuickLog({
     readings,
+    today_pages,
+    daily_goal,
     available,
     timer,
     week,
@@ -24,6 +29,10 @@ export default function QuickLog({
     const { t } = useTranslation();
     const { native } = usePage().props;
     const session = useQuickLogSession({ readings, timer, saved });
+    const minutes = sessionMinutes(useElapsed(timer));
+    const { view } = session;
+    // The running timer needs the whole 360×560 window, so the week card waits for the other states.
+    const showsWeek = native && view.state !== 'running';
 
     return (
         <div
@@ -32,30 +41,42 @@ export default function QuickLog({
         >
             <Head title={t('Leitura do dia')} />
 
-            <QuickLogHeader native={native} shortcut={shortcut} />
+            <QuickLogHeader
+                view={view}
+                native={native}
+                shortcut={shortcut}
+                dailyGoal={daily_goal}
+                minutes={minutes}
+            />
 
-            <WeekCard week={week} streak={streak} />
+            {showsWeek && <WeekCard week={week} streak={streak} />}
 
-            {session.selected && !session.done && (
+            {view.state === 'idle' && (
                 <BookPicker
                     readings={readings}
                     available={available}
-                    selected={session.selected}
-                    locked={timer !== null}
+                    selected={view.book}
+                    todayPages={today_pages}
                     onSelect={session.selectBook}
                 />
             )}
 
             <QuickLogPhase
+                view={view}
                 available={available}
-                timer={timer}
-                selected={session.selected}
-                done={session.done}
-                finishing={session.finishing}
                 onStartFinishing={session.startFinishing}
                 onCancelFinishing={session.cancelFinishing}
                 onCloseSummary={session.closeSummary}
             />
+
+            {!native && (
+                <a
+                    href={WIDGET_REFRESH_URL}
+                    className="self-center py-1 text-label font-bold text-link"
+                >
+                    {t('atualizar widget')}
+                </a>
+            )}
 
             <Toaster variant="bar" />
         </div>

@@ -1,8 +1,11 @@
+import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/form';
 import { useElapsed } from '@/hooks/use-elapsed';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatStopwatch } from '@/lib/session';
 import { cn } from '@/lib/utils';
-import { SECONDS_PER_MINUTE } from './constants';
+import type { ReadingSummary } from '@/types';
+import { MINUTE_SQUARES, SECONDS_PER_MINUTE } from './constants';
 import { DiscardButton } from './discard-button';
 import { MinuteGrid } from './minute-grid';
 import { toggleTimer } from './session-requests';
@@ -10,74 +13,101 @@ import type { Timer } from './types';
 
 export function RunningPhase({
     timer,
+    book,
     onStop,
 }: {
     timer: Timer;
+    book: ReadingSummary;
     onStop: () => void;
 }) {
     const { t } = useTranslation();
     const seconds = useElapsed(timer);
-    const stateColor = timer.paused ? 'text-warn' : 'text-accent';
+    const minutes = Math.floor(seconds / SECONDS_PER_MINUTE);
+    const remaining = MINUTE_SQUARES - minutes;
+
+    function legend(): string {
+        if (remaining <= 0) {
+            return t(
+                'Cada quadrado é um minuto lido. Você já passou de :total min.',
+                { total: MINUTE_SQUARES },
+            );
+        }
+
+        if (remaining === 1) {
+            return t(
+                'Cada quadrado é um minuto lido. Falta 1 para :total min.',
+                {
+                    total: MINUTE_SQUARES,
+                },
+            );
+        }
+
+        return t(
+            'Cada quadrado é um minuto lido. Faltam :count para :total min.',
+            { count: remaining, total: MINUTE_SQUARES },
+        );
+    }
 
     return (
         <section
             aria-label={t('Sessão em andamento')}
             className="flex flex-1 flex-col gap-3.5"
         >
-            <div className="flex items-baseline justify-between">
-                <span
+            <div className="flex items-center gap-3.5">
+                <BookCover
+                    src={book.cover_url}
+                    title={book.title}
+                    className="w-12 in-data-mobile:w-16"
+                />
+                <div className="flex min-w-0 flex-col gap-1">
+                    <span className="truncate font-display text-heading font-bold">
+                        {book.title}
+                    </span>
+                    <span className="text-caption text-muted in-data-mobile:text-body">
+                        {t('começou na pág. :page', {
+                            page: timer.start_page,
+                        })}
+                    </span>
+                </div>
+            </div>
+
+            <div className="flex flex-col gap-1">
+                {timer.paused && (
+                    <span className="section-label text-warn">
+                        {t('pausado')}
+                    </span>
+                )}
+                <div
+                    role="timer"
                     className={cn(
-                        'flex items-center gap-2 section-label',
-                        stateColor,
+                        'font-display text-hero font-extrabold tabular-nums in-data-mobile:text-8xl',
+                        timer.paused && 'text-warn',
                     )}
                 >
-                    <span
-                        className={cn(
-                            'size-1.75 rounded-full bg-current',
-                            !timer.paused && 'animate-pulse',
-                        )}
-                    />
-                    {timer.paused ? t('pausado') : t('lendo')}
-                </span>
-                <span className="text-caption text-muted in-data-mobile:text-body">
-                    {t('desde a p. :page', { page: timer.start_page })}
-                </span>
-            </div>
-            <div
-                role="timer"
-                className="font-display text-hero font-extrabold tabular-nums in-data-mobile:text-8xl"
-            >
-                {Math.floor(seconds / SECONDS_PER_MINUTE)}
-                <span className="font-display text-heading font-bold text-faint">
-                    {' '}
-                    {t('min')}
-                </span>
-            </div>
-            <MinuteGrid seconds={seconds} live={!timer.paused} />
-            <span className="text-caption font-medium text-muted in-data-mobile:text-body">
-                {t('cada quadrado acende a cada minuto lido')}
-            </span>
-
-            <div className="mt-auto flex flex-col items-center gap-1">
-                <div className="flex w-full gap-2">
-                    <Button
-                        variant="secondary"
-                        size="lg"
-                        onClick={() => toggleTimer(timer.paused)}
-                        className="flex-1"
-                    >
-                        {timer.paused ? t('▶ Continuar') : t('❚❚ Pausar')}
-                    </Button>
-                    <Button
-                        autoFocus
-                        size="lg"
-                        onClick={onStop}
-                        className="flex-1"
-                    >
-                        {t('Terminar')}
-                    </Button>
+                    {formatStopwatch(seconds)}
                 </div>
-                <DiscardButton />
+            </div>
+
+            <MinuteGrid seconds={seconds} live={!timer.paused} />
+            <p className="text-caption font-medium text-muted in-data-mobile:text-body">
+                {legend()}
+            </p>
+
+            <div className="mt-auto flex flex-col gap-2">
+                <Button size="lg" onClick={onStop} className="w-full">
+                    {t('Terminar sessão')}
+                </Button>
+                <Button
+                    variant="secondary"
+                    size="lg"
+                    onClick={() => toggleTimer(timer.paused)}
+                    className="w-full"
+                >
+                    {timer.paused ? t('Continuar') : t('Pausar')}
+                </Button>
+                <div className="flex justify-center">
+                    <DiscardButton label={t('Descartar sessão')} />
+                </div>
             </div>
         </section>
     );

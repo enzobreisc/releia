@@ -1,6 +1,5 @@
 import { Select } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
-import { MinuteGrid } from './minute-grid';
 import { startBook } from './session-requests';
 import type { AvailableBook } from './types';
 
@@ -15,7 +14,6 @@ export function EmptyPhase({ available }: { available: AvailableBook[] }) {
 
     return (
         <div className="flex flex-1 flex-col gap-3.5">
-            <MinuteGrid seconds={0} live={false} />
             <p className="text-body font-medium text-muted">
                 {t('Nenhum livro em andamento.')}
             </p>

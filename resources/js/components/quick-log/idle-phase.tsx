@@ -1,77 +1,51 @@
-import { Button, IconButton } from '@/components/form';
+import { Button } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
-import { useStartSessionForm } from '@/hooks/use-start-session-form';
-import { cn } from '@/lib/utils';
+import { useLogPageForm } from '@/hooks/use-log-page-form';
+import { useStartTimerForm } from '@/hooks/use-start-timer-form';
 import type { ReadingSummary } from '@/types';
-import { pageInputClass } from './constants';
-import { MinuteGrid } from './minute-grid';
-import { PlayIcon } from './play-icon';
+import { PageField } from './page-field';
 
 export function IdlePhase({ book }: { book: ReadingSummary }) {
     const { t } = useTranslation();
-    const session = useStartSessionForm(book);
+    const logPage = useLogPageForm(book);
+    const timerStart = useStartTimerForm(book);
 
     return (
         <form
-            onSubmit={session.submit}
+            onSubmit={logPage.submit}
             className="flex flex-1 flex-col gap-3.5"
         >
-            <MinuteGrid seconds={0} live={false} />
-            <p className="text-caption font-medium text-muted in-data-mobile:text-body">
-                {t('cada quadrado acende a cada minuto lido')}
-            </p>
+            <PageField
+                label={t('Estou na pág.')}
+                value={logPage.pageInput}
+                pages={book.pages}
+                gainLabel={t('+:count pág. desde o último registro', {
+                    count: logPage.gained,
+                })}
+                error={logPage.pageError}
+                onChange={logPage.setPageInput}
+            />
 
-            <div className="mt-auto flex flex-col gap-2">
-                <label className="flex flex-col gap-2 text-caption font-bold text-muted in-data-mobile:text-body">
-                    {t('começo na página')}
-                    <span className="flex items-center gap-2.5">
-                        <IconButton
-                            label={t('Página anterior')}
-                            onClick={() => session.stepPage(-1)}
-                            disabled={session.isAtStart}
-                            className="size-12 font-display text-title in-data-mobile:size-14"
-                        >
-                            −
-                        </IconButton>
-                        <input
-                            type="number"
-                            inputMode="numeric"
-                            min={book.current_page}
-                            value={session.startPage}
-                            onChange={(event) =>
-                                session.setStartPage(event.target.value)
-                            }
-                            className={cn(
-                                pageInputClass,
-                                'font-display text-display text-text in-data-mobile:text-hero',
-                            )}
-                        />
-                        <IconButton
-                            label={t('Próxima página')}
-                            onClick={() => session.stepPage(1)}
-                            className="size-12 font-display text-title in-data-mobile:size-14"
-                        >
-                            +
-                        </IconButton>
-                    </span>
-                </label>
-                {session.startPageError && (
-                    <p className="text-caption font-semibold text-danger in-data-mobile:text-body">
-                        {session.startPageError}
-                    </p>
-                )}
-                <Button
-                    type="submit"
-                    size="lg"
-                    autoFocus
-                    disabled={session.isProcessing}
-                >
-                    <PlayIcon />
-                    {t('Começar a ler')}
+            <div className="mt-auto flex flex-col items-stretch gap-2">
+                <Button type="submit" size="lg" disabled={!logPage.canSave}>
+                    {t('Salvar')}
                     <span className="text-label font-medium opacity-60 in-data-mobile:hidden">
                         ↵
                     </span>
                 </Button>
+                <Button
+                    variant="text"
+                    onClick={timerStart.startTimer}
+                    disabled={timerStart.isStarting}
+                    className="self-center"
+                >
+                    {t('Ler com cronômetro')}
+                </Button>
+                {timerStart.timerError && (
+                    <p className="text-center text-caption font-semibold text-danger in-data-mobile:text-body">
+                        {timerStart.timerError}
+                    </p>
+                )}
             </div>
         </form>
     );
