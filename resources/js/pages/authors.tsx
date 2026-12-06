@@ -102,11 +102,13 @@ export default function Authors({
                             </p>
                         </div>
                         {sort === 'alpha' && (
-                            <LetterIndex
-                                letters={letters}
-                                selected={letter}
-                                onSelect={pickLetter}
-                            />
+                            <div className="hidden md:block">
+                                <LetterIndex
+                                    letters={letters}
+                                    selected={letter}
+                                    onSelect={pickLetter}
+                                />
+                            </div>
                         )}
                     </div>
 

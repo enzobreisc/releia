@@ -16,7 +16,7 @@ export function ShelfBookRow({ book }: { book: AuthorShelfBook }) {
     return (
         <Link
             href={bookShow.url(book.id)}
-            className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-5 py-5 hover:bg-active max-md:gap-4"
+            className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 py-5 hover:bg-active max-md:gap-4"
         >
             <BookCover
                 src={book.cover_url}

@@ -28,7 +28,10 @@ export function AuthorRow({ author }: { author: AuthorIndexEntry }) {
                     owned: number(author.owned),
                 })}
             </span>
-            <span className="text-body font-extrabold tabular-nums">
+            <span className="flex items-baseline gap-1.5 text-body font-extrabold tabular-nums">
+                <span className="text-label font-bold text-muted md:hidden">
+                    {t('Nota média')}
+                </span>
                 {author.average_rating === null
                     ? '—'
                     : decimal(author.average_rating, RATING_FRACTION_DIGITS)}
