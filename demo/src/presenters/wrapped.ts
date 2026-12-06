@@ -1,7 +1,6 @@
 import type { NamedCount, ReadingRef, Streak, WrappedStreak } from '@/types';
 import { bookOf } from '../domain/books';
 import { indicators, streaks } from '../domain/stats';
-import { defaultYear } from '../domain/stats-year';
 import type { ReadModel } from '../domain/read-model';
 import {
     fastestReading,
@@ -17,6 +16,7 @@ import {
     yearsWithActivity,
 } from '../domain/stats-period';
 import { compareText } from '../support/collections';
+import { yearOf } from '../support/day';
 import { bestMonthCount, optionalReadingRef, readingRef } from './stats';
 
 const TOP_LIMIT = 5;
@@ -62,7 +62,7 @@ export function wrappedProps(
     requested: string | null,
 ): WrappedProps {
     const years = yearsWithActivity(model);
-    const year = pickYear(requested, years, defaultYear(model));
+    const year = pickYear(requested, years, yearOf(model.today));
     const period = yearPeriod(year, model.today);
     const totals = indicators(model, period);
 

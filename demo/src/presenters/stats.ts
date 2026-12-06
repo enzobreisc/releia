@@ -11,7 +11,6 @@ import type {
 } from '@/types';
 import { authorNamesOf, bookCoverUrl, bookOf } from '../domain/books';
 import { readingSpanDays } from '../domain/progress';
-import { defaultYear } from '../domain/stats-year';
 import type { ReadModel } from '../domain/read-model';
 import { forecast, heatmap, indicators, streaks } from '../domain/stats';
 import {
@@ -33,7 +32,7 @@ import {
     yearsWithActivity,
 } from '../domain/stats-period';
 import type { ReadingRow } from '../state/types';
-import { nullableDayOf } from '../support/day';
+import { nullableDayOf, yearOf } from '../support/day';
 import { monthFullName, monthNumberOf } from '../support/months';
 
 const HISTORY_SELECTION = 'all';
@@ -143,7 +142,7 @@ export function statsProps(
     const years = yearsWithActivity(model);
     const history =
         requested === HISTORY_SELECTION && years.length >= MIN_HISTORY_YEARS;
-    const year = pickYear(requested, years, defaultYear(model));
+    const year = pickYear(requested, years, yearOf(model.today));
     const period = selectedPeriod(model, history, year);
 
     return {

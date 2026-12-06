@@ -69,7 +69,7 @@ describe('a visit on the first January 5 after the export', () => {
         }
     });
 
-    it('opens the year pages on the latest year with finished books', () => {
+    it('opens the year pages on the current year, as the server does', () => {
         visitOn(visitDay);
 
         const newYear = Number(visitDay.slice(0, 4));
@@ -78,9 +78,9 @@ describe('a visit on the first January 5 after the export', () => {
         const wrapped = pageProps(sendRequest({ url: '/wrapped' }));
 
         expect(home.goal).toMatchObject({ year: newYear, finished: 0 });
-        expect(stats.selected).toBe(String(PREVIOUS_YEAR));
-        expect(wrapped.year).toBe(PREVIOUS_YEAR);
-        expect(wrapped.summary).toMatchObject({ books_read: 8 });
+        expect(stats.selected).toBe(String(newYear));
+        expect(wrapped.year).toBe(newYear);
+        expect(wrapped.summary).toMatchObject({ books_read: 0 });
     });
 
     it('still shows the new year when the visitor selects it', () => {
