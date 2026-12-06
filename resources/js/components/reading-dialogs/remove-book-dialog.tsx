@@ -41,7 +41,7 @@ export function RemoveBookDialog({
 
     return (
         <Dialog
-            title={`## ${t('remover livro?')}`}
+            title={`## ${t('excluir livro?')}`}
             onClose={onClose}
             footer={
                 <>
@@ -49,7 +49,7 @@ export function RemoveBookDialog({
                     <DangerButton
                         onClick={() => router.visit(destroyBook(bookId))}
                     >
-                        {t('Remover livro')}
+                        {t('Excluir livro')}
                     </DangerButton>
                 </>
             }

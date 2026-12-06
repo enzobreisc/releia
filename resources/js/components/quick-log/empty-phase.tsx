@@ -20,7 +20,7 @@ export function EmptyPhase({ available }: { available: AvailableBook[] }) {
             {available.length > 0 && (
                 <Select
                     defaultValue=""
-                    aria-label={t('Começar a ler')}
+                    aria-label={t('Começar leitura')}
                     className="in-data-mobile:h-12"
                     onChange={(event) => handleChange(event.target.value)}
                 >

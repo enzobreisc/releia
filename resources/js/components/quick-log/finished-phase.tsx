@@ -29,7 +29,7 @@ export function FinishedPhase({
             <span className="text-caption text-secondary in-data-mobile:text-body">
                 {saved.days !== null &&
                     `${plural(saved.days, 'dia', 'dias')} · `}
-                +{t(':pages págs hoje', { pages: saved.pages })}
+                +{t(':pages pág. hoje', { pages: saved.pages })}
             </span>
             <StarRating
                 value={rating}

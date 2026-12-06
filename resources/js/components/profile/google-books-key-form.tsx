@@ -49,7 +49,7 @@ export function GoogleBooksKeyForm({
                         form.processing || form.data.google_books_key === ''
                     }
                 >
-                    {t('Salvar chave')}
+                    {t('Salvar')}
                 </Button>
                 {isSaved && (
                     <Button

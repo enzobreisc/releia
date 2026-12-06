@@ -162,7 +162,7 @@ class ShoppingController extends Controller
         $snapshot = $undo->capture([UndoService::scope('shopping_items', ['id' => $shoppingItem->id])]);
         $shoppingItem->delete();
 
-        Toast::success(__('Item excluído'), $shoppingItem->title.$this->priceSuffix($shoppingItem), null, $undo->remember($snapshot));
+        Toast::success(__('Item removido'), $shoppingItem->title.$this->priceSuffix($shoppingItem), null, $undo->remember($snapshot));
 
         return back();
     }
@@ -230,7 +230,7 @@ class ShoppingController extends Controller
         $items->each->delete();
 
         Toast::success(
-            $items->count() === 1 ? __('Item excluído') : __(':count itens excluídos', ['count' => $items->count()]),
+            $items->count() === 1 ? __('Item removido') : __(':count itens removidos', ['count' => $items->count()]),
             $items->pluck('title')->implode(', '),
             null,
             $undo->remember($snapshot),

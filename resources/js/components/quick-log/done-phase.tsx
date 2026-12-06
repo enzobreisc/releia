@@ -18,7 +18,7 @@ export function DonePhase({
         >
             <span className="section-label text-link">{t('Terminou!')}</span>
             <span className="font-display text-display leading-none font-extrabold">
-                {t(':pages págs hoje', { pages: saved.pages })}
+                {t(':pages pág. hoje', { pages: saved.pages })}
             </span>
             <span className="text-caption text-secondary in-data-mobile:text-body">
                 {saved.minutes !== null &&

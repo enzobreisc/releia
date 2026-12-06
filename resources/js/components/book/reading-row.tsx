@@ -74,7 +74,7 @@ export function ReadingRow({
                             onClick={onDelete}
                             className="text-secondary hover:text-danger"
                         >
-                            {t('apagar')}
+                            {t('excluir')}
                         </button>
                     )}
                 </span>

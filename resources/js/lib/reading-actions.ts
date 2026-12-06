@@ -43,7 +43,7 @@ export function createReadingActions(
 
     const primaryActions: Record<Status, PrimaryAction> = {
         want_to_read: {
-            label: 'Começar a ler',
+            label: 'Começar leitura',
             run: () => setStatus('reading'),
         },
         reading: {

@@ -99,7 +99,7 @@ function QueueRow({
                 size="sm"
                 onClick={() => router.post(start(book.book_id).url)}
             >
-                {t('Começar')}
+                {t('Começar leitura')}
             </Button>
         </li>
     );

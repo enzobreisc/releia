@@ -107,13 +107,7 @@ export function BookEditor({
 
                     {confirmClose && (
                         <DiscardConfirmation
-                            message={
-                                changed === 1
-                                    ? t('Descartar a alteração?')
-                                    : t('Descartar :count alterações?', {
-                                          count: changed,
-                                      })
-                            }
+                            message={t('Descartar alterações?')}
                             onKeepEditing={keepEditing}
                             onDiscard={onClose}
                         />

@@ -186,7 +186,7 @@ function ToastItem({
                     )}
                 </span>
                 <IconButton
-                    label={t('Fechar aviso')}
+                    label={t('Fechar')}
                     variant="plain"
                     size="sm"
                     onClick={onClose}

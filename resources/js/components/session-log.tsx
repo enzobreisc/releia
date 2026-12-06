@@ -105,7 +105,7 @@ function SessionRow({
                         onClick={remove}
                         className="text-secondary hover:text-danger"
                     >
-                        {t('apagar')}
+                        {t('remover')}
                     </button>
                 </span>
             )}

@@ -77,7 +77,7 @@ export function BookMenu({
                             onOpenDialog({ kind: 'remove' });
                         }}
                     >
-                        {t('Remover da biblioteca…')}
+                        {t('Excluir livro…')}
                     </MenuItem>
                 </>
             )}

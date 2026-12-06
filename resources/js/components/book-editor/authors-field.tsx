@@ -19,7 +19,7 @@ export function AuthorsField({ form }: { form: EditorForm }) {
                         {name}
                         <button
                             type="button"
-                            aria-label={t('Tirar :name', { name })}
+                            aria-label={t('Remover :name', { name })}
                             onClick={() =>
                                 form.setData(
                                     'authors',

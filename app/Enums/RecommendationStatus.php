@@ -18,7 +18,7 @@ enum RecommendationStatus: string
         return match ($this) {
             self::New => __('Nova'),
             self::WantToRead => __('Quero ler'),
-            self::Dismissed => __('Descartada'),
+            self::Dismissed => __('Sem interesse'),
             self::Expired => __('Expirada'),
         };
     }

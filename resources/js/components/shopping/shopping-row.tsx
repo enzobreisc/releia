@@ -62,7 +62,7 @@ export function ShoppingRow({
                         )
                     }
                 >
-                    {t('Marcar comprado')}
+                    {t('Marcar como comprado')}
                 </Button>
                 <PendingItemMenu
                     item={item}

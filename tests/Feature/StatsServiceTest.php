@@ -151,7 +151,7 @@ test('o total de autores conta os distintos, e o líder é o mais lido', functio
         ->and($service->topAuthors($period))->toBe([['label' => 'Ana', 'count' => 3]]);
 });
 
-test('autores empatados no topo são todos listados, em ordem alfabética', function () {
+test('all authors tied at the top are listed, in alphabetical order', function () {
     $ana = Book::factory()->withAuthors(['Ana'])->create();
     $bruno = Book::factory()->withAuthors(['Bruno'])->create();
     $carla = Book::factory()->withAuthors(['Carla'])->create();

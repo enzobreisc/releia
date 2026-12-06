@@ -292,7 +292,7 @@ route('DELETE', '/shopping/{shoppingItem}', ({ state, params, locale }) => {
     return redirectBack({
         toast: withUndo(
             successToast(
-                translateText(locale, 'Item excluído'),
+                translateText(locale, 'Item removido'),
                 `${item.title}${priceSuffix(item, locale)}`,
             ),
             rememberUndo(snapshot),
@@ -316,8 +316,8 @@ route('DELETE', SHOPPING_PATH, ({ state, body, locale }) => {
         toast: withUndo(
             successToast(
                 count === 1
-                    ? translateText(locale, 'Item excluído')
-                    : translateText(locale, ':count itens excluídos', {
+                    ? translateText(locale, 'Item removido')
+                    : translateText(locale, ':count itens removidos', {
                           count,
                       }),
                 titlesOf(items),

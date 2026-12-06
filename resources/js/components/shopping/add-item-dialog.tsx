@@ -31,7 +31,7 @@ export function AddItemDialog({
 
     return (
         <Dialog
-            title={t('Adicionar item')}
+            title={t('Adicionar à lista')}
             onClose={onClose}
             isDirty={addItem.isDirty}
             footer={

@@ -35,7 +35,7 @@ export function RereadDialog({
             <DialogChoice
                 autoFocus
                 recommended
-                title={t('Começar hoje')}
+                title={t('Começar leitura')}
                 description={t('Vai para Lendo, a partir da p. 0.')}
                 onClick={() => start('reading')}
             />

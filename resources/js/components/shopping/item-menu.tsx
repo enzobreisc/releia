@@ -117,7 +117,7 @@ function DeleteItemOption({
                 });
             }}
         >
-            {t('Excluir')}
+            {t('Remover da lista')}
         </MenuItem>
     );
 }

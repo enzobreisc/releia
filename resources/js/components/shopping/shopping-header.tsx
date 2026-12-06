@@ -39,7 +39,7 @@ export function ShoppingHeader({
                 />
                 <Button aria-expanded={isAdding} onClick={onToggleAdding}>
                     <PlusIcon />
-                    {t('Adicionar item')}
+                    {t('Adicionar à lista')}
                 </Button>
             </div>
         </header>

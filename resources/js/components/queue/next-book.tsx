@@ -67,7 +67,7 @@ export function NextBook({
                         size="lg"
                         onClick={() => router.post(startBook.url(item.id))}
                     >
-                        {t('Começar a ler')}
+                        {t('Começar leitura')}
                     </Button>
                     <RemoveFromQueueButton queueItemId={item.queue_item_id} />
                 </div>

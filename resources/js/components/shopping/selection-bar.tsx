@@ -67,7 +67,7 @@ export function SelectionBar({
                         })
                     }
                 >
-                    {t('Excluir')}
+                    {t('Remover da lista')}
                 </Button>
                 <Button
                     size="sm"
@@ -76,7 +76,7 @@ export function SelectionBar({
                         router.post(buyMany.url(), { ids }, requestOptions)
                     }
                 >
-                    {t('Marcar como comprados')}
+                    {t('Marcar como comprado')}
                 </Button>
             </div>
         </div>
