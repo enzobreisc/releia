@@ -152,7 +152,7 @@ export function ReadingLogger({
                             {t('Iniciar sessão')}
                         </Button>
                     )}
-                    <div className="ml-auto flex items-center gap-3">
+                    <div className="flex items-center gap-3 max-md:w-full md:ml-auto">
                         {isHero && (
                             <span className="text-caption text-muted max-md:hidden">
                                 {t('Enter salva')}
@@ -162,6 +162,7 @@ export function ReadingLogger({
                             type="submit"
                             size="sm"
                             disabled={form.processing}
+                            className="max-md:flex-1"
                         >
                             {t('Salvar')}
                         </Button>
