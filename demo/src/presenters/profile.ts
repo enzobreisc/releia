@@ -1,59 +1,55 @@
-import type { BookCard } from '@/types';
-import { goalsOf, type GoalInput } from '../domain/goals';
+import type {
+    PinnedBook,
+    PinOption,
+    ProfileTotals,
+    YearSummary,
+} from '@/components/profile/types';
+import type { CalendarDay, SpineBook } from '@/types';
 import {
-    type ActivityEvent,
     MAX_PINS,
     pinnedBooks,
     pinnedIds,
     readerDetails,
     type ReaderDetails,
-    recentActivity,
 } from '../domain/profile-reads';
 import type { ReadModel } from '../domain/read-model';
-import { firstActivityDay, historyPeriod } from '../domain/stats-period';
+import { bookOf } from '../domain/books';
+import { heatmap, indicators, streaks } from '../domain/stats';
+import { concludedReadings } from '../domain/stats-books';
+import {
+    firstActivityDay,
+    historyPeriod,
+    pickYear,
+    type StatsPeriod,
+    yearPeriod,
+    yearsWithActivity,
+} from '../domain/stats-period';
 import { compareText } from '../support/collections';
-import { LOCALE_NAMES } from '../shell/constants';
-import { bookCard } from './books';
+import { yearOf } from '../support/day';
+import { bookCard, spineBook } from './books';
 
 const MONTH_KEY_LENGTH = 7;
 
-/**
- * The export was recorded with a Google Books key in the environment and none saved. The
- * demo has no key form, so the page shows that same setup.
- */
-const GOOGLE_BOOKS_KEY_STATE = {
-    saved_ending: null,
-    has_environment_key: true,
-};
-
 type ProfileProps = {
     reader: ReaderDetails;
-    locales: { value: string; label: string }[];
-    google_books_key: {
-        saved_ending: string | null;
-        has_environment_key: boolean;
-    };
     since: string;
-    goals: GoalInput;
-    pinned: (BookCard & { genre: string | null })[];
-    pin_options: { id: number; title: string }[];
+    totals: ProfileTotals;
+    pinned: PinnedBook[];
+    pin_options: PinOption[];
     pin_limit: number;
-    activity: ActivityEvent[];
+    years: number[];
+    year: number;
+    year_books: SpineBook[];
+    calendar: CalendarDay[];
+    year_summary: YearSummary;
 };
-
-function localeOptions(): { value: string; label: string }[] {
-    return Object.entries(LOCALE_NAMES).map(([value, label]) => ({
-        value,
-        label,
-    }));
-}
 
 function asciiLowercase(text: string): string {
     return text.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
 }
 
 /** Books that can still be pinned, by title ignoring ASCII case (SQLite NOCASE). */
-function pinOptions(model: ReadModel): { id: number; title: string }[] {
+function pinOptions(model: ReadModel): PinOption[] {
     const pinned = new Set(pinnedIds(model));
 
     return model.state.tables.books
@@ -68,21 +64,59 @@ function pinOptions(model: ReadModel): { id: number; title: string }[] {
         .map(({ id, title }) => ({ id, title }));
 }
 
-export function profileProps(model: ReadModel): ProfileProps {
+/** ProfileService::finishedIn: one spine per book, in the order the books were finished. */
+function yearBooks(model: ReadModel, period: StatsPeriod): SpineBook[] {
+    const seen = new Set<number>();
+
+    return concludedReadings(model, period)
+        .sort(
+            (left, right) =>
+                compareText(left.finished_at, right.finished_at) ||
+                left.id - right.id,
+        )
+        .filter((reading) => {
+            if (seen.has(reading.book_id)) {
+                return false;
+            }
+
+            seen.add(reading.book_id);
+
+            return true;
+        })
+        .map((reading) => ({
+            ...spineBook(model, bookOf(model, reading.book_id)),
+            is_lying_down: false,
+        }));
+}
+
+export function profileProps(
+    model: ReadModel,
+    requestedYear: string | null,
+): ProfileProps {
     const history = historyPeriod(firstActivityDay(model), model.today);
+    const years = yearsWithActivity(model);
+    const year = pickYear(requestedYear, years, yearOf(model.today));
+    const period = yearPeriod(year, model.today);
+    const totals = indicators(model, history);
 
     return {
         reader: readerDetails(model),
-        locales: localeOptions(),
-        google_books_key: GOOGLE_BOOKS_KEY_STATE,
         since: history.start.slice(0, MONTH_KEY_LENGTH),
-        goals: goalsOf(model),
-        pinned: pinnedBooks(model).map((book) => ({
-            ...bookCard(model, book),
-            genre: book.genre,
-        })),
+        totals: {
+            books_read: totals.books_read,
+            pages_read: totals.pages_read,
+            longest_streak: streaks(model, history).longest,
+        },
+        pinned: pinnedBooks(model).map((book) => bookCard(model, book)),
         pin_options: pinOptions(model),
         pin_limit: MAX_PINS,
-        activity: recentActivity(model),
+        years,
+        year,
+        year_books: yearBooks(model, period),
+        calendar: heatmap(model, period),
+        year_summary: {
+            reading_days: indicators(model, period).reading_days,
+            longest_streak: streaks(model, period).longest,
+        },
     };
 }

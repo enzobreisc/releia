@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { focusField } from '@/lib/focus-field';
-import { destroy, update } from '@/routes/profile/google-books-key';
+import { destroy, update } from '@/routes/settings/google-books-key';
 import type { GoogleBooksKeyStatus } from './types';
 
 export function GoogleBooksKeyForm({

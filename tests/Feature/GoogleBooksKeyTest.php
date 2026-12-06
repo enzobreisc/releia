@@ -16,7 +16,7 @@ beforeEach(fn () => config()->set('services.google_books.key', null));
 
 function saveGoogleBooksKey(string $key = SAVED_KEY): void
 {
-    test()->put(route('profile.google-books-key.update'), ['google_books_key' => $key]);
+    test()->put(route('settings.google-books-key.update'), ['google_books_key' => $key]);
 }
 
 function assertGoogleBooksCalledWith(?string $key): void
@@ -29,9 +29,9 @@ function assertGoogleBooksCalledWith(?string $key): void
 }
 
 test('saving the key confirms it and stores it encrypted', function () {
-    $this->from(route('profile.show'))
-        ->put(route('profile.google-books-key.update'), ['google_books_key' => '  '.SAVED_KEY.'  '])
-        ->assertRedirect(route('profile.show'))
+    $this->from(route('settings.show'))
+        ->put(route('settings.google-books-key.update'), ['google_books_key' => '  '.SAVED_KEY.'  '])
+        ->assertRedirect(route('settings.show'))
         ->assertSessionHas('toast.title', 'Chave do Google Books salva');
 
     $stored = Setting::get(GoogleBooksKey::SETTING);
@@ -60,7 +60,7 @@ test('Google Books is called without a key when there is none', function () {
 test('removing the key deletes it', function () {
     saveGoogleBooksKey();
 
-    $this->delete(route('profile.google-books-key.destroy'))
+    $this->delete(route('settings.google-books-key.destroy'))
         ->assertSessionHas('toast.title', 'Chave do Google Books removida');
 
     expect(Setting::query()->whereKey(GoogleBooksKey::SETTING)->exists())->toBeFalse();
@@ -77,7 +77,7 @@ test('a key encrypted with another APP_KEY counts as missing', function () {
 test('rejects an invalid key without keeping it in the session', function (string $key) {
     saveGoogleBooksKey();
 
-    $this->put(route('profile.google-books-key.update'), ['google_books_key' => $key])
+    $this->put(route('settings.google-books-key.update'), ['google_books_key' => $key])
         ->assertSessionHasErrors('google_books_key');
 
     expect(app(GoogleBooksKey::class)->current())->toBe(SAVED_KEY)
@@ -89,19 +89,19 @@ test('rejects an invalid key without keeping it in the session', function (strin
     'too long' => str_repeat('a', 201),
 ]);
 
-test('the profile page shows only the end of the saved key', function () {
+test('the settings page shows only the end of the saved key', function () {
     saveGoogleBooksKey();
 
-    $this->get(route('profile.show'))
+    $this->get(route('settings.show'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('google_books_key', ['saved_ending' => 'WXYZ', 'has_environment_key' => false]))
         ->assertDontSee(SAVED_KEY);
 });
 
-test('the profile page never receives the environment key', function () {
+test('the settings page never receives the environment key', function () {
     config()->set('services.google_books.key', ENVIRONMENT_KEY);
 
-    $this->get(route('profile.show'))
+    $this->get(route('settings.show'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('google_books_key', ['saved_ending' => null, 'has_environment_key' => true]))
         ->assertDontSee(ENVIRONMENT_KEY);

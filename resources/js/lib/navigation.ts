@@ -6,6 +6,7 @@ import {
     PlusIcon,
     ProfileIcon,
     QueueIcon,
+    SettingsIcon,
     ShoppingIcon,
     StatsIcon,
     SuggestionsIcon,
@@ -19,6 +20,7 @@ import { index as libraryIndex } from '@/routes/library';
 import { index as queueIndex } from '@/routes/queue';
 import { index as shoppingIndex } from '@/routes/shopping';
 import { show as profileShow } from '@/routes/profile';
+import { show as settingsShow } from '@/routes/settings';
 import { index as statsIndex } from '@/routes/stats';
 import { index as timelineIndex } from '@/routes/timeline';
 import { show as wrappedShow } from '@/routes/wrapped';
@@ -73,6 +75,12 @@ const profileItem: NavItem = {
     title: 'Perfil',
     href: profileShow.url(),
     icon: ProfileIcon,
+    alsoActiveOn: [settingsShow.url()],
+};
+const settingsItem: NavItem = {
+    title: 'Ajustes',
+    href: settingsShow.url(),
+    icon: SettingsIcon,
 };
 const quickLogItem: NavItem = {
     title: 'Registrar',
@@ -125,6 +133,7 @@ export const moreMenuItems: NavItem[] = [
 export const commandItems: NavItem[] = [
     ...navGroups.flatMap((group) => group.items),
     addBookItem,
+    settingsItem,
 ];
 
 export function isActive(currentUrl: string, href: string): boolean {
@@ -132,4 +141,10 @@ export function isActive(currentUrl: string, href: string): boolean {
     const homeHref = home.url();
 
     return href === homeHref ? path === homeHref : path.startsWith(href);
+}
+
+export function isNavItemActive(currentUrl: string, item: NavItem): boolean {
+    return [item.href, ...(item.alsoActiveOn ?? [])].some((href) =>
+        isActive(currentUrl, href),
+    );
 }

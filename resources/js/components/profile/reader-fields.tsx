@@ -1,18 +1,18 @@
 import { Field, Input, Textarea } from '@/components/form';
+import type { ReaderEditor } from '@/hooks/use-reader-form';
 import { useTranslation } from '@/hooks/use-translation';
-import type { ProfileEditor } from '@/hooks/use-profile-form';
 import { NAME_MAX_LENGTH } from '@/lib/input-limits';
-import { SettingsGroup } from './settings-group';
 
 const BIO_MAX_LENGTH = 160;
 
-export function ReaderFields({ form }: { form: ProfileEditor['form'] }) {
+export function ReaderFields({ form }: { form: ReaderEditor['form'] }) {
     const { t } = useTranslation();
 
     return (
-        <SettingsGroup label={t('Perfil')}>
+        <>
             <Field label={t('Nome')} error={form.errors.name}>
                 <Input
+                    autoFocus
                     value={form.data.name}
                     onChange={(event) =>
                         form.setData('name', event.target.value)
@@ -32,6 +32,6 @@ export function ReaderFields({ form }: { form: ProfileEditor['form'] }) {
                     className="min-h-0"
                 />
             </Field>
-        </SettingsGroup>
+        </>
     );
 }

@@ -84,6 +84,16 @@ export function ProfileIcon(props: IconProps) {
     );
 }
 
+export function SettingsIcon(props: IconProps) {
+    return (
+        <LineIcon {...props}>
+            <path d="M2.5 4.5h11M2.5 11.5h11" />
+            <circle cx="6" cy="4.5" r="1.6" />
+            <circle cx="10" cy="11.5" r="1.6" />
+        </LineIcon>
+    );
+}
+
 export function StatsIcon(props: IconProps) {
     return (
         <LineIcon {...props}>

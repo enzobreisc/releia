@@ -59,6 +59,7 @@ function staticPages(): array
     $pages['stats-all'] = '/stats?year=all';
     $pages['wrapped'] = '/wrapped';
     $pages['profile'] = '/profile';
+    $pages['settings'] = '/settings';
     $pages['queue'] = '/queue';
     $pages['shopping'] = '/shopping';
     $pages['suggestions'] = '/suggestions';

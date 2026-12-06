@@ -2,19 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Locale;
 use App\Http\Presenters\BookPresenter;
 use App\Http\Requests\PinBookRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Models\Book;
-use App\Services\BookLookup\GoogleBooksKey;
-use App\Services\GoalService;
-use App\Services\LocaleService;
 use App\Services\ProfileService;
 use App\Services\StatsService;
 use App\Services\UndoService;
+use App\Support\StatsPeriod;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -23,45 +21,48 @@ class ProfileController extends Controller
     public function __construct(
         private readonly ProfileService $profile,
         private readonly StatsService $stats,
-        private readonly GoalService $goals,
-        private readonly GoogleBooksKey $googleBooksKey,
     ) {}
 
-    public function show(): Response
+    public function show(Request $request): Response
     {
+        $history = $this->stats->period(null);
+        $indicators = $this->stats->indicators($history);
+        $years = $this->stats->years();
+        $year = in_array($request->integer('year'), $years, true) ? $request->integer('year') : $years[0];
+        $yearPeriod = StatsPeriod::year($year);
+
         return Inertia::render('profile', [
             'reader' => $this->profile->reader(),
-            'locales' => Locale::options(),
-            'google_books_key' => [
-                'saved_ending' => $this->googleBooksKey->savedEnding(),
-                'has_environment_key' => $this->googleBooksKey->fromEnvironment() !== null,
+            'since' => $history->start->format('Y-m'),
+            'totals' => [
+                'books_read' => $indicators['books_read'],
+                'pages_read' => $indicators['pages_read'],
+                'longest_streak' => $this->stats->streaks($history)['longest'],
             ],
-            'since' => $this->stats->period(null)->start->format('Y-m'),
-            'goals' => [
-                'yearly' => $this->goals->yearly(),
-                'daily' => $this->goals->daily(),
-            ],
-            'pinned' => $this->profile->pinned()->map(fn (Book $book) => [
-                ...BookPresenter::card($book),
-                'genre' => $book->genre,
-            ]),
+            'pinned' => $this->profile->pinned()->map(fn (Book $book) => BookPresenter::card($book)),
             'pin_options' => Book::query()
                 ->whereNotIn('id', $this->profile->pinnedIds())
                 ->orderByRaw('title COLLATE NOCASE')
                 ->get(['id', 'title'])
                 ->map(fn (Book $book) => ['id' => $book->id, 'title' => $book->title]),
             'pin_limit' => ProfileService::MAX_PINS,
-            'activity' => $this->profile->recentActivity(),
+            'year' => $year,
+            'years' => $years,
+            'year_books' => $this->profile->finishedIn($year)
+                ->map(fn (Book $book) => [...BookPresenter::spine($book), 'is_lying_down' => false]),
+            'calendar' => $this->stats->heatmap($yearPeriod),
+            'year_summary' => [
+                'reading_days' => $this->stats->indicators($yearPeriod)['reading_days'],
+                'longest_streak' => $this->stats->streaks($yearPeriod)['longest'],
+            ],
         ]);
     }
 
-    public function update(UpdateProfileRequest $request, GoalService $goals, LocaleService $locales): RedirectResponse
+    public function update(UpdateProfileRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
         $this->profile->updateReader($data['name'] ?? null, $data['bio'] ?? null);
-        $goals->save($request->yearlyGoal(), $request->dailyGoal());
-        $locales->change(Locale::from($data['locale']));
 
         Toast::success(__('Perfil salvo'));
 

@@ -1,6 +1,3 @@
-import type { Locale } from '@/lib/i18n';
-import { LOCALES } from '../shell/constants';
-import { enumOf, requiredText } from '../support/form-input';
 import { phpTrim } from '../support/php-cast';
 import { checkMaxLength, type FormErrors } from '../support/form-errors';
 import type { ReadModel } from './read-model';
@@ -74,30 +71,6 @@ export function readReaderInput(
 
 export function saveReader(model: ReadModel, input: ReaderInput): void {
     writeSetting(model.state, READER_SETTING, input, model.today);
-}
-
-/**
- * UpdateProfileRequest's locale: required, and one of the supported locales. When it is refused
- * the fallback is returned; the errors stop the save before it is used.
- */
-export function readLocaleInput(
-    body: Record<string, unknown>,
-    errors: FormErrors,
-    fallback: Locale,
-): Locale {
-    const locale = enumOf(body.locale, LOCALES);
-
-    if (locale !== null) {
-        return locale;
-    }
-
-    if (requiredText(body.locale) === '') {
-        errors.add('locale', 'Escolha um idioma.');
-    } else {
-        errors.add('locale', 'Escolha um idioma da lista.');
-    }
-
-    return fallback;
 }
 
 /** Pinning a book already pinned is allowed; a new pin needs a free slot. */

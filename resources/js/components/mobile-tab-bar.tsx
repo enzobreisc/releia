@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { MobileMenuSheet } from '@/components/mobile-menu-sheet';
 import { MoreIcon } from '@/components/icons';
 import { useTranslation } from '@/hooks/use-translation';
-import { isActive, tabBarItems } from '@/lib/navigation';
+import { isNavItemActive, tabBarItems } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
@@ -12,7 +12,7 @@ const TAB_CLASS =
 
 function activeTabHref(currentUrl: string): string | null {
     return (
-        tabBarItems.find((item) => isActive(currentUrl, item.href))?.href ??
+        tabBarItems.find((item) => isNavItemActive(currentUrl, item))?.href ??
         null
     );
 }

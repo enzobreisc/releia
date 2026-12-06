@@ -23,8 +23,10 @@ const WAYFINDER_DIRECTORIES = ['routes', 'actions'].map((name) =>
     join(RESOURCES_DIRECTORY, name),
 );
 const MODULE_REPLACEMENTS: Record<string, string> = {
-    [join(RESOURCES_DIRECTORY, 'components/profile/google-books-key-form.tsx')]:
-        join(repositoryRoot, 'demo/src/shell/google-books-key-form.tsx'),
+    [join(
+        RESOURCES_DIRECTORY,
+        'components/settings/google-books-key-form.tsx',
+    )]: join(repositoryRoot, 'demo/src/shell/google-books-key-form.tsx'),
     [join(RESOURCES_DIRECTORY, 'components/mobile-menu-sheet.tsx')]: join(
         repositoryRoot,
         'demo/src/shell/mobile-menu-sheet.tsx',

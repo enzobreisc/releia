@@ -401,14 +401,6 @@ test('cadastrar como lido usa a data de término informada', function () {
         ->and($reading->started_at?->toDateString())->toBe('2025-03-02');
 });
 
-test('a atividade do perfil chama a releitura de releitura', function () {
-    $book = finishedBook();
-    app(ReadingService::class)->startReread($book, ReadingStatus::Reading);
-
-    $this->get(route('profile.show'))
-        ->assertInertia(fn (Assert $page) => $page->where('activity.0.type', 'reread'));
-});
-
 test('tirar da fila pelo livro', function () {
     $book = lifecycleBook(ReadingStatus::WantToRead);
     app(QueueService::class)->add($book);

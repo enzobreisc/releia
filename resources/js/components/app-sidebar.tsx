@@ -8,7 +8,12 @@ import {
 } from '@/components/icons';
 import { SidebarReadingCard } from '@/components/sidebar-reading';
 import { useTranslation } from '@/hooks/use-translation';
-import { addBookItem, isActive, navGroups } from '@/lib/navigation';
+import {
+    addBookItem,
+    isActive,
+    isNavItemActive,
+    navGroups,
+} from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import type { NavItem } from '@/types';
@@ -112,7 +117,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                         <SidebarLink
                             key={item.href}
                             item={item}
-                            active={isActive(url, item.href)}
+                            active={isNavItemActive(url, item)}
                             collapsed={collapsed}
                             count={
                                 item.count

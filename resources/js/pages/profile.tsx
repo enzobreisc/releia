@@ -1,74 +1,73 @@
-import { PageHeader } from '@/components/page-header';
-import { ActivitySection } from '@/components/profile/activity-section';
-import { ProfileSettings } from '@/components/profile/profile-settings';
-import { ReaderMonogram } from '@/components/profile/reader-monogram';
+import { PinnedSection } from '@/components/profile/pinned-section';
+import { ProfileHeader } from '@/components/profile/profile-header';
+import { ReaderTotals } from '@/components/profile/reader-totals';
 import type {
-    ActivityItem,
-    GoogleBooksKeyStatus,
     PinnedBook,
     PinOption,
-    ProfileGoals,
+    ProfileTotals,
     Reader,
+    YearSummary,
 } from '@/components/profile/types';
-import { useProfileForm } from '@/hooks/use-profile-form';
-import { useTranslation } from '@/hooks/use-translation';
-import type { Option } from '@/types';
+import { YearSection } from '@/components/profile/year-section';
+import { EditProfileDialog } from '@/components/profile/edit-profile-dialog';
+import type { CalendarDay, SpineBook } from '@/types';
+import { useState } from 'react';
 
 type ProfileProps = {
     reader: Reader;
-    locales: Option[];
-    google_books_key: GoogleBooksKeyStatus;
     since: string;
-    goals: ProfileGoals;
+    totals: ProfileTotals;
     pinned: PinnedBook[];
     pin_options: PinOption[];
     pin_limit: number;
-    activity: ActivityItem[];
+    years: number[];
+    year: number;
+    year_books: SpineBook[];
+    calendar: CalendarDay[];
+    year_summary: YearSummary;
 };
 
 export default function Profile({
     reader,
-    locales,
-    google_books_key,
     since,
-    goals,
+    totals,
     pinned,
     pin_options,
     pin_limit,
-    activity,
+    years,
+    year,
+    year_books,
+    calendar,
+    year_summary,
 }: ProfileProps) {
-    const { t, locale, monthYear } = useTranslation();
-    const editor = useProfileForm({ reader, goals, locale });
+    const [isEditing, setIsEditing] = useState(false);
 
     return (
-        <div className="flex flex-col gap-8">
-            <div className="flex items-center gap-5">
-                <ReaderMonogram name={reader.name} />
-                <PageHeader
-                    title={reader.name ?? t('Seu perfil')}
-                    headTitle={t('Perfil')}
-                    label={t('Seu histórico')}
-                    description={t('Lendo desde :date', {
-                        date: monthYear(`${since}-01`),
-                    })}
+        <div className="flex flex-col gap-10">
+            <ProfileHeader
+                reader={reader}
+                since={since}
+                onEdit={() => setIsEditing(true)}
+            />
+            <ReaderTotals totals={totals} />
+            <PinnedSection
+                pinned={pinned}
+                options={pin_options}
+                limit={pin_limit}
+            />
+            <YearSection
+                years={years}
+                year={year}
+                books={year_books}
+                calendar={calendar}
+                summary={year_summary}
+            />
+            {isEditing && (
+                <EditProfileDialog
+                    reader={reader}
+                    onClose={() => setIsEditing(false)}
                 />
-            </div>
-
-            <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
-                <div className="w-full lg:w-150 lg:shrink-0">
-                    <ProfileSettings
-                        editor={editor}
-                        locales={locales}
-                        googleBooksKey={google_books_key}
-                        pinned={pinned}
-                        pinOptions={pin_options}
-                        pinLimit={pin_limit}
-                    />
-                </div>
-                <div className="min-w-0 flex-1">
-                    <ActivitySection activity={activity} />
-                </div>
-            </div>
+            )}
         </div>
     );
 }

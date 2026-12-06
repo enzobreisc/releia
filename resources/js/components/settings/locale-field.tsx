@@ -1,20 +1,20 @@
 import { Segmented } from '@/components/form';
+import { SectionGroup } from '@/components/section-group';
+import type { SettingsEditor } from '@/hooks/use-settings-form';
 import { useTranslation } from '@/hooks/use-translation';
-import type { ProfileEditor } from '@/hooks/use-profile-form';
 import type { Option } from '@/types';
-import { SettingsGroup } from './settings-group';
 
 export function LocaleField({
     form,
     locales,
 }: {
-    form: ProfileEditor['form'];
+    form: SettingsEditor['form'];
     locales: Option[];
 }) {
     const { t } = useTranslation();
 
     return (
-        <SettingsGroup label={t('Idioma')}>
+        <SectionGroup label={t('Idioma')}>
             <Segmented
                 label={t('Idioma')}
                 className="self-start"
@@ -27,6 +27,6 @@ export function LocaleField({
                     {form.errors.locale}
                 </span>
             )}
-        </SettingsGroup>
+        </SectionGroup>
     );
 }

@@ -1,10 +1,10 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { Field, Select } from '@/components/form';
+import { Button, Field, Select } from '@/components/form';
+import { SectionGroup } from '@/components/section-group';
 import { useTranslation } from '@/hooks/use-translation';
 import { store as pinBook } from '@/routes/profile/pins';
 import { PinnedCover } from './pinned-cover';
-import { SettingsGroup } from './settings-group';
 import type { PinOption, PinnedBook } from './types';
 
 export function PinnedSection({
@@ -18,23 +18,26 @@ export function PinnedSection({
 }) {
     const { t, number } = useTranslation();
     const errors = usePage<{ errors: Record<string, string> }>().props.errors;
-    const [organizing, setOrganizing] = useState(pinned.length === 0);
+    const [organizing, setOrganizing] = useState(false);
     const canPin = pinned.length < limit && options.length > 0;
+    const isEmpty = pinned.length === 0;
 
     return (
-        <SettingsGroup
+        <SectionGroup
             label={t('Livros fixados · :count de :limit', {
                 count: number(pinned.length),
                 limit: number(limit),
             })}
             action={
-                <button
-                    type="button"
-                    onClick={() => setOrganizing(!organizing)}
-                    className="text-caption font-bold text-link hover:underline"
-                >
-                    {organizing ? t('Pronto') : t('Organizar fixados')}
-                </button>
+                isEmpty && !organizing ? undefined : (
+                    <button
+                        type="button"
+                        onClick={() => setOrganizing(!organizing)}
+                        className="text-caption font-bold text-link hover:underline"
+                    >
+                        {organizing ? t('Pronto') : t('Organizar fixados')}
+                    </button>
+                )
             }
         >
             <div className="flex flex-wrap gap-3">
@@ -48,7 +51,10 @@ export function PinnedSection({
                 {organizing && canPin && <PinPicker options={options} />}
             </div>
 
-            {pinned.length === 0 && !canPin && (
+            {isEmpty && !organizing && canPin && (
+                <EmptyPinned onStart={() => setOrganizing(true)} />
+            )}
+            {isEmpty && !canPin && (
                 <p className="text-body text-muted">
                     {t(
                         'Adicione livros à biblioteca para fixar os seus favoritos aqui.',
@@ -58,7 +64,22 @@ export function PinnedSection({
             {errors?.book_id && (
                 <p className="text-body text-danger">{errors.book_id}</p>
             )}
-        </SettingsGroup>
+        </SectionGroup>
+    );
+}
+
+function EmptyPinned({ onStart }: { onStart: () => void }) {
+    const { t } = useTranslation();
+
+    return (
+        <div className="flex flex-col items-start gap-3">
+            <p className="text-body text-muted">
+                {t('Nenhum livro fixado ainda.')}
+            </p>
+            <Button variant="secondary" onClick={onStart}>
+                {t('Fixar livros')}
+            </Button>
+        </div>
     );
 }
 

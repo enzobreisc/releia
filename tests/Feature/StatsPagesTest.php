@@ -83,7 +83,7 @@ test('wrapped mostra o ano, o destaque de gênero e a maior sequência', functio
             ->has('top', 4));
 });
 
-test('perfil mostra as metas, os fixados e até cinco eventos de atividade', function () {
+test('perfil mostra o histórico desde o primeiro registro e os livros do ano', function () {
     pagesSample2026();
 
     $this->get(route('profile.show'))
@@ -91,12 +91,9 @@ test('perfil mostra as metas, os fixados e até cinco eventos de atividade', fun
         ->assertInertia(fn (Assert $page) => $page
             ->component('profile')
             ->where('since', '2025-12')
-            ->where('goals.yearly', null)
-            ->where('goals.daily', null)
-            ->has('activity', 5)
-            ->missing('totals')
-            ->missing('calendar')
-            ->missing('year_books'));
+            ->where('years', [2026, 2025])
+            ->has('year_books', 3)
+            ->missing('activity'));
 });
 
 test('fixar e desafixar livros no perfil', function () {
@@ -132,27 +129,6 @@ test('a rota do perfil é a de perfil e não há mais a placeholder', function (
     expect(route('profile.show'))->toEndWith('/profile')
         ->and(route('stats.index'))->toEndWith('/stats')
         ->and(route('wrapped.show'))->toEndWith('/wrapped');
-});
-
-test('livro abandonado não aparece como terminado na atividade', function () {
-    pagesSample2026();
-
-    $events = app(ProfileService::class)->recentActivity();
-
-    // Book E was abandoned: it has finished_at but is not read, so it is never a finished event.
-    $finishedTitles = collect($events)->where('type', 'finished')->pluck('title')->all();
-
-    expect($finishedTitles)->not->toContain('Livro E');
-});
-
-test('cada evento da atividade aponta para o livro', function () {
-    pagesSample2026();
-
-    $events = collect(app(ProfileService::class)->recentActivity())->whereNotNull('book_id');
-    $bookIdsByTitle = Book::query()->pluck('id', 'title');
-
-    expect($events)->not->toBeEmpty()
-        ->and($events->every(fn (array $event) => $event['book_id'] === $bookIdsByTitle[$event['title']]))->toBeTrue();
 });
 
 /** Minimal 2026 sample for the screens; the full figures live in StatsServiceTest. */

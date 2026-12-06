@@ -2,7 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { ChevronRightIcon } from '@/components/icons';
 import { useTranslation } from '@/hooks/use-translation';
-import { isActive, moreMenuItems } from '@/lib/navigation';
+import { isNavItemActive, moreMenuItems } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
@@ -49,7 +49,7 @@ export function MobileMenuSheet({ onClose }: { onClose: () => void }) {
                         <MenuLink
                             key={item.href}
                             item={item}
-                            active={isActive(url, item.href)}
+                            active={isNavItemActive(url, item)}
                             count={
                                 item.count
                                     ? props.counts[item.count]

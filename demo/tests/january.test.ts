@@ -60,6 +60,7 @@ describe('a visit on the first January 5 after the export', () => {
             '/stats',
             '/wrapped',
             '/profile',
+            '/settings',
             '/timeline',
         ]) {
             const response = sendRequest({ url });

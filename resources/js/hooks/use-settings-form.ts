@@ -1,29 +1,26 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import type { ProfileGoals, Reader } from '@/components/profile/types';
+import type { SettingsGoals } from '@/components/settings/types';
 import { useTranslation } from '@/hooks/use-translation';
 import { saveStep } from '@/lib/field-problem';
 import { focusField } from '@/lib/focus-field';
 import { goalProblem } from '@/lib/goal-problem';
-import { update as updateProfile } from '@/routes/profile';
+import { update as updateSettings } from '@/routes/settings';
 
-export type ProfileFormValues = {
-    name: string;
-    bio: string;
+export type SettingsFormValues = {
     yearly_goal: string;
     daily_goal: string;
     locale: string;
 };
 
-type ProfileFormSource = {
-    reader: Reader;
-    goals: ProfileGoals;
+type SettingsSource = {
+    goals: SettingsGoals;
     locale: string;
 };
 
-export function useProfileForm(source: ProfileFormSource) {
+export function useSettingsForm(source: SettingsSource) {
     const { t } = useTranslation();
-    const form = useForm<ProfileFormValues>(valuesOf(source));
+    const form = useForm<SettingsFormValues>(valuesOf(source));
 
     function setGoal(field: 'yearly_goal' | 'daily_goal', value: string) {
         form.setData(field, value);
@@ -33,11 +30,10 @@ export function useProfileForm(source: ProfileFormSource) {
     function save(event: FormEvent) {
         event.preventDefault();
 
-        const values = trimmedNames(form.data);
         const step = saveStep(
             goalProblem({
-                yearly: values.yearly_goal,
-                daily: values.daily_goal,
+                yearly: form.data.yearly_goal,
+                daily: form.data.daily_goal,
                 isYearlyRequired: false,
             }),
             !form.isDirty,
@@ -57,29 +53,19 @@ export function useProfileForm(source: ProfileFormSource) {
             return;
         }
 
-        form.transform(() => values);
-        form.submit(updateProfile(), {
+        form.submit(updateSettings(), {
             preserveScroll: true,
-            onSuccess: () => {
-                form.setData(values);
-                form.setDefaults(values);
-            },
+            onSuccess: () => form.setDefaults(form.data),
         });
     }
 
     return { form, save, setGoal };
 }
 
-export type ProfileEditor = ReturnType<typeof useProfileForm>;
+export type SettingsEditor = ReturnType<typeof useSettingsForm>;
 
-function valuesOf({
-    reader,
-    goals,
-    locale,
-}: ProfileFormSource): ProfileFormValues {
+function valuesOf({ goals, locale }: SettingsSource): SettingsFormValues {
     return {
-        name: reader.name ?? '',
-        bio: reader.bio ?? '',
         yearly_goal: goalText(goals.yearly),
         daily_goal: goalText(goals.daily),
         locale,
@@ -88,9 +74,4 @@ function valuesOf({
 
 function goalText(goal: number | null): string {
     return goal === null ? '' : String(goal);
-}
-
-/** The server trims names too; the form follows the trimmed values so it does not stay dirty after a save. */
-function trimmedNames(values: ProfileFormValues): ProfileFormValues {
-    return { ...values, name: values.name.trim(), bio: values.bio.trim() };
 }

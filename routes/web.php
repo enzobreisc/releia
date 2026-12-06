@@ -13,13 +13,13 @@ use App\Http\Controllers\GoogleBooksKeyController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\LiveSessionController;
-use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QueueController;
 use App\Http\Controllers\QuickLogController;
 use App\Http\Controllers\ReadingController;
 use App\Http\Controllers\ReadingSessionController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShelfOrderController;
 use App\Http\Controllers\ShoppingController;
 use App\Http\Controllers\ShoppingCoverController;
@@ -94,14 +94,15 @@ Route::post('/quick-log/timer/finish', [QuickLogController::class, 'finish'])->n
 Route::delete('/quick-log/timer', [QuickLogController::class, 'discard'])->name('quick-log.timer.discard');
 Route::post('/quick-log/books', [QuickLogController::class, 'startBook'])->name('quick-log.books');
 
-// Profile, locale, timeline and stats
-Route::put('/locale', [LocaleController::class, 'update'])->name('locale.update');
+// Profile, settings, timeline and stats
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
 Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-Route::put('/profile/google-books-key', [GoogleBooksKeyController::class, 'update'])->name('profile.google-books-key.update');
-Route::delete('/profile/google-books-key', [GoogleBooksKeyController::class, 'destroy'])->name('profile.google-books-key.destroy');
 Route::post('/profile/pins', [ProfileController::class, 'pin'])->name('profile.pins.store');
 Route::delete('/profile/pins/{book}', [ProfileController::class, 'unpin'])->whereNumber('book')->name('profile.pins.destroy');
+Route::get('/settings', [SettingsController::class, 'show'])->name('settings.show');
+Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+Route::put('/settings/google-books-key', [GoogleBooksKeyController::class, 'update'])->name('settings.google-books-key.update');
+Route::delete('/settings/google-books-key', [GoogleBooksKeyController::class, 'destroy'])->name('settings.google-books-key.destroy');
 Route::get('/timeline', [TimelineController::class, 'index'])->name('timeline.index');
 Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
 Route::get('/wrapped', [WrappedController::class, 'show'])->name('wrapped.show');

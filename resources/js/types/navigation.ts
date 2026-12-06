@@ -10,6 +10,8 @@ export type NavItem = {
     count?: 'books' | 'queue' | 'shopping';
     /** Drawn in the link color, to stand out from the other tabs. */
     accent?: boolean;
+    /** Other pages that light this item up, such as settings for the profile. */
+    alsoActiveOn?: string[];
 };
 
 /** A titled block of the sidebar; the first one has no title. */

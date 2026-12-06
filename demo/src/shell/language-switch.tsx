@@ -1,8 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import type { Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { update as updateLocale } from '@/routes/locale';
-import { LOCALES } from './constants';
+import { LOCALE_PATH, LOCALES } from './constants';
 import { useShellCopy } from './use-shell-copy';
 
 const LOCALE_LABELS: Record<Locale, string> = { pt_BR: 'PT', en: 'EN' };
@@ -51,11 +50,7 @@ export function LanguageSwitch() {
             return;
         }
 
-        router.put(
-            updateLocale.url(),
-            { locale: next },
-            { preserveScroll: true },
-        );
+        router.put(LOCALE_PATH, { locale: next }, { preserveScroll: true });
     };
 
     return <LanguageToggle value={locale} onChange={switchTo} />;

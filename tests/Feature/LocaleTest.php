@@ -13,22 +13,12 @@ it('defaults to Brazilian Portuguese', function () {
         ->where('language_tag', 'pt-BR'));
 });
 
-it('persists the chosen language and applies it to later requests', function () {
-    $this->put(route('locale.update'), ['locale' => 'en'])->assertRedirect();
-
-    expect(Setting::get(Locale::SETTING))->toBe('en');
+it('applies the saved language to later requests', function () {
+    Setting::put(Locale::SETTING, 'en');
 
     $this->get('/')->assertInertia(fn ($page) => $page
         ->where('locale', 'en')
         ->where('language_tag', 'en-US'));
-});
-
-it('rejects an unsupported language', function () {
-    $this->put(route('locale.update'), ['locale' => 'fr'])->assertSessionHasErrors('locale');
-
-    expect(session('errors')->first('locale'))->not->toStartWith('validation.');
-
-    expect(Setting::get(Locale::SETTING))->toBeNull();
 });
 
 it('translates server notices to the chosen language', function () {
@@ -64,8 +54,8 @@ it('translates enum labels and shared lists to English', function () {
         ->and(NoteKind::Quote->pluralLabel())->toBe('Quotes');
 });
 
-it('lists the available languages on the profile page', function () {
-    $this->get(route('profile.show'))->assertInertia(fn ($page) => $page
+it('lists the available languages on the settings page', function () {
+    $this->get(route('settings.show'))->assertInertia(fn ($page) => $page
         ->where('locales', [
             ['value' => 'pt_BR', 'label' => 'Português (Brasil)'],
             ['value' => 'en', 'label' => 'English'],

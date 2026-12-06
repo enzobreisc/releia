@@ -1,20 +1,20 @@
 import { Field, Input } from '@/components/form';
+import { SectionGroup } from '@/components/section-group';
+import type { SettingsEditor } from '@/hooks/use-settings-form';
 import { useTranslation } from '@/hooks/use-translation';
-import type { ProfileEditor } from '@/hooks/use-profile-form';
 import {
     DAILY_GOAL_MAX,
     DAILY_GOAL_MIN,
     YEARLY_GOAL_MAX,
     YEARLY_GOAL_MIN,
 } from '@/lib/input-limits';
-import { SettingsGroup } from './settings-group';
 
-export function GoalFields({ editor }: { editor: ProfileEditor }) {
+export function GoalFields({ editor }: { editor: SettingsEditor }) {
     const { form, setGoal } = editor;
     const { t } = useTranslation();
 
     return (
-        <SettingsGroup label={t('Metas')}>
+        <SectionGroup label={t('Metas')}>
             <div className="grid grid-cols-2 gap-3">
                 <Field
                     label={t('Livros por ano')}
@@ -49,6 +49,6 @@ export function GoalFields({ editor }: { editor: ProfileEditor }) {
                     />
                 </Field>
             </div>
-        </SettingsGroup>
+        </SectionGroup>
     );
 }

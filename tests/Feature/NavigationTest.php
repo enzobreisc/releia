@@ -15,6 +15,7 @@ test('cada tela abre com o componente certo', function (string $route, string $c
     ['queue.index', 'queue'],
     ['shopping.index', 'shopping'],
     ['profile.show', 'profile'],
+    ['settings.show', 'settings'],
     ['stats.index', 'stats'],
     ['wrapped.show', 'wrapped'],
     ['suggestions.index', 'suggestions'],

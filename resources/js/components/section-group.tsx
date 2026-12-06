@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { SectionTitle } from '@/components/page-header';
 
-export function SettingsGroup({
+export function SectionGroup({
     label,
     action,
     children,

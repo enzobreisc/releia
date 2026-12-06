@@ -1,11 +1,9 @@
 import { translateText } from '@/lib/i18n';
 import { bookOf } from '../domain/books';
-import { readGoalInput, saveGoals } from '../domain/goals';
 import { MAX_PINS, PINS_SETTING } from '../domain/profile-reads';
 import {
     canPin,
     pinBook,
-    readLocaleInput,
     readReaderInput,
     saveReader,
     unpinBook,
@@ -33,28 +31,26 @@ import { integerOrNull } from './route-input';
 
 const NOT_FOUND_TEXT = 'Página não encontrada';
 
-route('GET', '/profile', ({ state, today }) => {
+route('GET', '/profile', ({ state, query, today }) => {
     const model = createReadModel(state, today, new Date());
 
-    return render('profile', profileProps(model));
+    return render('profile', profileProps(model, query.get('year')));
 });
 
 route('PUT', '/profile', ({ state, body, today }) =>
     formRefusable(() => {
         const errors = new FormErrors(state.runtime.locale);
         const input = readReaderInput(body, errors);
-        const goals = readGoalInput(body, errors, false);
-        const locale = readLocaleInput(body, errors, state.runtime.locale);
 
         errors.throwIfAny();
 
         forgetUndo();
         saveReader(createReadModel(state, today, new Date()), input);
-        saveGoals(state, goals, today);
-        state.runtime.locale = locale;
 
         return redirectBack({
-            toast: successToast(translateText(locale, 'Perfil salvo')),
+            toast: successToast(
+                translateText(state.runtime.locale, 'Perfil salvo'),
+            ),
         });
     }),
 );

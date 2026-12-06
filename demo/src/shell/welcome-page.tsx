@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react';
 import { buttonClass } from '@/components/form';
 import { LogoMark } from '@/components/icons';
 import type { Locale } from '@/lib/i18n';
-import { update as updateLocale } from '@/routes/locale';
-import { DOWNLOAD_URL, LOCALE_TAGS } from './constants';
+import { DOWNLOAD_URL, LOCALE_PATH, LOCALE_TAGS } from './constants';
 import { markDemoEntered } from './entry';
 import { LanguageToggle } from './language-switch';
 import { shellCopyFor } from './copy';
@@ -42,7 +41,7 @@ export function WelcomePage() {
         }
 
         router.put(
-            updateLocale.url(),
+            LOCALE_PATH,
             { locale: language },
             { onSuccess: () => router.visit('/') },
         );
