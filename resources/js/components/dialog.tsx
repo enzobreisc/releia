@@ -9,11 +9,11 @@ import { CloseIcon } from './icons';
 
 const DialogCloseContext = createContext<(() => void) | null>(null);
 
-/** Titles may still carry the old "## " prefix, which is stripped here. */
 export function Dialog({
     title,
     onClose,
     isDirty = false,
+    scrollable = false,
     children,
     footer,
     className,
@@ -22,18 +22,24 @@ export function Dialog({
     onClose: () => void;
     /** Typed input that closing would lose: closing asks for confirmation first. */
     isDirty?: boolean;
+    /** Long forms scroll inside the dialog on short screens; the footer stays in view. */
+    scrollable?: boolean;
     children: ReactNode;
     footer?: ReactNode;
     className?: string;
 }) {
     const { t } = useTranslation();
-    const heading = title.replace(/^#+\s*/, '');
     const guard = useDiscardGuard({ isDirty, onClose });
 
     return (
         <DialogCloseContext value={guard.requestClose}>
             <div
-                className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-bg/72 px-4 pt-[12vh] pb-8 backdrop-blur-[6px] max-md:p-3"
+                className={cn(
+                    'fixed inset-0 z-50 flex justify-center overflow-y-auto scrim px-4 max-md:p-3',
+                    scrollable
+                        ? 'items-center py-6'
+                        : 'items-start pt-[12vh] pb-8',
+                )}
                 onMouseDown={(event) => {
                     if (event.target === event.currentTarget) {
                         guard.requestClose();
@@ -43,15 +49,17 @@ export function Dialog({
                 <div
                     role="dialog"
                     aria-modal="true"
-                    aria-label={heading}
+                    aria-label={title}
                     className={cn(
                         'flex w-full max-w-140 flex-col rounded-md bg-elevated shadow-float max-md:max-h-[calc(100dvh-1.5rem)] max-md:overflow-y-auto',
+                        scrollable &&
+                            'max-h-[calc(100dvh-3rem)] overflow-y-auto',
                         className,
                     )}
                 >
                     <div className="flex items-center justify-between gap-4 px-6 pt-5">
                         <h2 className="font-display text-title font-semibold first-letter:uppercase">
-                            {heading}
+                            {title}
                         </h2>
                         <IconButton
                             label={t('Fechar')}
@@ -67,7 +75,7 @@ export function Dialog({
                         {children}
                     </div>
                     {(guard.isConfirming || footer) && (
-                        <div className="flex justify-end gap-2.5 border-t border-border px-6 py-4">
+                        <div className="sticky bottom-0 flex justify-end gap-2.5 border-t border-border bg-elevated px-6 py-4">
                             {guard.isConfirming ? (
                                 <DiscardConfirmation
                                     message={t('Descartar alterações?')}
@@ -99,11 +107,7 @@ export function DialogCancelButton({
     }
 
     return (
-        <Button
-            variant="secondary"
-            autoFocus={autoFocus}
-            onClick={requestClose}
-        >
+        <Button variant="text" autoFocus={autoFocus} onClick={requestClose}>
             {t('Cancelar')}
         </Button>
     );

@@ -35,7 +35,7 @@ export function AbandonDialog({
 
     return (
         <Dialog
-            title={`## ${t('abandonar :title?', { title })}`}
+            title={t('abandonar :title?', { title })}
             onClose={onClose}
             isDirty={isDirty}
             footer={

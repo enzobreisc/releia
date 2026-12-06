@@ -20,7 +20,7 @@ export function RestoreDialog({ onClose }: { onClose: () => void }) {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center scrim p-4">
             <div
                 ref={dialogRef}
                 role="alertdialog"

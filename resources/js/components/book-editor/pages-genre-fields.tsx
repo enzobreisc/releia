@@ -36,8 +36,8 @@ export function PagesGenreFields({
                         )}
                     />
                 </Field>
-                <div className="flex flex-col gap-1.5 text-caption text-muted">
-                    <span>{t('Gênero')}</span>
+                <div className="flex flex-col gap-2">
+                    <span className="section-label">{t('Gênero')}</span>
                     <GenreSelect
                         value={form.data.genre}
                         onChange={(value) => form.setData('genre', value)}

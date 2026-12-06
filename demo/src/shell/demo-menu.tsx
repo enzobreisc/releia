@@ -41,7 +41,7 @@ export function DemoMenu({
                 tabIndex={-1}
                 aria-hidden="true"
                 onClick={onClose}
-                className="absolute inset-0 bg-bg/70"
+                className="absolute inset-0 scrim"
             />
             <div
                 ref={dialogRef}

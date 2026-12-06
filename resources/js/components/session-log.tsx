@@ -1,12 +1,9 @@
-import { router, useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { cardClass } from '@/components/card';
-import { DatePicker } from '@/components/date-picker';
-import { Button, Field, Input } from '@/components/form';
+import { SessionEditDialog } from '@/components/session-edit-dialog';
 import { useTranslation } from '@/hooks/use-translation';
-import { today } from '@/lib/dates';
-import { destroy, update } from '@/routes/sessions';
+import { destroy } from '@/routes/sessions';
 import type { ReadingSession } from '@/types';
 
 export function SessionLog({
@@ -20,6 +17,9 @@ export function SessionLog({
     readOnly?: boolean;
 }) {
     const { t } = useTranslation();
+    const [editingSession, setEditingSession] = useState<ReadingSession | null>(
+        null,
+    );
 
     if (sessions.length === 0) {
         return (
@@ -37,38 +37,37 @@ export function SessionLog({
     }
 
     return (
-        <ol className={cardClass('flex flex-col overflow-hidden')}>
-            {sessions.map((session) => (
-                <SessionRow
-                    key={session.id}
-                    session={session}
-                    readOnly={readOnly}
+        <>
+            <ol className={cardClass('flex flex-col overflow-hidden')}>
+                {sessions.map((session) => (
+                    <SessionRow
+                        key={session.id}
+                        session={session}
+                        readOnly={readOnly}
+                        onEdit={() => setEditingSession(session)}
+                    />
+                ))}
+            </ol>
+            {editingSession && (
+                <SessionEditDialog
+                    session={editingSession}
+                    onClose={() => setEditingSession(null)}
                 />
-            ))}
-        </ol>
+            )}
+        </>
     );
 }
 
 function SessionRow({
     session,
     readOnly,
+    onEdit,
 }: {
     session: ReadingSession;
     readOnly: boolean;
+    onEdit: () => void;
 }) {
-    const [editing, setEditing] = useState(false);
     const { t, shortDate, number } = useTranslation();
-
-    if (editing) {
-        return (
-            <li className="border-b border-border px-5 py-4 last:border-b-0">
-                <EditSession
-                    session={session}
-                    onDone={() => setEditing(false)}
-                />
-            </li>
-        );
-    }
 
     // Deletes right away: the notice offers undo (session and page come back).
     function remove() {
@@ -95,7 +94,7 @@ function SessionRow({
                 <span className="flex gap-4 font-sans text-caption font-semibold">
                     <button
                         type="button"
-                        onClick={() => setEditing(true)}
+                        onClick={onEdit}
                         className="text-secondary hover:text-text"
                     >
                         {t('editar')}
@@ -110,88 +109,5 @@ function SessionRow({
                 </span>
             )}
         </li>
-    );
-}
-
-function EditSession({
-    session,
-    onDone,
-}: {
-    session: ReadingSession;
-    onDone: () => void;
-}) {
-    const { t, number } = useTranslation();
-    const form = useForm({
-        read_on: session.read_on,
-        page_to: String(session.page_to),
-        minutes: session.minutes === null ? '' : String(session.minutes),
-    });
-
-    function save(event: FormEvent) {
-        event.preventDefault();
-        form.submit(update(session.id), {
-            preserveScroll: true,
-            onSuccess: onDone,
-        });
-    }
-
-    return (
-        <form onSubmit={save} className="flex flex-wrap items-end gap-3">
-            <div className="flex min-w-0 flex-[1_1_140px] flex-col gap-1.5 text-caption font-bold text-muted">
-                <span>{t('Data')}</span>
-                <DatePicker
-                    aria-label={t('Data da sessão')}
-                    max={today()}
-                    value={form.data.read_on}
-                    onChange={(value) => form.setData('read_on', value)}
-                />
-                {form.errors.read_on && (
-                    <span className="text-caption font-semibold text-danger">
-                        {form.errors.read_on}
-                    </span>
-                )}
-            </div>
-            <Field
-                label={t('Página final (começa na :page)', {
-                    page: number(session.page_from),
-                })}
-                error={form.errors.page_to}
-                className="flex-[1_1_120px]"
-            >
-                <Input
-                    type="number"
-                    min={session.page_from}
-                    value={form.data.page_to}
-                    onChange={(event) =>
-                        form.setData('page_to', event.target.value)
-                    }
-                />
-            </Field>
-            <Field
-                label={t('Minutos')}
-                error={form.errors.minutes}
-                className="flex-[1_1_100px]"
-            >
-                <Input
-                    type="number"
-                    min={1}
-                    value={form.data.minutes}
-                    onChange={(event) =>
-                        form.setData('minutes', event.target.value)
-                    }
-                />
-            </Field>
-            <Button
-                type="submit"
-                variant="secondary"
-                size="sm"
-                disabled={form.processing}
-            >
-                {t('Salvar')}
-            </Button>
-            <Button variant="secondary" size="sm" onClick={onDone}>
-                {t('Cancelar')}
-            </Button>
-        </form>
     );
 }

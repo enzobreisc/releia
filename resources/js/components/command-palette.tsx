@@ -42,7 +42,7 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-start justify-center bg-bg/72 px-4 pt-[15vh] backdrop-blur-[6px]"
+            className="fixed inset-0 z-50 flex items-start justify-center scrim px-4 pt-[15vh]"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
                     onClose();

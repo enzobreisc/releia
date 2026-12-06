@@ -25,7 +25,7 @@ export function BackToReadingDialog({
 
     return (
         <Dialog
-            title={`## ${t('voltar a ler :title?', { title })}`}
+            title={t('voltar a ler :title?', { title })}
             onClose={onClose}
             footer={<DialogCancelButton />}
         >

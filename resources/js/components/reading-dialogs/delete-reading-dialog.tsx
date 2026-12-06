@@ -20,7 +20,9 @@ export function DeleteReadingDialog({
 
     return (
         <Dialog
-            title={`## ${t('excluir a :ordinal leitura?', { ordinal: readingOrdinal })}`}
+            title={t('excluir a :ordinal leitura?', {
+                ordinal: readingOrdinal,
+            })}
             onClose={onClose}
             footer={
                 <>

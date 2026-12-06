@@ -110,8 +110,6 @@
     "agora na p. :page": "now on p. :page",
     "Ainda não começou": "Not started yet",
     "ainda não começou": "not started yet",
-    "alteração": "change",
-    "alterações": "changes",
     "Ano": "Year",
     "ano": "year",
     "Ano anterior": "Previous year",
@@ -301,7 +299,6 @@
     "É assim que a estante vai ficar": "This is how the bookcase will look",
     "editar": "edit",
     "Editar": "Edit",
-    "editar dados": "edit data",
     "Editar dados do livro": "Edit book data",
     "Editar data de início": "Edit start date",
     "Editar datas": "Edit dates",
@@ -641,7 +638,6 @@
     "Se são edições diferentes, cada uma pode ficar com seu ISBN.": "If they are different editions, each one can have its own ISBN.",
     "Sebo": "Used bookstore",
     "seg": "Mon",
-    "sem alterações": "no changes",
     "sem capa": "no cover",
     "Sem conexão para buscar a capa.": "No connection to fetch the cover.",
     "sem data": "undated",
@@ -1078,5 +1074,7 @@
     "livro na fila": "book in the queue",
     "livros na fila": "books in the queue",
     "sugestão pendente": "pending suggestion",
-    "sugestões pendentes": "pending suggestions"
+    "sugestões pendentes": "pending suggestions",
+    "Salvar nota": "Save note",
+    "Editar sessão": "Edit session"
 }

@@ -38,7 +38,9 @@ export function DatesDialog({
 
     return (
         <Dialog
-            title={`## ${t('datas da :ordinal leitura', { ordinal: ordinal(reading.number, 'feminine') })}`}
+            title={t('datas da :ordinal leitura', {
+                ordinal: ordinal(reading.number, 'feminine'),
+            })}
             onClose={onClose}
             isDirty={form.isDirty}
             footer={
@@ -62,8 +64,8 @@ export function DatesDialog({
                 className="flex flex-col gap-3.5"
             >
                 <div className="grid grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1.5 text-caption text-muted">
-                        {t('Começou em')}
+                    <div className="flex flex-col gap-2">
+                        <span className="section-label">{t('Começou em')}</span>
                         <DatePicker
                             name="started_at"
                             aria-label={t('Data de início')}
@@ -77,8 +79,10 @@ export function DatesDialog({
                             )}
                         />
                     </div>
-                    <div className="flex flex-col gap-1.5 text-caption text-muted">
-                        {t('Terminou em')}
+                    <div className="flex flex-col gap-2">
+                        <span className="section-label">
+                            {t('Terminou em')}
+                        </span>
                         <DatePicker
                             name="finished_at"
                             aria-label={t('Data de término')}

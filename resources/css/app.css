@@ -108,6 +108,12 @@
     }
 }
 
+/* Behind every overlay (dialogs, command palette, phone menu): one dark veil with blur. */
+@utility scrim {
+    background-color: rgb(2 4 8 / 0.72);
+    backdrop-filter: blur(6px);
+}
+
 @utility section-label {
     font-size: var(--text-label);
     line-height: var(--text-label--line-height);

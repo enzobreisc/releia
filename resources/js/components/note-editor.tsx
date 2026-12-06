@@ -9,7 +9,6 @@ import {
     Field,
     Input,
     Segmented,
-    Select,
     Textarea,
 } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
@@ -104,7 +103,7 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
                 <>
                     {note && (
                         <Button
-                            variant="secondary"
+                            variant="danger"
                             onClick={remove}
                             className="mr-auto"
                         >
@@ -113,36 +112,27 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
                     )}
                     <DialogCancelButton />
                     <Button onClick={save} disabled={form.processing}>
-                        {form.processing ? t('Salvando…') : t('Salvar')}
+                        {form.processing ? t('Salvando…') : t('Salvar nota')}
                     </Button>
                 </>
             }
         >
-            <div className="flex flex-wrap items-end gap-3">
-                <Field
+            <div className="flex flex-col gap-2">
+                <span className="section-label">{t('Tipo')}</span>
+                <Segmented
                     label={t('Tipo')}
-                    error={form.errors.kind}
-                    className="flex-[2_1_180px]"
-                >
-                    <Select
-                        name="kind"
-                        value={form.data.kind}
-                        onChange={(event) =>
-                            setNoteField('kind', event.target.value)
-                        }
-                    >
-                        {kinds.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </Select>
-                </Field>
-                <Field
-                    label={t('Página')}
-                    error={form.errors.page}
-                    className="flex-[1_1_100px]"
-                >
+                    value={form.data.kind}
+                    onChange={(value) => setNoteField('kind', value)}
+                    options={kinds}
+                />
+                {form.errors.kind && (
+                    <span className="text-caption font-semibold text-danger">
+                        {form.errors.kind}
+                    </span>
+                )}
+            </div>
+            <div className="grid grid-cols-2 gap-3.5">
+                <Field label={t('Página')} error={form.errors.page}>
                     <Input
                         name="page"
                         type="number"
@@ -154,17 +144,20 @@ export function NoteEditor({ note, bookId, kinds, onClose }: NoteEditorProps) {
                         }
                     />
                 </Field>
-                <Segmented
-                    label={t('Modo do editor')}
-                    value={tab}
-                    onChange={(value) =>
-                        setTab(value === 'preview' ? 'preview' : 'edit')
-                    }
-                    options={[
-                        { value: 'edit', label: t('Editar') },
-                        { value: 'preview', label: t('Prévia') },
-                    ]}
-                />
+                <div className="flex flex-col gap-2">
+                    <span className="section-label">{t('Modo do editor')}</span>
+                    <Segmented
+                        label={t('Modo do editor')}
+                        value={tab}
+                        onChange={(value) =>
+                            setTab(value === 'preview' ? 'preview' : 'edit')
+                        }
+                        options={[
+                            { value: 'edit', label: t('Editar') },
+                            { value: 'preview', label: t('Prévia') },
+                        ]}
+                    />
+                </div>
             </div>
 
             {tab === 'edit' ? (

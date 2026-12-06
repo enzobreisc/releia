@@ -1,6 +1,5 @@
 import { useForm } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
-import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { useTranslation } from '@/hooks/use-translation';
 import { saveStep, type FieldProblem } from '@/lib/field-problem';
 import { focusField } from '@/lib/focus-field';
@@ -14,7 +13,6 @@ export function useBookEditorForm(book: BookDetail, onClose: () => void) {
     const initial = useRef(initialFields(book)).current;
     const form = useForm<Fields>(initial);
     const changed = countChanges(form.data, initial);
-    const guard = useDiscardGuard({ isDirty: changed > 0, onClose });
 
     function save() {
         const titleProblem: FieldProblem<'title'> | null =
@@ -64,12 +62,5 @@ export function useBookEditorForm(book: BookDetail, onClose: () => void) {
         return () => window.removeEventListener('keydown', onKeyDown);
     });
 
-    return {
-        form,
-        changed,
-        confirmClose: guard.isConfirming,
-        keepEditing: guard.keepEditing,
-        requestClose: guard.requestClose,
-        save,
-    };
+    return { form, changed, save };
 }

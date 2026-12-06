@@ -23,7 +23,7 @@ export function RereadDialog({
 
     return (
         <Dialog
-            title={`## ${t('ler de novo')}`}
+            title={t('ler de novo')}
             onClose={onClose}
             footer={<DialogCancelButton />}
         >

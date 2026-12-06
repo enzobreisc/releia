@@ -19,7 +19,7 @@ export function CorrectDialog({
 
     return (
         <Dialog
-            title={`## ${t('desmarcar como lido?')}`}
+            title={t('desmarcar como lido?')}
             onClose={onClose}
             footer={
                 <>

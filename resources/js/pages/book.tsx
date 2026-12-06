@@ -97,6 +97,11 @@ export default function Book({
         }
     }
 
+    function removeAfterEditing() {
+        stopEditing();
+        openDialog({ kind: 'remove' });
+    }
+
     function showSessionsAfterEditing() {
         stopEditing();
 
@@ -193,6 +198,7 @@ export default function Book({
                     genres={genres}
                     lookup={lookup}
                     onClose={stopEditing}
+                    onRemove={removeAfterEditing}
                     onShowSessions={showSessionsAfterEditing}
                 />
             )}

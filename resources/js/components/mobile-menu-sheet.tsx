@@ -24,7 +24,7 @@ export function MobileMenuSheet({ onClose }: { onClose: () => void }) {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-end bg-bg/75 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-50 flex items-end scrim md:hidden"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
                     onClose();

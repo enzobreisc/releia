@@ -41,7 +41,7 @@ export function RemoveBookDialog({
 
     return (
         <Dialog
-            title={`## ${t('excluir livro?')}`}
+            title={t('excluir livro?')}
             onClose={onClose}
             footer={
                 <>

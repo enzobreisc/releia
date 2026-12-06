@@ -38,7 +38,7 @@ export function FinishDialog({
 
     return (
         <Dialog
-            title={`## ${t('terminou :title', { title })}`}
+            title={t('terminou :title', { title })}
             onClose={onClose}
             isDirty={isDirty}
             footer={
@@ -66,10 +66,8 @@ export function FinishDialog({
                 pace={pace}
             />
 
-            <div className="flex flex-col gap-1.5">
-                <span className="text-caption text-muted">
-                    {t('Terminou em')}
-                </span>
+            <div className="flex flex-col gap-2">
+                <span className="section-label">{t('Terminou em')}</span>
                 <div className="flex flex-wrap gap-1.5">
                     <ChoiceChip
                         selected={choice === 'today'}
@@ -124,8 +122,8 @@ export function FinishDialog({
                 )}
             </div>
 
-            <div className="flex flex-col gap-1">
-                <span className="text-caption text-muted">{t('Sua nota')}</span>
+            <div className="flex flex-col gap-2">
+                <span className="section-label">{t('Sua nota')}</span>
                 <StarRating
                     value={form.data.rating || null}
                     onChange={(value) => form.setData('rating', value ?? 0)}
