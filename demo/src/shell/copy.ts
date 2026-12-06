@@ -117,7 +117,7 @@ const SHELL_COPY_SOURCE: ShellCopy = {
         points: [
             {
                 title: 'Registrar sem atrapalhar a leitura',
-                body: 'Sessão com cronômetro, janela na barra de menu (⌘⇧L) e o mesmo registro no celular.',
+                body: 'Registre a página em que parou, com cronômetro opcional, pela barra de menu (⌘⇧L) ou pelo celular.',
             },
             {
                 title: 'Transformar páginas em ritmo',
