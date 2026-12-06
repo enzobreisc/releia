@@ -17,7 +17,7 @@ type QueueProps = {
 };
 
 export default function Queue({ queue, pace, available }: QueueProps) {
-    const { t } = useTranslation();
+    const { t, plural } = useTranslation();
     const order = useQueueOrder(queue);
     const { items } = order;
     const searchRef = useRef<HTMLInputElement>(null);
@@ -32,6 +32,11 @@ export default function Queue({ queue, pace, available }: QueueProps) {
             <PageHeader
                 label={t('Próximas leituras')}
                 title={t('Fila')}
+                description={plural(
+                    items.length,
+                    'livro na fila',
+                    'livros na fila',
+                )}
                 actions={
                     available.length > 0 && (
                         <Button variant="secondary" onClick={focusSearch}>

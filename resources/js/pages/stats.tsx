@@ -45,7 +45,7 @@ export default function Stats({
     calendar,
     forecast,
 }: StatsProps) {
-    const { t } = useTranslation();
+    const { t, plural } = useTranslation();
     const period = describePeriod(selected, forecast);
 
     return (
@@ -53,6 +53,11 @@ export default function Stats({
             <PageHeader
                 label={t('Seu histórico')}
                 title={t('Estatísticas')}
+                description={plural(
+                    indicators.books_read,
+                    'livro lido',
+                    'livros lidos',
+                )}
                 actions={<PeriodSelector years={years} selected={selected} />}
             />
 

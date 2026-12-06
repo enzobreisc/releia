@@ -115,7 +115,7 @@ export default function Book({
     return (
         <div className="flex max-w-270 flex-col gap-12">
             <Head title={book.title} />
-            <BookTopBar status={status} current={current} />
+            <BookTopBar title={book.title} status={status} current={current} />
 
             <BookHeader
                 book={book}

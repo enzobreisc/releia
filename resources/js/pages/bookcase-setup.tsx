@@ -4,7 +4,7 @@ import { PreviewStep } from '@/components/bookcase-setup/preview-step';
 import { SetupStepper } from '@/components/bookcase-setup/setup-stepper';
 import { ShelvesStep } from '@/components/bookcase-setup/shelves-step';
 import { Button, buttonClass } from '@/components/form';
-import { LibraryBreadcrumb } from '@/components/library-breadcrumb';
+import { PageTrail } from '@/components/page-trail';
 import { useBookcaseSetup } from '@/hooks/use-bookcase-setup';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
@@ -29,7 +29,11 @@ export default function BookcaseSetup({
     return (
         <>
             <Head title={t('Organizar estante')} />
-            <LibraryBreadcrumb current={t('organizar estante')} />
+            <PageTrail
+                parentLabel={t('Biblioteca')}
+                parentHref={libraryIndex.url()}
+                current={t('organizar estante')}
+            />
 
             <div
                 className={cn(

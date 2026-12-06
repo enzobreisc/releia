@@ -26,7 +26,7 @@ export default function Suggestions({
     interpreter,
     interpreterAvailability,
 }: SuggestionsProps) {
-    const { t } = useTranslation();
+    const { t, plural } = useTranslation();
     const cards = useSuggestionRequests();
     const flow = useSuggestionRequest({ request, interpreterAvailability });
     const dismissals = useSuggestionDismissals(cards.options);
@@ -34,7 +34,14 @@ export default function Suggestions({
 
     return (
         <div className="flex flex-col gap-8">
-            <PageHeader title={t('Sugestões')} />
+            <PageHeader
+                title={t('Sugestões')}
+                description={plural(
+                    suggestions.length,
+                    'sugestão pendente',
+                    'sugestões pendentes',
+                )}
+            />
 
             <SuggestionRequestPanel flow={flow} model={interpreter.model} />
 

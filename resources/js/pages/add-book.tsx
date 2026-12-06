@@ -1,4 +1,4 @@
-import { Link, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { ConfirmPanel } from '@/components/add-book/confirm-panel';
 import { SearchForm } from '@/components/add-book/search-form';
@@ -7,6 +7,7 @@ import { candidateKey, emptyForm } from '@/components/add-book/book-form';
 import type { BookForm } from '@/components/add-book/book-form';
 import { Button } from '@/components/form';
 import { PageHeader } from '@/components/page-header';
+import { PageTrail } from '@/components/page-trail';
 import { useAddBookEditions } from '@/hooks/use-add-book-editions';
 import { useAddBookPreview } from '@/hooks/use-add-book-preview';
 import { useAddBookSave } from '@/hooks/use-add-book-save';
@@ -81,12 +82,10 @@ export default function AddBook({
 
     return (
         <>
-            <Link
-                href={libraryIndex.url()}
-                className="-mb-3 self-start text-caption font-semibold text-secondary hover:text-text"
-            >
-                <span aria-hidden="true">←</span> {t('Biblioteca')}
-            </Link>
+            <PageTrail
+                parentLabel={t('Biblioteca')}
+                parentHref={libraryIndex.url()}
+            />
             <PageHeader
                 title={t('Adicionar livro')}
                 actions={

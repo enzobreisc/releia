@@ -1074,5 +1074,9 @@
     "Cada quadrado é um minuto lido. Você já passou de :total min.": "Each square is one minute read. You are past :total min.",
     "alterações não salvas": "unsaved changes",
     "markdown": "markdown",
-    "⌘S salva": "⌘S saves"
+    "⌘S salva": "⌘S saves",
+    "livro na fila": "book in the queue",
+    "livros na fila": "books in the queue",
+    "sugestão pendente": "pending suggestion",
+    "sugestões pendentes": "pending suggestions"
 }

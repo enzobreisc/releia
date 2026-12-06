@@ -1,8 +1,9 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { AuthorHeader } from '@/components/author/author-header';
 import { AuthorSummaryStats } from '@/components/author/author-summary';
 import { OtherWorksSection } from '@/components/author/other-works-section';
 import { ShelfBooksSection } from '@/components/author/shelf-books-section';
+import { PageTrail } from '@/components/page-trail';
 import { useTranslation } from '@/hooks/use-translation';
 import { useAuthorPhoto } from '@/hooks/use-author-photo';
 import { index as authorsIndex } from '@/routes/authors';
@@ -25,12 +26,11 @@ export default function Author({
     return (
         <>
             <Head title={author.name} />
-            <Link
-                href={authorsIndex.url()}
-                className="self-start text-caption font-semibold text-secondary hover:text-text"
-            >
-                ‹ {t('Autores')}
-            </Link>
+            <PageTrail
+                parentLabel={t('Autores')}
+                parentHref={authorsIndex.url()}
+                current={author.name}
+            />
 
             <AuthorHeader
                 name={author.name}

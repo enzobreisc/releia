@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { PageTrail } from '@/components/page-trail';
 import type { Status } from '@/components/status';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TranslationKey } from '@/lib/i18n';
@@ -6,9 +6,11 @@ import { index as libraryIndex } from '@/routes/library';
 import type { ReadingHistory } from '@/types';
 
 export function BookTopBar({
+    title,
     status,
     current,
 }: {
+    title: string;
     status: Status;
     current: ReadingHistory | null;
 }) {
@@ -17,12 +19,11 @@ export function BookTopBar({
 
     return (
         <div className="flex flex-wrap justify-between gap-3 text-caption font-semibold">
-            <Link
-                href={libraryIndex.url()}
-                className="text-secondary hover:text-text"
-            >
-                <span aria-hidden="true">←</span> {t('Biblioteca')}
-            </Link>
+            <PageTrail
+                parentLabel={t('Biblioteca')}
+                parentHref={libraryIndex.url()}
+                current={title}
+            />
             {statusNote && (
                 <span className="text-muted">
                     {t(statusNote.label, {
