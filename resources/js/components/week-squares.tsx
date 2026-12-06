@@ -24,7 +24,7 @@ export function WeekSquares({ week }: { week: number[] }) {
                     >
                         <span
                             className={cn(
-                                'size-5.5 rounded-[5px]',
+                                'size-5.5 rounded-xs',
                                 heatClass(level),
                                 daysAgo === 0 &&
                                     'outline outline-[1.5px] outline-offset-2 outline-link',

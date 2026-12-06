@@ -170,7 +170,7 @@ export function Spine({
         draggable: drag !== undefined,
         style: surfaceStyle,
         className: cn(
-            'relative isolate flex size-full items-stretch overflow-hidden rounded-[3px_3px_1px_1px] transition-transform duration-150 motion-reduce:transition-none',
+            'relative isolate flex size-full items-stretch overflow-hidden rounded-tile transition-transform duration-150 motion-reduce:transition-none',
             !isSelected &&
                 'hover:-translate-y-1.5 focus-visible:-translate-y-1.5',
             isDropTarget && 'outline-2 outline-offset-1 outline-accent',

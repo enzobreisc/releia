@@ -12,7 +12,7 @@ const TYPOGRAPHY_SIZES = [
     'hero',
     'numeral',
 ];
-const CUSTOM_ROUNDED_SIZES = ['xs', 'cover'];
+const CUSTOM_ROUNDED_SIZES = ['xs', 'cover', 'tile'];
 const SECTION_LABEL_CLASS = 'section-label';
 
 const twMergeWithReleiaTokens = extendTailwindMerge<typeof SECTION_LABEL_CLASS>(

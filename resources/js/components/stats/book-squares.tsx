@@ -33,7 +33,7 @@ export function BookSquares({ forecast }: { forecast: Forecast }) {
                     <span
                         key={index}
                         className={cn(
-                            'size-3.5 rounded-[3px]',
+                            'size-3.5 rounded-tile',
                             SQUARE_CLASSES[state],
                         )}
                     />

@@ -72,7 +72,8 @@
     --radius-cover: 6px;
     --radius-sm: 12px;
     --radius-md: 18px;
-    --radius-lg: 22px;
+    /* Heat and data squares of 14px and less, as the board's calendar cells. */
+    --radius-tile: 3px;
 
     --shadow-cover:
         0 20px 34px -14px rgb(0 0 0 / 0.95),

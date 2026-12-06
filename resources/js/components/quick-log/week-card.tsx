@@ -29,7 +29,7 @@ export function WeekCard({ week, streak }: { week: number[]; streak: number }) {
                             key={index}
                             className={cn(
                                 heatClass(level),
-                                'size-4 rounded-[4px] in-data-mobile:size-5',
+                                'size-4 rounded-xs in-data-mobile:size-5',
                                 index === week.length - 1 &&
                                     (level > 0
                                         ? 'ring-2 ring-heat-3'

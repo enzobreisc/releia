@@ -48,7 +48,7 @@ export function BarChart({
                         </span>
                         <span
                             className={cn(
-                                'w-full max-w-7 rounded-t-[4px]',
+                                'w-full max-w-7 rounded-t-xs',
                                 bar.value === 0
                                     ? 'bg-strong'
                                     : bar.value === max

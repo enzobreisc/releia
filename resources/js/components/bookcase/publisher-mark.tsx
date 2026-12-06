@@ -17,7 +17,7 @@ export function PublisherMark({ device }: { device: SpineDevice }) {
                 <span className="h-1 w-1/2 rounded-full bg-current" />
             )}
             {device === 'square' && (
-                <span className="size-2 rounded-[2px] bg-current" />
+                <span className="size-2 rounded-tile bg-current" />
             )}
             {device === 'label' && (
                 <span className="h-2.5 w-3/5 rounded-full border border-current" />

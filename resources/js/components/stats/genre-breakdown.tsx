@@ -34,7 +34,7 @@ export function GenreBreakdown({ genres }: { genres: NamedCount[] }) {
 
     return (
         <div className="flex flex-col gap-3">
-            <div className="flex h-3 gap-0.5 overflow-hidden rounded-[4px]">
+            <div className="flex h-3 gap-0.5 overflow-hidden rounded-full">
                 {rows.map((row) => (
                     <span
                         key={row.key}
@@ -52,7 +52,7 @@ export function GenreBreakdown({ genres }: { genres: NamedCount[] }) {
                     <li key={row.key} className="flex items-center gap-1.5">
                         <span
                             className={cn(
-                                'size-2.5 rounded-[2px]',
+                                'size-2.5 rounded-tile',
                                 segmentClass(row.count, leaderCount),
                             )}
                         />

@@ -40,7 +40,7 @@ export function MinuteGrid({
                     <span
                         key={index}
                         className={cn(
-                            'aspect-square rounded-[4px] transition-colors duration-700',
+                            'aspect-square rounded-xs transition-colors duration-700',
                             current
                                 ? 'animate-pulse bg-accent'
                                 : heatClass(squareLevel(index, minutes)),

@@ -75,7 +75,7 @@ export function HeatMap({
                         key={day.date}
                         title={dayTitle(day)}
                         className={cn(
-                            'size-3 rounded-[2px]',
+                            'size-3 rounded-tile',
                             heatClass(day.level),
                         )}
                     />
@@ -171,7 +171,7 @@ export function HeatMap({
                                     <span
                                         key={day.date}
                                         aria-hidden="true"
-                                        className="aspect-square rounded-[3px] outline outline-1 -outline-offset-1 outline-border"
+                                        className="aspect-square rounded-tile outline outline-1 -outline-offset-1 outline-border"
                                     />
                                 );
                             }
@@ -187,7 +187,7 @@ export function HeatMap({
                                     onMouseLeave={() => setSelected(null)}
                                     onBlur={() => setSelected(null)}
                                     className={cn(
-                                        'aspect-square rounded-[3px] transition-transform outline-none hover:scale-125 focus-visible:ring-2 focus-visible:ring-accent',
+                                        'aspect-square rounded-tile transition-transform outline-none hover:scale-125 focus-visible:ring-2 focus-visible:ring-accent',
                                         heatClass(day.level),
                                         day.date === todayDate &&
                                             'ring-1 ring-text ring-offset-1 ring-offset-surface',
@@ -213,7 +213,7 @@ export function HeatMap({
                                 key={level}
                                 title={t(LEVEL_HINTS[level])}
                                 className={cn(
-                                    'size-3 rounded-[3px]',
+                                    'size-3 rounded-tile',
                                     heatClass(level),
                                 )}
                             />

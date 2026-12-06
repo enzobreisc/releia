@@ -31,7 +31,7 @@ export function SidebarReadingCard({
                     <span
                         key={index}
                         aria-label={t('nível :level', { level })}
-                        className={cn('size-3 rounded-[2px]', heatClass(level))}
+                        className={cn('size-3 rounded-tile', heatClass(level))}
                     />
                 ))}
                 <span className="ml-1.5 text-label text-muted">

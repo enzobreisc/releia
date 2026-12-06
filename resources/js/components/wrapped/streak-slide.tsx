@@ -19,7 +19,7 @@ export function StreakSlide({ streak }: { streak: WrappedStreak }) {
                 {Array.from({ length: streak.length }, (_, index) => (
                     <span
                         key={index}
-                        className="size-3 rounded-[3px] bg-heat-4"
+                        className="aspect-square max-w-3 min-w-1.5 flex-[1_1_0] rounded-tile bg-heat-4"
                     />
                 ))}
             </div>
