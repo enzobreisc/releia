@@ -9,6 +9,7 @@ import type { Status } from '@/components/status';
 import type { DialogState } from '@/hooks/use-book-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ReadingActions } from '@/lib/reading-actions';
+import { cn } from '@/lib/utils';
 import { show as authorShow } from '@/routes/authors';
 import type { BookDetail, ReadingHistory, ReadingProgress } from '@/types';
 
@@ -39,6 +40,8 @@ export function BookHeader({
 }) {
     const { t, monthYear, ordinal, number: formatNumber } = useTranslation();
     const number = current?.number ?? FIRST_READING_NUMBER;
+    // A planned book's panel is a short card, so its actions column can take the width the queue button needs.
+    const isPlanned = status === 'want_to_read';
 
     return (
         <header className="flex flex-wrap items-start gap-12">
@@ -48,7 +51,12 @@ export function BookHeader({
                 author={book.authors}
                 className="w-60 shadow-hero"
             />
-            <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4.5">
+            <div
+                className={cn(
+                    'flex min-w-0 flex-col gap-4.5',
+                    isPlanned ? 'flex-[1_1_500px]' : 'flex-[1_1_320px]',
+                )}
+            >
                 {number > 1 && previous && (
                     <Chip tone="neutral" className="self-start">
                         <span>↻</span>
@@ -99,7 +107,12 @@ export function BookHeader({
                     onEdit={onEdit}
                 />
             </div>
-            <div className="flex min-w-0 flex-[1_1_360px] flex-col">
+            <div
+                className={cn(
+                    'flex min-w-0 flex-col',
+                    isPlanned ? 'flex-[1_1_240px]' : 'flex-[1_1_360px]',
+                )}
+            >
                 <BookPanel
                     book={book}
                     status={status}

@@ -47,7 +47,7 @@ export function StatusActions({
                 <QueueButton
                     bookId={book.id}
                     position={queuePosition}
-                    className="h-12"
+                    className="h-12 max-md:flex-1"
                 />
             )}
             <BookMenu
