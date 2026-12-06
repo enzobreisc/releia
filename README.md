@@ -34,12 +34,13 @@
 ## Features
 
 - **Add books in seconds** by ISBN or title: metadata and covers come from Open Library, Google Books and BrasilAPI, and are cached locally. A cover can also be taken from an Amazon product link.
-- **Log reading sessions** from the main window or from a menu bar window opened by a global shortcut (`⌘⇧L` by default), without leaving what you are doing.
-- **Log from your phone**: the same quick log installs on the home screen as a web app and talks to the Mac over [Tailscale](https://tailscale.com), sharing its database, with a lock screen widget that counts the current session ([setup](docs/mobile-quick-log.md)).
+- **Log reading sessions** on the home page: drag the bar or type the page you are on, use +10, +25 or +50 to jump ahead, and press "I'm done" to finish. Press "Start session" to time the reading. A menu bar window, opened by a global shortcut (`⌘⇧L` by default), logs a session without leaving what you are doing.
+- **Log from your phone**: the same quick log installs on the home screen as a web app and talks to the Mac over [Tailscale](https://tailscale.com), sharing its database. It records the page you are on, optionally timed with a stopwatch, and a lock screen widget counts the current session ([setup](docs/mobile-quick-log.md)).
 - **Library** as a cover grid or a bookcase of named shelves: a step-by-step setup splits the books by publisher, author, genre or series (several groups can share a shelf) and shows a preview to approve. Spines are drawn from the real edition's cover with a look per publisher, new books join the shelf of their group, and shelves and books can still be rearranged by hand.
 - **Book page** with every reading, its sessions, Markdown notes and a review per reading; rereads are tracked separately.
 - **Statistics**: books and pages per month, pace, yearly goal forecast, top genres and authors, and a reading calendar heat map.
-- **Wrapped**: a yearly summary that can be exported as an image.
+- **Wrapped**: a yearly summary that can be exported as four images.
+- **Profile and Settings**: the profile is a portrait of the reader, with totals, pinned books, the year's spines and reading calendar. Goals, language and the Google Books key live on a Settings page.
 - **Queue, shopping list and suggestions**: plan what to read next, track the lowest price of a wanted edition on Estante Virtual, and get suggestions, each with its reason, from the books you rated highly, the ones you want to read and your shopping list, or write a request in your own words, such as "more Dostoevsky, but short".
 - **Authors and timeline**: per-author reading stats with photos from Open Library or Wikipedia, and a timeline of readings by year.
 - **Bilingual interface** in Portuguese and English, including dates, numbers and money.

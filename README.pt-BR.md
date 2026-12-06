@@ -34,12 +34,13 @@
 ## Funcionalidades
 
 - **Adicione livros em segundos** por ISBN ou título: metadados e capas vêm da Open Library, do Google Books e da BrasilAPI, e ficam em cache local. Uma capa também pode ser tirada de um link de produto da Amazon.
-- **Registre sessões de leitura** pela janela principal ou por uma janela na barra de menu, aberta com um atalho global (`⌘⇧L`, por padrão), sem sair do que você está fazendo.
-- **Registre pelo celular**: o mesmo registro rápido é instalado na tela de início como web app e fala com o Mac pelo [Tailscale](https://tailscale.com), usando o mesmo banco, com um widget na tela de bloqueio que conta a sessão em andamento ([configuração](docs/mobile-quick-log.md)).
+- **Registre sessões de leitura** na página inicial: arraste a barra ou digite a página em que você está, use +10, +25 ou +50 para avançar e clique em "Terminei" para concluir. Clique em "Iniciar sessão" para cronometrar a leitura. Uma janela na barra de menu, aberta com um atalho global (`⌘⇧L`, por padrão), registra a sessão sem sair do que você está fazendo.
+- **Registre pelo celular**: o mesmo registro rápido é instalado na tela de início como web app e fala com o Mac pelo [Tailscale](https://tailscale.com), usando o mesmo banco. Ele registra a página em que você está, com cronômetro opcional, e um widget na tela de bloqueio conta a sessão em andamento ([configuração](docs/mobile-quick-log.md)).
 - **Biblioteca** em grade de capas ou numa estante de prateleiras nomeadas: uma configuração em etapas separa os livros por editora, autor, gênero ou série (vários grupos podem dividir uma prateleira) e mostra uma prévia para aprovar. As lombadas partem da capa real da edição, com um visual por editora, os livros novos entram na prateleira do seu grupo, e dá para reorganizar prateleiras e livros à mão.
 - **Página do livro** com todas as leituras, suas sessões, notas em Markdown e uma resenha por leitura; releituras são registradas separadamente.
 - **Estatísticas**: livros e páginas por mês, ritmo, previsão da meta anual, gêneros e autores mais lidos e um calendário de leitura.
-- **Wrapped**: um resumo do ano que pode ser exportado como imagem.
+- **Wrapped**: um resumo do ano que pode ser exportado como quatro imagens.
+- **Perfil e Ajustes**: o perfil é um retrato do leitor, com totais, livros fixados, as lombadas do ano e o calendário de leitura. Metas, idioma e a chave do Google Books ficam numa página de Ajustes.
 - **Fila, lista de compras e sugestões**: planeje a próxima leitura, acompanhe o menor preço de uma edição desejada no Estante Virtual e receba sugestões, cada uma com o motivo, a partir dos livros que você avaliou bem, dos que quer ler e da lista de compras, ou escreva um pedido com as suas palavras, como "mais do Dostoiévski, mas curto".
 - **Autores e linha do tempo**: estatísticas de leitura por autor, com fotos da Open Library ou da Wikipedia, e uma linha do tempo das leituras por ano.
 - **Interface bilíngue** em português e inglês, incluindo datas, números e valores.
