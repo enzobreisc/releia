@@ -283,6 +283,14 @@ export function MoreIcon(props: IconProps) {
     );
 }
 
+export function ChevronRightIcon(props: IconProps) {
+    return (
+        <LineIcon {...props}>
+            <path d="m6 3.5 4.5 4.5L6 12.5" />
+        </LineIcon>
+    );
+}
+
 export function CloseIcon(props: IconProps) {
     return (
         <LineIcon {...props}>

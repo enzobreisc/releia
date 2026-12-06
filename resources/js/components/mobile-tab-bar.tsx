@@ -10,13 +10,11 @@ import type { NavItem } from '@/types';
 const TAB_CLASS =
     'flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-sm text-center text-label leading-none font-bold whitespace-nowrap';
 
-/** The most specific tab wins, so "Adicionar" beats "Biblioteca" on the add-book page. */
 function activeTabHref(currentUrl: string): string | null {
-    const matches = tabBarItems
-        .filter((item) => isActive(currentUrl, item.href))
-        .sort((first, second) => second.href.length - first.href.length);
-
-    return matches[0]?.href ?? null;
+    return (
+        tabBarItems.find((item) => isActive(currentUrl, item.href))?.href ??
+        null
+    );
 }
 
 export function MobileTabBar() {
@@ -70,13 +68,16 @@ function TabLink({ item, active }: { item: NavItem; active: boolean }) {
         <Link
             href={item.href}
             aria-current={active ? 'page' : undefined}
-            className={cn(TAB_CLASS, active ? 'text-text' : 'text-muted')}
+            className={cn(
+                TAB_CLASS,
+                item.accent ? 'text-link' : active ? 'text-text' : 'text-muted',
+            )}
         >
             <item.icon
                 width={18}
                 height={18}
                 strokeWidth={1.9}
-                className={cn(active && 'text-accent')}
+                className={cn((active || item.accent) && 'text-accent')}
             />
             {t(item.title)}
         </Link>

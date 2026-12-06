@@ -8,6 +8,8 @@ export type NavItem = {
     icon: ComponentType<IconProps>;
     /** Key of the counter in `counts` (shared data). */
     count?: 'books' | 'queue' | 'shopping';
+    /** Drawn in the link color, to stand out from the other tabs. */
+    accent?: boolean;
 };
 
 /** A titled block of the sidebar; the first one has no title. */

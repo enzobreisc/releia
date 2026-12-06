@@ -1,5 +1,6 @@
 import {
     AuthorsIcon,
+    ClockIcon,
     HomeIcon,
     LibraryIcon,
     PlusIcon,
@@ -11,7 +12,7 @@ import {
     TimelineIcon,
     WrappedIcon,
 } from '@/components/icons';
-import { home } from '@/routes';
+import { home, quickLog } from '@/routes';
 import { create as addBook } from '@/routes/books';
 import { index as authorsIndex } from '@/routes/authors';
 import { index as libraryIndex } from '@/routes/library';
@@ -36,50 +37,63 @@ const statsItem: NavItem = {
     href: statsIndex.url(),
     icon: StatsIcon,
 };
+const authorsItem: NavItem = {
+    title: 'Autores',
+    href: authorsIndex.url(),
+    icon: AuthorsIcon,
+};
+const timelineItem: NavItem = {
+    title: 'Linha do tempo',
+    href: timelineIndex.url(),
+    icon: TimelineIcon,
+};
+const queueItem: NavItem = {
+    title: 'Fila',
+    href: queueIndex.url(),
+    icon: QueueIcon,
+    count: 'queue',
+};
+const suggestionsItem: NavItem = {
+    title: 'Sugestões',
+    href: suggestionsIndex.url(),
+    icon: SuggestionsIcon,
+};
+const shoppingItem: NavItem = {
+    title: 'Compras',
+    href: shoppingIndex.url(),
+    icon: ShoppingIcon,
+    count: 'shopping',
+};
+const wrappedItem: NavItem = {
+    title: 'Wrapped',
+    href: wrappedShow.url(),
+    icon: WrappedIcon,
+};
+const profileItem: NavItem = {
+    title: 'Perfil',
+    href: profileShow.url(),
+    icon: ProfileIcon,
+};
+const quickLogItem: NavItem = {
+    title: 'Registrar',
+    href: quickLog.url(),
+    icon: ClockIcon,
+    accent: true,
+};
 
 export const navGroups: NavGroup[] = [
     { items: [homeItem] },
     {
         title: 'Acervo',
-        items: [
-            libraryItem,
-            { title: 'Autores', href: authorsIndex.url(), icon: AuthorsIcon },
-            {
-                title: 'Linha do tempo',
-                href: timelineIndex.url(),
-                icon: TimelineIcon,
-            },
-        ],
+        items: [libraryItem, authorsItem, timelineItem],
     },
     {
         title: 'Próximas leituras',
-        items: [
-            {
-                title: 'Fila',
-                href: queueIndex.url(),
-                icon: QueueIcon,
-                count: 'queue',
-            },
-            {
-                title: 'Sugestões',
-                href: suggestionsIndex.url(),
-                icon: SuggestionsIcon,
-            },
-            {
-                title: 'Compras',
-                href: shoppingIndex.url(),
-                icon: ShoppingIcon,
-                count: 'shopping',
-            },
-        ],
+        items: [queueItem, suggestionsItem, shoppingItem],
     },
     {
         title: 'Seu histórico',
-        items: [
-            statsItem,
-            { title: 'Wrapped', href: wrappedShow.url(), icon: WrappedIcon },
-            { title: 'Perfil', href: profileShow.url(), icon: ProfileIcon },
-        ],
+        items: [statsItem, wrappedItem, profileItem],
     },
 ];
 
@@ -92,8 +106,19 @@ export const addBookItem: NavItem = {
 export const tabBarItems: NavItem[] = [
     homeItem,
     libraryItem,
-    { ...addBookItem, title: 'Adicionar' },
+    quickLogItem,
+    queueItem,
+];
+
+/** What the phone's "Mais" sheet lists, beyond the tab bar. */
+export const moreMenuItems: NavItem[] = [
+    suggestionsItem,
+    shoppingItem,
+    authorsItem,
+    timelineItem,
     statsItem,
+    wrappedItem,
+    profileItem,
 ];
 
 /** Everything "Go to" (⌘P) can find. */

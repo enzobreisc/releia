@@ -1,10 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
-import { IconButton } from '@/components/form';
-import { CloseIcon } from '@/components/icons';
-import { SidebarReadingCard } from '@/components/sidebar-reading';
+import { ChevronRightIcon } from '@/components/icons';
 import { useTranslation } from '@/hooks/use-translation';
-import { isActive, navGroups } from '@/lib/navigation';
+import { isActive, moreMenuItems } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
@@ -37,54 +35,30 @@ export function MobileMenuSheet({ onClose }: { onClose: () => void }) {
                 role="dialog"
                 aria-modal="true"
                 aria-label={t('Mais')}
-                className="flex max-h-[85dvh] w-full flex-col gap-5 overflow-y-auto rounded-t-md border-t border-strong bg-elevated px-4.5 pt-5 pb-7"
+                className="flex max-h-[85dvh] w-full flex-col overflow-y-auto rounded-t-md border-t border-strong bg-elevated px-4.5 pt-3 pb-7"
             >
-                <div className="flex items-center justify-between">
-                    <h2 className="font-display text-title font-extrabold">
-                        {t('Mais')}
-                    </h2>
-                    <IconButton
-                        label={t('Fechar')}
-                        variant="plain"
-                        onClick={onClose}
-                        className="size-11"
-                    >
-                        <CloseIcon width={18} height={18} />
-                    </IconButton>
-                </div>
-                {props.reading_now && (
-                    <SidebarReadingCard
-                        reading={props.reading_now}
-                        hasLiveSession={props.has_live_session}
-                    />
-                )}
-                {navGroups.map((group, index) => (
-                    <section
-                        key={group.title ?? index}
-                        className="flex flex-col gap-2"
-                    >
-                        {group.title && (
-                            <h3 className="text-caption font-bold text-faint">
-                                {t(group.title)}
-                            </h3>
-                        )}
-                        <div className="grid grid-cols-2 gap-2">
-                            {group.items.map((item) => (
-                                <MenuLink
-                                    key={item.href}
-                                    item={item}
-                                    active={isActive(url, item.href)}
-                                    count={
-                                        item.count
-                                            ? props.counts[item.count]
-                                            : undefined
-                                    }
-                                    onNavigate={onClose}
-                                />
-                            ))}
-                        </div>
-                    </section>
-                ))}
+                <span
+                    aria-hidden="true"
+                    className="mx-auto mb-4 h-1 w-10 rounded-full bg-strong"
+                />
+                <h2 className="mb-2 font-display text-title font-extrabold">
+                    {t('Mais')}
+                </h2>
+                <nav className="flex flex-col">
+                    {moreMenuItems.map((item) => (
+                        <MenuLink
+                            key={item.href}
+                            item={item}
+                            active={isActive(url, item.href)}
+                            count={
+                                item.count
+                                    ? props.counts[item.count]
+                                    : undefined
+                            }
+                            onNavigate={onClose}
+                        />
+                    ))}
+                </nav>
             </div>
         </div>
     );
@@ -109,8 +83,8 @@ function MenuLink({
             onClick={onNavigate}
             aria-current={active ? 'page' : undefined}
             className={cn(
-                'flex h-12 items-center gap-3 rounded-sm px-3 text-body font-semibold inset-ring inset-ring-border',
-                active ? 'bg-active font-bold text-white' : 'text-nav',
+                'flex h-13 items-center gap-3 border-b border-border text-body font-semibold last:border-b-0',
+                active ? 'font-bold text-text' : 'text-nav',
             )}
         >
             <item.icon
@@ -125,6 +99,14 @@ function MenuLink({
                     {count}
                 </span>
             )}
+            <ChevronRightIcon
+                width={14}
+                height={14}
+                className={cn(
+                    'shrink-0 text-faint',
+                    count === undefined && 'ml-auto',
+                )}
+            />
         </Link>
     );
 }
