@@ -1,4 +1,5 @@
 import { IconButton } from '@/components/form';
+import { CloseIcon } from '@/components/icons';
 import { useTranslation } from '@/hooks/use-translation';
 
 export function EditorHeader({ onClose }: { onClose: () => void }) {
@@ -14,10 +15,11 @@ export function EditorHeader({ onClose }: { onClose: () => void }) {
                 <IconButton
                     label={t('Fechar')}
                     variant="plain"
-                    size="sm"
+                    size="md"
                     onClick={onClose}
+                    className="-my-1 -mr-2.75"
                 >
-                    ×
+                    <CloseIcon width={18} height={18} />
                 </IconButton>
             </div>
         </>

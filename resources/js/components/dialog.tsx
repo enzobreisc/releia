@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { IconButton } from './form';
+import { CloseIcon } from './icons';
 
 /** Titles may still carry the old "## " prefix, which is stripped here. */
 export function Dialog({
@@ -59,10 +60,11 @@ export function Dialog({
                     <IconButton
                         label={t('Fechar')}
                         variant="plain"
-                        size="sm"
+                        size="md"
                         onClick={onClose}
+                        className="-my-1 -mr-2.75"
                     >
-                        ×
+                        <CloseIcon width={18} height={18} />
                     </IconButton>
                 </div>
                 <div className="flex flex-col gap-4 px-6 py-5">{children}</div>
