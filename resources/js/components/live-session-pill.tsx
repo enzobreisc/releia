@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { Chip, buttonClass } from '@/components/form';
 import { useElapsed } from '@/hooks/use-elapsed';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatStopwatch } from '@/lib/session';
@@ -15,7 +16,10 @@ export function LiveSessionPill({ session }: { session: HomeLiveSession }) {
         <Link
             href={show.url()}
             aria-label={t('Abrir a sessão em andamento')}
-            className="flex h-11 items-center gap-3 rounded-full bg-elevated pr-2 pl-4 inset-ring inset-ring-strong hover:bg-active"
+            className={buttonClass({
+                variant: 'secondary',
+                className: 'gap-3 pr-1.5 pl-4',
+            })}
         >
             <span
                 className={cn(
@@ -40,9 +44,7 @@ export function LiveSessionPill({ session }: { session: HomeLiveSession }) {
                     {t('p. :page', { page })}
                 </span>
             </span>
-            <span className="flex h-7.5 items-center rounded-full bg-text px-3.5 text-caption font-extrabold text-bg">
-                {t('Abrir')}
-            </span>
+            <Chip tone="accent">{t('Abrir')}</Chip>
         </Link>
     );
 }

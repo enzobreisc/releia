@@ -155,7 +155,7 @@ export function IconButton({
     );
 }
 
-type ChipTone = 'neutral' | 'accent' | 'warn' | 'danger';
+export type ChipTone = 'neutral' | 'accent' | 'warn' | 'danger';
 
 const chipTones: Record<ChipTone, string> = {
     neutral: 'bg-active text-secondary',
@@ -178,6 +178,34 @@ export function Chip({
     ...props
 }: ComponentProps<'span'> & { tone?: ChipTone }) {
     return <span className={chipClass(tone, className)} {...props} />;
+}
+
+const choiceTones: Record<'accent' | 'warn', string> = {
+    accent: 'bg-active text-text inset-ring-primary',
+    warn: 'bg-warn-fill text-warn inset-ring-warn',
+};
+
+/** A chip you pick from a group (aria-pressed); it is a button, so it takes the 32 px height. */
+export function ChoiceChip({
+    selected,
+    tone = 'accent',
+    className,
+    ...props
+}: ComponentProps<'button'> & { selected: boolean; tone?: 'accent' | 'warn' }) {
+    return (
+        <button
+            type="button"
+            aria-pressed={selected}
+            className={cn(
+                'inline-flex h-8 shrink-0 items-center rounded-full px-3.5 text-caption font-semibold whitespace-nowrap inset-ring transition-colors',
+                selected
+                    ? choiceTones[tone]
+                    : 'text-secondary inset-ring-strong hover:bg-active',
+                className,
+            )}
+            {...props}
+        />
+    );
 }
 
 type SegmentedOption = Option & { count?: number };

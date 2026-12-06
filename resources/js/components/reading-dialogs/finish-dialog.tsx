@@ -1,12 +1,11 @@
 import { DatePicker } from '@/components/date-picker';
 import { Dialog } from '@/components/dialog';
-import { Button, Input } from '@/components/form';
+import { Button, ChoiceChip, Input } from '@/components/form';
 import { StarRating } from '@/components/star-rating';
 import { useTranslation } from '@/hooks/use-translation';
 import { today } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import type { ReadingHistory } from '@/types';
-import { Chip } from './chip';
 import { FinishStats } from './finish-stats';
 import { useFinishReading } from './use-finish-reading';
 
@@ -72,26 +71,30 @@ export function FinishDialog({
                     {t('Terminou em')}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
-                    <Chip
-                        label={t('hoje')}
+                    <ChoiceChip
                         selected={choice === 'today'}
                         onClick={() => setChoice('today')}
-                    />
-                    <Chip
-                        label={t('ontem')}
+                    >
+                        {t('hoje')}
+                    </ChoiceChip>
+                    <ChoiceChip
                         selected={choice === 'yesterday'}
                         onClick={() => setChoice('yesterday')}
-                    />
-                    <Chip
-                        label={t('outra data…')}
+                    >
+                        {t('ontem')}
+                    </ChoiceChip>
+                    <ChoiceChip
                         selected={choice === 'other'}
                         onClick={() => setChoice('other')}
-                    />
-                    <Chip
-                        label={t('sem data')}
+                    >
+                        {t('outra data…')}
+                    </ChoiceChip>
+                    <ChoiceChip
                         selected={undated}
                         onClick={() => setChoice('undated')}
-                    />
+                    >
+                        {t('sem data')}
+                    </ChoiceChip>
                 </div>
                 {choice === 'other' && (
                     <DatePicker

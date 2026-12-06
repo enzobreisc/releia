@@ -5,6 +5,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { UNDO_WINDOW_MS, undoRequest } from '@/lib/undo';
 import { cn } from '@/lib/utils';
 import type { Toast } from '@/types';
+import { CloseIcon } from './icons';
 import { buttonClass, IconButton } from './form';
 
 const MAX_VISIBLE = 3;
@@ -192,7 +193,7 @@ function ToastItem({
                     onClick={onClose}
                     className="-mt-1"
                 >
-                    ×
+                    <CloseIcon />
                 </IconButton>
             </div>
             {/* Buttons on their own row: the title is never squeezed. */}

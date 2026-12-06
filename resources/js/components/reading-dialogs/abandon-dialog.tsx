@@ -1,10 +1,9 @@
 import { Dialog, DialogCancelButton } from '@/components/dialog';
-import { Button, Input } from '@/components/form';
+import { Button, ChoiceChip, Input } from '@/components/form';
 import { StarRating } from '@/components/star-rating';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ReadingHistory } from '@/types';
 import { OTHER_REASON, REASONS } from './abandon-reasons';
-import { Chip } from './chip';
 import { useAbandonReading } from './use-abandon-reading';
 
 export function AbandonDialog({
@@ -66,15 +65,16 @@ export function AbandonDialog({
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                     {[...REASONS, OTHER_REASON].map((reason) => (
-                        <Chip
+                        <ChoiceChip
                             key={reason}
-                            label={t(reason)}
                             tone="warn"
                             selected={choice === reason}
                             onClick={() =>
                                 setChoice(choice === reason ? null : reason)
                             }
-                        />
+                        >
+                            {t(reason)}
+                        </ChoiceChip>
                     ))}
                 </div>
                 {choice === OTHER_REASON && (
