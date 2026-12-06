@@ -12,6 +12,8 @@ import {
 } from '@/lib/input-limits';
 import { update as updateGoal } from '@/routes/goal';
 
+const DEFAULT_YEARLY_GOAL = 12;
+
 export function GoalForm({
     current,
     currentDaily,
@@ -24,7 +26,7 @@ export function GoalForm({
     const { t } = useTranslation();
     const formId = useId();
     const form = useForm({
-        yearly_goal: String(current ?? 12),
+        yearly_goal: String(current ?? DEFAULT_YEARLY_GOAL),
         daily_goal: currentDaily === null ? '' : String(currentDaily),
     });
 
@@ -48,7 +50,7 @@ export function GoalForm({
                     <Button
                         type="submit"
                         form={formId}
-                        disabled={form.processing || !form.isDirty}
+                        disabled={form.processing}
                     >
                         {t('Salvar')}
                     </Button>
