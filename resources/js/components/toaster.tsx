@@ -28,13 +28,15 @@ function isEditable(target: EventTarget | null): boolean {
 }
 
 /**
- * Action notices (App\Support\Toast). `corner` sits in the bottom right corner
- * of the window; `bar` is the strip of the menu bar window, above the footer.
+ * Action notices (App\Support\Toast). `corner` is centred on the content column,
+ * above the phone tab bar; `bar` is the strip of the menu bar window, above the footer.
  */
 export function Toaster({
     variant = 'corner',
+    sidebarCollapsed = false,
 }: {
     variant?: 'corner' | 'bar';
+    sidebarCollapsed?: boolean;
 }) {
     const toast = usePage().props.toast;
     const [items, setItems] = useState<Toast[]>([]);
@@ -104,9 +106,12 @@ export function Toaster({
         <div
             aria-live="polite"
             className={cn(
-                'z-60 flex flex-col gap-2',
+                'z-60 flex flex-col items-center gap-2',
                 variant === 'corner'
-                    ? 'fixed bottom-6 left-1/2 w-110 max-w-[calc(100vw-48px)] -translate-x-1/2 max-md:right-3 max-md:bottom-24 max-md:left-3 max-md:w-auto max-md:max-w-[calc(100vw-24px)] max-md:translate-x-0'
+                    ? cn(
+                          'pointer-events-none fixed inset-x-0 bottom-6 max-md:inset-x-3 max-md:bottom-20',
+                          sidebarCollapsed ? 'md:left-14' : 'md:left-61',
+                      )
                     : 'fixed inset-x-3 bottom-9',
             )}
         >
@@ -132,9 +137,12 @@ function ToastItem({
     onClose: () => void;
 }) {
     const { t } = useTranslation();
+    const [hovered, setHovered] = useState(false);
+    const [focused, setFocused] = useState(false);
     const error = toast.kind === 'error';
+    const paused = hovered || focused;
 
-    useAutoDismiss(onClose, TOAST_DURATION_MS, !error);
+    useAutoDismiss(onClose, TOAST_DURATION_MS, { enabled: !error, paused });
 
     function act() {
         const action = toast.action;
@@ -154,8 +162,17 @@ function ToastItem({
     return (
         <div
             role={error ? 'alert' : 'status'}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocus={() => setFocused(true)}
+            onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setFocused(false);
+                }
+            }}
             className={cn(
-                'relative flex animate-[toast-in_180ms_ease-out] flex-col gap-2 overflow-hidden rounded-md bg-elevated py-3 pr-2.5 pl-4 shadow-float',
+                'pointer-events-auto relative flex w-full animate-[toast-in_180ms_ease-out] flex-col gap-2 overflow-hidden rounded-md bg-elevated py-3 pr-2.5 pl-4 shadow-float max-md:gap-1.5 max-md:py-2.5',
+                !compact && 'max-w-110',
                 error && 'inset-ring inset-ring-danger-line',
             )}
         >
@@ -239,7 +256,10 @@ function ToastItem({
             {!error && (
                 <span
                     aria-hidden="true"
-                    style={{ animationDuration: `${TOAST_DURATION_MS}ms` }}
+                    style={{
+                        animationDuration: `${TOAST_DURATION_MS}ms`,
+                        animationPlayState: paused ? 'paused' : 'running',
+                    }}
                     className="absolute bottom-0 left-0 h-0.5 animate-[toast-timer_6s_linear_forwards] bg-accent"
                 />
             )}

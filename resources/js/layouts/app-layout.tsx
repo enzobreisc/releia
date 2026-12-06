@@ -48,7 +48,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <AppSidebar collapsed={collapsed} onToggle={toggleSidebar} />
             <div className="flex min-w-0 flex-1 flex-col overflow-y-auto max-md:overflow-visible">
                 <div className="sticky top-0 z-10 h-9 shrink-0 bg-bg app-drag max-md:hidden" />
-                <main className="flex flex-1 flex-col gap-7 px-10 pt-2 pb-8 max-md:px-4.5 max-md:pt-5.5 max-md:pb-28">
+                <main className="flex flex-1 flex-col gap-7 px-10 pt-2 pb-26 max-md:px-4.5 max-md:pt-5.5 max-md:pb-42">
                     {children}
                 </main>
             </div>
@@ -56,7 +56,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             {commandOpen && (
                 <CommandPalette onClose={() => setCommandOpen(false)} />
             )}
-            <Toaster />
+            <Toaster sidebarCollapsed={collapsed} />
         </div>
     );
 }
