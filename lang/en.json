@@ -1060,6 +1060,7 @@
     "Cada quadrado é um minuto lido. Faltam :count para :total min.": "Each square is one minute read. :count to go for :total min.",
     "Cada quadrado é um minuto lido. Falta 1 para :total min.": "Each square is one minute read. 1 to go for :total min.",
     "Cada quadrado é um minuto lido. Você já passou de :total min.": "Each square is one minute read. You are past :total min.",
+    "Cada quadrado é um minuto lido. Meta: :total minutos.": "Each square is one minute read. Goal: :total minutes.",
     "alterações não salvas": "unsaved changes",
     "markdown": "markdown",
     "⌘S salva": "⌘S saves",

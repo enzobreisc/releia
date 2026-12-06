@@ -26,6 +26,12 @@ export function RunningPhase({
     const remaining = MINUTE_SQUARES - minutes;
 
     function legend(): string {
+        if (minutes === 0) {
+            return t('Cada quadrado é um minuto lido. Meta: :total minutos.', {
+                total: MINUTE_SQUARES,
+            });
+        }
+
         if (remaining <= 0) {
             return t(
                 'Cada quadrado é um minuto lido. Você já passou de :total min.',
