@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * @phpstan-type ReadingEntry array{book_id: int, title: string, day: string, is_first: bool}
+ * @phpstan-type ReadingEntry array{book_id: int, title: string, day: string, started_on: string|null, is_first: bool}
  *
  * Pinned books and recent activity for the profile.
  *
@@ -225,19 +225,22 @@ class ProfileService
     }
 
     /**
+     * A reread is an event only once it has started, and is dated by its start.
+     *
      * @param  Collection<int, ReadingEntry>  $readings
      * @return array<int, array<string, mixed>>
      */
     private function rereadEvents(Collection $readings): array
     {
         return $readings
-            ->reject(fn (array $reading) => $reading['is_first'])
+            ->reject(fn (array $reading) => $reading['is_first'] || $reading['started_on'] === null)
+            ->sortByDesc('started_on')
             ->take(self::ACTIVITY_LIMIT)
             ->map(fn (array $reading) => [
                 'type' => 'reread',
                 'book_id' => $reading['book_id'],
                 'title' => $reading['title'],
-                'date' => $reading['day'],
+                'date' => $reading['started_on'],
             ])
             ->values()
             ->all();
@@ -258,7 +261,7 @@ class ProfileService
 
         return Reading::query()
             ->join('books', 'books.id', '=', 'readings.book_id')
-            ->select('readings.id', 'readings.book_id', 'readings.created_at', 'books.title')
+            ->select('readings.id', 'readings.book_id', 'readings.created_at', 'readings.started_at', 'books.title')
             ->orderByDesc('readings.created_at')
             ->orderByDesc('readings.id')
             ->toBase()
@@ -267,6 +270,7 @@ class ProfileService
                 'book_id' => (int) $row->book_id,
                 'title' => (string) $row->title,
                 'day' => Carbon::parse((string) $row->created_at)->toDateString(),
+                'started_on' => $row->started_at === null ? null : Carbon::parse((string) $row->started_at)->toDateString(),
                 'is_first' => isset($firstIds[$row->id]),
             ]);
     }

@@ -138,3 +138,21 @@ test('atividade mostra no máximo cinco eventos, os mais recentes primeiro', fun
         // The seven books were all added today, so that day is one event ahead of the finished books.
         ->and($dates)->toBe(['2026-10-14', '2026-10-07', '2026-10-06', '2026-10-05', '2026-10-04']);
 });
+
+test('activity leaves out a queued reread until it starts', function () {
+    $book = Book::factory()->create(['title' => 'Releitura']);
+    $book->readings()->create(['status' => ReadingStatus::Read, 'started_at' => '2026-09-01', 'finished_at' => '2026-09-10']);
+    $book->readings()->create(['status' => ReadingStatus::WantToRead]);
+
+    expect(collect(app(ProfileService::class)->recentActivity())->pluck('type')->all())
+        ->toBe(['added', 'finished']);
+});
+
+test('activity dates a started reread by when it started, not when it was queued', function () {
+    $book = Book::factory()->create(['title' => 'Releitura']);
+    $book->readings()->create(['status' => ReadingStatus::Read, 'started_at' => '2026-09-01', 'finished_at' => '2026-09-10']);
+    $book->readings()->create(['status' => ReadingStatus::Reading, 'started_at' => '2026-10-03']);
+
+    expect(collect(app(ProfileService::class)->recentActivity())->where('type', 'reread')->first())
+        ->toMatchArray(['book_id' => $book->id, 'title' => 'Releitura', 'date' => '2026-10-03']);
+});

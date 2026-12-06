@@ -143,6 +143,7 @@ type ReadingEntry = {
     book_id: number;
     title: string;
     day: string;
+    startedOn: string | null;
     isFirst: boolean;
 };
 
@@ -166,6 +167,10 @@ function readingEntries(model: ReadModel): ReadingEntry[] {
                 book_id: book.id,
                 title: book.title,
                 day: dayOf(reading.created_at),
+                startedOn:
+                    reading.started_at === null
+                        ? null
+                        : dayOf(reading.started_at),
                 isFirst: firstId === reading.id,
             };
         });
@@ -194,15 +199,20 @@ function addedEvents(entries: readonly ReadingEntry[]): ActivityEvent[] {
         });
 }
 
+/** A reread is an event only once it has started, and is dated by its start. */
 function rereadEvents(entries: readonly ReadingEntry[]): ActivityEvent[] {
     return entries
-        .filter((reading) => !reading.isFirst)
+        .filter(
+            (reading): reading is ReadingEntry & { startedOn: string } =>
+                !reading.isFirst && reading.startedOn !== null,
+        )
+        .sort((left, right) => compareText(right.startedOn, left.startedOn))
         .slice(0, ACTIVITY_LIMIT)
         .map((reading): ActivityEvent => ({
             type: 'reread',
             book_id: reading.book_id,
             title: reading.title,
-            date: reading.day,
+            date: reading.startedOn,
         }));
 }
 
