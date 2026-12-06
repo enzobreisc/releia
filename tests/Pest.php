@@ -99,3 +99,16 @@ function paintedCover(array $strip, array $body, int $width = 600, int $height =
 
     return (string) ob_get_clean();
 }
+
+/** A cover of one background color with a centered band of another color covering about 2% of the area. */
+function coverWithBand(array $background, array $band, int $width = 600, int $height = 900): string
+{
+    $image = imagecreatetruecolor($width, $height);
+    imagefilledrectangle($image, 0, 0, $width - 1, $height - 1, imagecolorallocate($image, ...$background));
+    imagefilledrectangle($image, (int) ($width * 0.25), (int) ($height * 0.6), (int) ($width * 0.75), (int) ($height * 0.64), imagecolorallocate($image, ...$band));
+
+    ob_start();
+    imagepng($image);
+
+    return (string) ob_get_clean();
+}

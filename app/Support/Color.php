@@ -27,7 +27,7 @@ final class Color
 
     private const BLUE_WEIGHT = 0.0722;
 
-    private const QUANTIZE_SHIFT = 4;
+    private const QUANTIZE_SHIFT = 5;
 
     /** @var array{int, int, int} */
     public const WHITE = [255, 255, 255];

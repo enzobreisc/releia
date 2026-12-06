@@ -22,8 +22,16 @@ class SpineColor
 
     private const MIN_SATURATION = 0.25;
 
-    /** A color must cover this share of the pixels to count, so specks of anti-aliasing do not win. */
-    private const MIN_BUCKET_SHARE = 0.03;
+    /**
+     * A color must cover this share of all sampled pixels to count. Near-white paper dilutes the share, so a
+     * colored title is a small share even when it is the cover's only color; specks of anti-aliasing stay below it.
+     */
+    private const MIN_BUCKET_SHARE = 0.003;
+
+    /** A cover with no color to speak of keeps its own tone, pulled this far towards a neutral grey. */
+    private const MUTED_TARGET = [128, 128, 128];
+
+    private const MUTED_AMOUNT = 0.3;
 
     /** A strip whose average channel is below this is dark enough for a grey spine. */
     private const DARK_STRIP_CHANNEL = 80;
@@ -42,7 +50,7 @@ class SpineColor
     private const FIT_STEPS = 50;
 
     /**
-     * Null when the image cannot be read or has no color fit for a spine.
+     * Null only when the image cannot be read; a cover without a clear color gets a muted tint of its own tone.
      */
     public function fromImage(string $contents): ?string
     {
@@ -69,9 +77,10 @@ class SpineColor
 
         $color = $this->dominantSaturated($strip)
             ?? ($this->isDark($strip) ? $this->dominant($strip, fn () => true) : null)
-            ?? $this->dominantSaturated($cover);
+            ?? $this->dominantSaturated($cover)
+            ?? $this->mutedTone($cover);
 
-        return $color === null ? null : Color::toHex($this->fitForSpine($color));
+        return Color::toHex($this->fitForSpine($color));
     }
 
     /**
@@ -149,6 +158,15 @@ class SpineColor
         }
 
         return null;
+    }
+
+    /**
+     * @param  list<array{int, int, int}>  $pixels
+     * @return array{int, int, int}
+     */
+    private function mutedTone(array $pixels): array
+    {
+        return Color::mix(Color::average($pixels), self::MUTED_TARGET, self::MUTED_AMOUNT);
     }
 
     /**
