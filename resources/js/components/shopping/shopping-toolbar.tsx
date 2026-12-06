@@ -1,9 +1,11 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import { Input, Segmented, Select } from '@/components/form';
+import { Input, Segmented } from '@/components/form';
+import { PillSelect } from '@/components/library/pill-select';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TranslationKey } from '@/lib/i18n';
 import { index } from '@/routes/shopping';
+import type { Option } from '@/types';
 import type { StoreOption } from '@/types/queue';
 
 export type ShoppingFilters = {
@@ -32,6 +34,10 @@ export function ShoppingToolbar({
     const { t } = useTranslation();
     const [search, setSearch] = useState(filters.q ?? '');
     const allCount = stores.reduce((sum, store) => sum + store.count, 0);
+    const sortOptions: Option[] = SORT_OPTIONS.map((option) => ({
+        value: option.value,
+        label: t(option.label),
+    }));
 
     function filterBy(change: Partial<ShoppingFilters>) {
         const next = { ...filters, ...change };
@@ -81,20 +87,12 @@ export function ShoppingToolbar({
                     aria-label={t('Buscar na lista')}
                     className="w-60"
                 />
-                <Select
+                <PillSelect
+                    label={t('Ordenar')}
                     value={filters.sort ?? ''}
-                    onChange={(event) =>
-                        filterBy({ sort: event.target.value || null })
-                    }
-                    aria-label={t('Ordenar')}
-                    className="w-auto"
-                >
-                    {SORT_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                            {t(option.label)}
-                        </option>
-                    ))}
-                </Select>
+                    options={sortOptions}
+                    onChange={(sort) => filterBy({ sort: sort || null })}
+                />
             </div>
         </div>
     );
