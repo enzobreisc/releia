@@ -9,6 +9,7 @@ use App\Models\Book;
 use App\Models\ReadingSession;
 use App\Services\ReadingService;
 use App\Services\UndoService;
+use App\Support\Number;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
@@ -27,7 +28,7 @@ class ReadingSessionController extends Controller
         );
 
         $data = ReadingPresenter::session($session);
-        Toast::success(__('Sessão registrada'), "{$data['hash']} · ".__('p. :page', ['page' => "{$session->page_from} → {$session->page_to}"]).' · '.__('+:pages págs', ['pages' => $data['pages']]));
+        Toast::success(__('Sessão registrada'), "{$data['hash']} · ".__('p. :page', ['page' => Number::format($session->page_from).' → '.Number::format($session->page_to)]).' · '.__('+:pages págs', ['pages' => Number::format($data['pages'])]));
 
         return back();
     }
@@ -56,7 +57,7 @@ class ReadingSessionController extends Controller
 
         $this->readings->deleteSession($session);
 
-        Toast::success(__('Sessão apagada'), "{$data['hash']} · ".__('p. :page', ['page' => "{$session->page_from} → {$session->page_to}"]).' · '.__('progresso recalculado'), null, $undo->remember($snapshot));
+        Toast::success(__('Sessão apagada'), "{$data['hash']} · ".__('p. :page', ['page' => Number::format($session->page_from).' → '.Number::format($session->page_to)]).' · '.__('progresso recalculado'), null, $undo->remember($snapshot));
 
         return back();
     }

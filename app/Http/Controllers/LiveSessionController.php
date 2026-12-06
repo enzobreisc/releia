@@ -11,6 +11,7 @@ use App\Services\DashboardService;
 use App\Services\ReadingActivity;
 use App\Services\ReadingService;
 use App\Services\ReadingTimer;
+use App\Support\Number;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
@@ -121,7 +122,7 @@ class LiveSessionController extends Controller
         }
 
         $data = ReadingPresenter::session($session);
-        Toast::success($shouldFinishBook ? __(':title marcado como lido', ['title' => $reading->book->title]) : __('Sessão registrada'), "{$data['hash']} · ".__('p. :page', ['page' => "{$session->page_from} → {$session->page_to}"]).' · '.__('+:pages págs', ['pages' => $data['pages']]));
+        Toast::success($shouldFinishBook ? __(':title marcado como lido', ['title' => $reading->book->title]) : __('Sessão registrada'), "{$data['hash']} · ".__('p. :page', ['page' => Number::format($session->page_from).' → '.Number::format($session->page_to)]).' · '.__('+:pages págs', ['pages' => Number::format($data['pages'])]));
 
         return to_route('books.show', $session->reading->book_id);
     }

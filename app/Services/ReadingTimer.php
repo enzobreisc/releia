@@ -6,6 +6,7 @@ use App\Enums\ReadingStatus;
 use App\Models\Book;
 use App\Models\ReadingSession;
 use App\Models\Setting;
+use App\Support\Number;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -53,13 +54,13 @@ class ReadingTimer
 
         if ($startPage < $reading->current_page) {
             throw ValidationException::withMessages([
-                'start_page' => __('Você já registrou até a pág. :page.', ['page' => $reading->current_page]),
+                'start_page' => __('Você já registrou até a pág. :page.', ['page' => Number::format($reading->current_page)]),
             ]);
         }
 
         if ($pages !== null && $startPage >= $pages) {
             throw ValidationException::withMessages([
-                'start_page' => __('O livro tem :pages páginas.', ['pages' => $pages]),
+                'start_page' => __('O livro tem :pages páginas.', ['pages' => Number::format($pages)]),
             ]);
         }
 
@@ -137,7 +138,7 @@ class ReadingTimer
 
         if ($pageTo <= $timer['start_page']) {
             throw ValidationException::withMessages([
-                'page_to' => __('Informe uma página depois da pág. :page.', ['page' => $timer['start_page']]),
+                'page_to' => __('Informe uma página depois da pág. :page.', ['page' => Number::format($timer['start_page'])]),
             ]);
         }
 

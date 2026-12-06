@@ -17,6 +17,7 @@ use App\Services\ShoppingService;
 use App\Services\UndoService;
 use App\Support\AmazonLink;
 use App\Support\Money;
+use App\Support\Number;
 use App\Support\Ordinal;
 use App\Support\StoreLinks;
 use App\Support\Toast;
@@ -213,7 +214,7 @@ class ShoppingController extends Controller
         }
 
         Toast::success(
-            $items->count() === 1 ? __('Comprado') : __(':count livros comprados', ['count' => $items->count()]),
+            $items->count() === 1 ? __('Comprado') : __(':count livros comprados', ['count' => Number::format($items->count())]),
             $items->pluck('title')->implode(', ').' · '.($queue ? __('em quero ler e na fila') : __('em quero ler')),
             null,
             $undo->remember($snapshot),
@@ -230,7 +231,7 @@ class ShoppingController extends Controller
         $items->each->delete();
 
         Toast::success(
-            $items->count() === 1 ? __('Item removido') : __(':count itens removidos', ['count' => $items->count()]),
+            $items->count() === 1 ? __('Item removido') : __(':count itens removidos', ['count' => Number::format($items->count())]),
             $items->pluck('title')->implode(', '),
             null,
             $undo->remember($snapshot),

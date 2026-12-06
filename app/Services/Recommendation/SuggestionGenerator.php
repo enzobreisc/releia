@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Services\BookLookup\BookCandidate;
 use App\Services\BookLookup\OpenLibraryAvailability;
 use App\Support\BookIdentity;
+use App\Support\Number;
 
 final class SuggestionGenerator
 {
@@ -189,7 +190,7 @@ final class SuggestionGenerator
 
         return $suggestion->withCandidate(
             $suggestion->candidate,
-            $suggestion->reason.' · '.__(':count páginas', ['count' => $pages]),
+            $suggestion->reason.' · '.__(':count páginas', ['count' => Number::format($pages)]),
         );
     }
 

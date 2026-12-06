@@ -11,6 +11,7 @@ use App\Services\DashboardService;
 use App\Services\ReadingService;
 use App\Services\UndoService;
 use App\Support\DateLabel;
+use App\Support\Number;
 use App\Support\Ordinal;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
@@ -108,7 +109,7 @@ class ReadingController extends Controller
         $next = QueueItem::query()->with('book')->orderBy('position')->first()?->book;
 
         $sub = match (true) {
-            $goal['goal'] !== null && $goal['finished'] === $goal['goal'] && $reading->finished_at?->year === $goal['year'] => __('Meta de :year batida: :finished de :goal', ['year' => $goal['year'], 'finished' => $goal['finished'], 'goal' => $goal['goal']]),
+            $goal['goal'] !== null && $goal['finished'] === $goal['goal'] && $reading->finished_at?->year === $goal['year'] => __('Meta de :year batida: :finished de :goal', ['year' => $goal['year'], 'finished' => Number::format($goal['finished']), 'goal' => Number::format($goal['goal'])]),
             $next !== null => __('próximo da fila: :title', ['title' => $next->title]),
             default => __('a fila está vazia'),
         };
@@ -136,7 +137,7 @@ class ReadingController extends Controller
         $this->readings->abandon($reading, $data['reason'] ?? null, isset($data['rating']) ? (int) $data['rating'] : null);
 
         Toast::success(
-            __('Abandonado na p. :page', ['page' => $reading->current_page]),
+            __('Abandonado na p. :page', ['page' => Number::format($reading->current_page)]),
             $reading->abandon_reason === null ? __('sem motivo') : __('motivo: :reason', ['reason' => $reading->abandon_reason]),
             null,
             $this->undo->remember($snapshot),
@@ -167,7 +168,7 @@ class ReadingController extends Controller
 
         Toast::success(
             __('Desmarcado como lido'),
-            __('a leitura voltou para Lendo na p. :page', ['page' => $reading->current_page]),
+            __('a leitura voltou para Lendo na p. :page', ['page' => Number::format($reading->current_page)]),
             null,
             $this->undo->remember($snapshot),
         );
@@ -245,7 +246,7 @@ class ReadingController extends Controller
 
         match ($reading->status) {
             ReadingStatus::Reading => $before === ReadingStatus::Abandoned
-                ? Toast::success(__('Leitura retomada'), __('continua da p. :page', ['page' => $page]), null, $token)
+                ? Toast::success(__('Leitura retomada'), __('continua da p. :page', ['page' => Number::format($page)]), null, $token)
                 : Toast::success(__('Começou a ler'), ($wasQueued ? __('saiu da fila').' · ' : '').__('início: :date', ['date' => DateLabel::shortDate($reading->started_at ?? Carbon::today())]), null, $token),
             ReadingStatus::WantToRead => Toast::success(
                 __('Movido para Quero ler'),
@@ -256,7 +257,7 @@ class ReadingController extends Controller
                 $token,
             ),
             ReadingStatus::Read => Toast::success(__(':title marcado como lido', ['title' => $book->title]), null, null, $token),
-            ReadingStatus::Abandoned => Toast::success(__('Abandonado na p. :page', ['page' => $page]), null, null, $token),
+            ReadingStatus::Abandoned => Toast::success(__('Abandonado na p. :page', ['page' => Number::format($page)]), null, null, $token),
         };
     }
 
@@ -266,7 +267,7 @@ class ReadingController extends Controller
             return null;
         }
 
-        return __('a p. :page fica guardada; ao voltar, continua dela', ['page' => $page]);
+        return __('a p. :page fica guardada; ao voltar, continua dela', ['page' => Number::format($page)]);
     }
 
     private function rereadToast(Book $book, Reading $reading, string $token): void

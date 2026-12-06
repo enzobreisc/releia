@@ -7,6 +7,7 @@ use App\Models\Book;
 use App\Models\ReadingSession;
 use App\Support\DateLabel;
 use App\Support\Isbn;
+use App\Support\Number;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -109,7 +110,7 @@ class UpdateBookRequest extends FormRequest
                         $hash = ReadingPresenter::session($highest)['hash'];
                         $validator->errors()->add(
                             'pages',
-                            __('O livro não pode ter menos que :pages páginas: a sessão :hash de :date vai até a p. :pages.', ['pages' => $highest->page_to, 'hash' => $hash, 'date' => DateLabel::shortDate($highest->read_on)]),
+                            __('O livro não pode ter menos que :pages páginas: a sessão :hash de :date vai até a p. :pages.', ['pages' => Number::format($highest->page_to), 'hash' => $hash, 'date' => DateLabel::shortDate($highest->read_on)]),
                         );
                         $validator->errors()->add('pages_session', (string) $highest->id);
                     }

@@ -6,6 +6,7 @@ use App\Http\Requests\NoteRequest;
 use App\Models\Note;
 use App\Services\NoteService;
 use App\Services\UndoService;
+use App\Support\Number;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 
@@ -49,6 +50,6 @@ class NoteController extends Controller
 
     private function where(Note $note): string
     {
-        return $note->book->title.($note->page === null ? '' : ' · '.__('p. :page', ['page' => $note->page]));
+        return $note->book->title.($note->page === null ? '' : ' · '.__('p. :page', ['page' => Number::format($note->page)]));
     }
 }

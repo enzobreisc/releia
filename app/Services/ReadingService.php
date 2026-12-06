@@ -7,6 +7,7 @@ use App\Models\Book;
 use App\Models\Reading;
 use App\Models\ReadingSession;
 use App\Support\DateLabel;
+use App\Support\Number;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -296,7 +297,7 @@ class ReadingService
 
         if ($pageTo <= $reading->current_page) {
             throw ValidationException::withMessages([
-                'page_to' => __('Informe uma página depois da pág. :page.', ['page' => $reading->current_page]),
+                'page_to' => __('Informe uma página depois da pág. :page.', ['page' => Number::format($reading->current_page)]),
             ]);
         }
 
@@ -446,7 +447,7 @@ class ReadingService
 
         if ($pages !== null && $pageTo > $pages) {
             throw ValidationException::withMessages([
-                'page_to' => __('O livro tem :pages páginas.', ['pages' => $pages]),
+                'page_to' => __('O livro tem :pages páginas.', ['pages' => Number::format($pages)]),
             ]);
         }
     }

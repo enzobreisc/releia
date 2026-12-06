@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateGoalRequest;
 use App\Services\GoalService;
+use App\Support\Number;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 
@@ -15,7 +16,7 @@ class GoalController extends Controller
 
         $goals->save($yearly, $request->dailyGoal());
 
-        Toast::success(__('Meta salva'), __(':count livros em :year', ['count' => $yearly, 'year' => now()->year]));
+        Toast::success(__('Meta salva'), __(':count livros em :year', ['count' => Number::format($yearly), 'year' => now()->year]));
 
         return back();
     }
