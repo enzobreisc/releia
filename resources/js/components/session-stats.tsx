@@ -86,7 +86,7 @@ export function SessionStats({
                     aside={
                         finishTime !== null && pagesLeft > 0 ? (
                             <>
-                                <span className="text-caption font-bold text-muted">
+                                <span className="section-label">
                                     {t('termina às')}
                                 </span>
                                 <span className="font-mono text-display leading-none font-medium text-link">
@@ -118,9 +118,7 @@ function Stat({
         <div className={cardClass('flex flex-col gap-3.5 px-5.5 py-5')}>
             <div className="flex items-start justify-between gap-3">
                 <div className="flex flex-col gap-1.5">
-                    <dt className="text-caption font-bold text-muted">
-                        {label}
-                    </dt>
+                    <dt className="section-label">{label}</dt>
                     <dd className="font-display text-display font-extrabold">
                         {value}
                     </dd>

@@ -18,7 +18,7 @@ export function FinishPhase({
     onSaved: () => void;
     onCancel: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
     const session = useFinishSessionForm(timer, onSaved);
 
     function resumeReading() {
@@ -38,7 +38,7 @@ export function FinishPhase({
                 value={session.pageInput}
                 pages={book.pages}
                 gainLabel={t('+:count pág. nesta sessão', {
-                    count: session.gained,
+                    count: number(session.gained),
                 })}
                 error={session.pageError}
                 onChange={session.setPageInput}
@@ -47,7 +47,7 @@ export function FinishPhase({
             <div className="mt-auto flex flex-col gap-2">
                 <Button type="submit" size="lg" disabled={session.isProcessing}>
                     {session.isProcessing ? t('Salvando…') : t('Salvar')}
-                    <span className="text-label font-medium opacity-60 in-data-mobile:hidden">
+                    <span className="text-label font-medium opacity-60 in-data-mobile:hidden max-md:hidden">
                         ↵
                     </span>
                 </Button>

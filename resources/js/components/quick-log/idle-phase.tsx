@@ -6,7 +6,7 @@ import type { ReadingSummary } from '@/types';
 import { PageField } from './page-field';
 
 export function IdlePhase({ book }: { book: ReadingSummary }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
     const logPage = useLogPageForm(book);
     const timerStart = useStartTimerForm(book);
 
@@ -22,7 +22,7 @@ export function IdlePhase({ book }: { book: ReadingSummary }) {
                 value={logPage.pageInput}
                 pages={book.pages}
                 gainLabel={t('+:count pág. desde o último registro', {
-                    count: logPage.gained,
+                    count: number(logPage.gained),
                 })}
                 error={logPage.pageError}
                 onChange={logPage.setPageInput}
@@ -31,7 +31,7 @@ export function IdlePhase({ book }: { book: ReadingSummary }) {
             <div className="mt-auto flex flex-col items-stretch gap-2">
                 <Button type="submit" size="lg" disabled={logPage.isProcessing}>
                     {t('Salvar')}
-                    <span className="text-label font-medium opacity-60 in-data-mobile:hidden">
+                    <span className="text-label font-medium opacity-60 in-data-mobile:hidden max-md:hidden">
                         ↵
                     </span>
                 </Button>

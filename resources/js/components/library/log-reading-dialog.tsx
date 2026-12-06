@@ -146,7 +146,7 @@ function LogReadingForm({
                             size="sm"
                             onClick={() => bump(pages)}
                         >
-                            +{pages}
+                            +{number(pages)}
                         </Button>
                     ))}
                     <Button variant="secondary" size="sm" onClick={onFinish}>

@@ -57,7 +57,7 @@ function SessionRow({
     readOnly: boolean;
 }) {
     const [editing, setEditing] = useState(false);
-    const { t, shortDate } = useTranslation();
+    const { t, shortDate, number } = useTranslation();
 
     if (editing) {
         return (
@@ -85,7 +85,7 @@ function SessionRow({
                     page: `${session.page_from} → ${session.page_to}`,
                 })}
             </span>
-            <span className="text-link">+{session.pages}</span>
+            <span className="text-link">+{number(session.pages)}</span>
             <span className="text-muted">
                 {session.minutes === null
                     ? '—'
@@ -120,7 +120,7 @@ function EditSession({
     session: ReadingSession;
     onDone: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
     const form = useForm({
         read_on: session.read_on,
         page_to: String(session.page_to),
@@ -153,7 +153,7 @@ function EditSession({
             </div>
             <Field
                 label={t('Página final (começa na :page)', {
-                    page: session.page_from,
+                    page: number(session.page_from),
                 })}
                 error={form.errors.page_to}
                 className="flex-[1_1_120px]"

@@ -30,7 +30,7 @@ export function ReadingHero({
             </Link>
             <div className="flex min-w-0 flex-col gap-2.5">
                 <SectionTitle>{t('lendo agora')}</SectionTitle>
-                <h2 className="font-display text-title font-bold md:text-display">
+                <h2 className="font-display text-display font-bold md:text-hero">
                     {item.title}
                 </h2>
                 <p className="text-body font-medium text-secondary">

@@ -23,7 +23,7 @@ export function ReadingPanel({
     previous: ReadingHistory | null;
     onEditDates: () => void;
 }) {
-    const { t, plural, shortDate, ordinal } = useTranslation();
+    const { t, plural, shortDate, ordinal, number } = useTranslation();
     const finishesOn =
         progress.days_left === null
             ? null
@@ -40,7 +40,7 @@ export function ReadingPanel({
                 </SectionTitle>
                 {progress.percent !== null && (
                     <span className="font-mono text-caption text-link">
-                        {progress.percent}%
+                        {number(progress.percent)}%
                     </span>
                 )}
             </div>
@@ -56,7 +56,7 @@ export function ReadingPanel({
                 {progress.pace !== null && (
                     <span>
                         {t(':pages págs/dia', {
-                            pages: Math.round(progress.pace),
+                            pages: number(Math.round(progress.pace)),
                         })}
                     </span>
                 )}

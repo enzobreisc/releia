@@ -104,7 +104,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                         (collapsed ? (
                             <div className="mx-2 my-2.5 h-px bg-border" />
                         ) : (
-                            <span className="px-3 pt-4.5 pb-1.5 text-caption font-bold text-faint">
+                            <span className="px-3 pt-4.5 pb-1.5 section-label">
                                 {t(group.title)}
                             </span>
                         ))}
@@ -147,7 +147,7 @@ function SidebarLink({
     collapsed: boolean;
     count?: number;
 }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
 
     return (
         <Link
@@ -156,7 +156,7 @@ function SidebarLink({
             aria-current={active ? 'page' : undefined}
             title={t(item.title)}
             className={cn(
-                'group flex h-10.5 items-center gap-3 rounded-sm text-sm',
+                'group flex h-10.5 items-center gap-3 rounded-sm text-body',
                 collapsed ? 'justify-center' : 'px-3',
                 active
                     ? 'bg-active font-bold text-white'
@@ -177,7 +177,7 @@ function SidebarLink({
                         active ? 'text-muted' : 'text-faint',
                     )}
                 >
-                    {count}
+                    {number(count)}
                 </span>
             )}
         </Link>
@@ -185,5 +185,7 @@ function SidebarLink({
 }
 
 export function Kbd({ children }: { children: string }) {
-    return <kbd className="text-label text-muted">{children}</kbd>;
+    return (
+        <kbd className="text-label text-muted max-md:hidden">{children}</kbd>
+    );
 }

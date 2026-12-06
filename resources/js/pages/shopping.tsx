@@ -34,7 +34,7 @@ export default function Shopping({
     queue_on_buy,
     matches,
 }: ShoppingProps) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
     // With a search in progress (?match=), the form comes back open.
     const [isAdding, setIsAdding] = useState(matches !== undefined);
     const selection = useSelection();
@@ -83,7 +83,7 @@ export default function Shopping({
             {buyNow.length > 0 && (
                 <ShoppingGroup
                     title={t('Para comprar agora · :count', {
-                        count: buyNow.length,
+                        count: number(buyNow.length),
                     })}
                     subtotalCents={sumPrices(buyNow)}
                     items={buyNow}
@@ -104,7 +104,7 @@ export default function Shopping({
             {wishlist.length > 0 && (
                 <ShoppingGroup
                     title={t('Lista de desejos · :count', {
-                        count: wishlist.length,
+                        count: number(wishlist.length),
                     })}
                     subtotalCents={sumPrices(wishlist)}
                     items={wishlist}

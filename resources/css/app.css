@@ -64,6 +64,9 @@
     --text-hero: 56px;
     --text-hero--line-height: 1;
     --text-hero--letter-spacing: -0.03em;
+    --text-numeral: clamp(6rem, 9.7vw, 8.25rem);
+    --text-numeral--line-height: 1;
+    --text-numeral--letter-spacing: -0.05em;
 
     --radius-xs: 6px;
     --radius-cover: 6px;

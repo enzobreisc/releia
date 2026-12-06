@@ -76,8 +76,8 @@ export function AmazonCoverField({
     }
 
     return (
-        <div className="flex flex-col gap-1.5 text-caption font-bold text-muted">
-            <label htmlFor="amazon-cover-link">
+        <div className="flex flex-col gap-1.5">
+            <label htmlFor="amazon-cover-link" className="section-label">
                 {t('Capa pelo link da Amazon')}
             </label>
             <div className="flex gap-2">
@@ -99,7 +99,7 @@ export function AmazonCoverField({
                     disabled={loading}
                     onClick={() => void search()}
                 >
-                    {loading ? t('buscando…') : t('buscar capa')}
+                    {loading ? t('Buscando…') : t('Buscar capa')}
                 </Button>
             </div>
             {message && (

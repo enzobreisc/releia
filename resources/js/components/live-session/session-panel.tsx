@@ -39,7 +39,7 @@ export function SessionPanel({
 
             <div
                 role="timer"
-                className="text-[clamp(5rem,9.7vw,8.25rem)] leading-[0.85] font-extrabold tracking-[-0.05em] tabular-nums"
+                className="text-numeral leading-[0.85] font-extrabold tracking-[-0.05em] tabular-nums"
             >
                 {formatStopwatch(seconds)}
             </div>

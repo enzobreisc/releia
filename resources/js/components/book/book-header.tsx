@@ -37,7 +37,7 @@ export function BookHeader({
     onEdit: () => void;
     onEditDates: () => void;
 }) {
-    const { t, monthYear, ordinal } = useTranslation();
+    const { t, monthYear, ordinal, number: formatNumber } = useTranslation();
     const number = current?.number ?? FIRST_READING_NUMBER;
 
     return (
@@ -58,7 +58,9 @@ export function BookHeader({
                                 ? monthYear(previous.finished_at)
                                 : '—',
                         })}
-                        {previous.rating ? `, ★${previous.rating}` : ''}
+                        {previous.rating
+                            ? `, ★${formatNumber(previous.rating)}`
+                            : ''}
                     </Chip>
                 )}
                 <div className="flex flex-col gap-2.5">

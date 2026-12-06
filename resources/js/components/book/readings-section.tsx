@@ -57,7 +57,7 @@ export function ReadingsSection({
 }
 
 function Comparison({ readings }: { readings: ReadingHistory[] }) {
-    const { t, plural, monthYear, ordinal } = useTranslation();
+    const { t, plural, monthYear, ordinal, number } = useTranslation();
     const rows: {
         label: TranslationKey;
         value: (item: ReadingHistory) => string;
@@ -72,7 +72,7 @@ function Comparison({ readings }: { readings: ReadingHistory[] }) {
             value: (item) =>
                 item.pages_per_day
                     ? t(':pages págs/dia', {
-                          pages: Math.round(item.pages_per_day),
+                          pages: number(Math.round(item.pages_per_day)),
                       })
                     : '—',
         },

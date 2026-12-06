@@ -20,9 +20,7 @@ export function Field({
 }) {
     return (
         <label className={cn('flex min-w-0 flex-col gap-2', className)}>
-            <span className="text-caption font-semibold text-secondary">
-                {label}
-            </span>
+            <span className="section-label">{label}</span>
             {children}
             {hint && <span className="text-caption text-muted">{hint}</span>}
             {error && (
@@ -77,9 +75,9 @@ const buttonVariants: Record<ButtonVariant, string> = {
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-    sm: 'h-8 px-3.5 text-[13px]',
-    md: 'h-10 px-4.5 text-sm',
-    lg: 'h-12 px-6 text-[15px]',
+    sm: 'h-8 px-3.5 text-caption',
+    md: 'h-10 px-4.5 text-body',
+    lg: 'h-12 px-6 text-body',
 };
 
 /** Button classes, also used on links styled as buttons. */
@@ -147,7 +145,7 @@ export function IconButton({
             aria-label={label}
             title={label}
             className={cn(
-                'inline-flex shrink-0 items-center justify-center rounded-full text-sm disabled:opacity-40',
+                'inline-flex shrink-0 items-center justify-center rounded-full text-body disabled:opacity-40',
                 iconButtonSizes[size],
                 iconButtonVariants[variant],
                 className,
@@ -168,7 +166,7 @@ const chipTones: Record<ChipTone, string> = {
 
 export function chipClass(tone: ChipTone = 'neutral', className?: string) {
     return cn(
-        'inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap',
+        'inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-caption font-semibold whitespace-nowrap',
         chipTones[tone],
         className,
     );

@@ -36,7 +36,7 @@ export function LiveSessionPill({ session }: { session: HomeLiveSession }) {
             </span>
             <span className="hidden max-w-48 truncate text-caption font-bold text-secondary sm:block">
                 {session.title}{' '}
-                <span className="font-mono font-normal text-muted">
+                <span className="font-normal text-muted">
                     {t('p. :page', { page })}
                 </span>
             </span>

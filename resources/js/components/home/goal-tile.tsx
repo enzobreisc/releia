@@ -22,8 +22,8 @@ export function GoalTile({
                     goal.goal === null
                         ? number(goal.finished)
                         : t(':finished de :goal', {
-                              finished: goal.finished,
-                              goal: goal.goal,
+                              finished: number(goal.finished),
+                              goal: number(goal.goal),
                           })
                 }
                 caption={

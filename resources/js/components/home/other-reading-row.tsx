@@ -12,7 +12,7 @@ export function OtherReadingRow({ item }: { item: HomeReading }) {
         item.pages === null
             ? t('pág. :page', { page: item.current_page })
             : t('pág. :page de :pages', {
-                  page: item.current_page,
+                  page: number(item.current_page),
                   pages: number(item.pages),
               });
 
@@ -39,7 +39,7 @@ export function OtherReadingRow({ item }: { item: HomeReading }) {
                         {[
                             item.authors,
                             progress,
-                            item.percent !== null && `${item.percent}%`,
+                            item.percent !== null && `${number(item.percent)}%`,
                         ]
                             .filter(Boolean)
                             .join(' · ')}

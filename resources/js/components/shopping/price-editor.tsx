@@ -86,7 +86,7 @@ export function PriceEditor({
             {item.price_checked_on && (
                 <span
                     className={cn(
-                        'flex items-center gap-1 font-mono text-label',
+                        'flex items-center gap-1 text-label',
                         item.price_stale ? 'text-warn' : 'text-muted',
                     )}
                 >

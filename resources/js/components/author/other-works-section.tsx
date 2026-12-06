@@ -10,7 +10,7 @@ export function OtherWorksSection({
     authorId: number;
     name: string;
 }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
     const { works, hasFailed } = useAuthorWorks(authorId);
 
     return (
@@ -19,7 +19,7 @@ export function OtherWorksSection({
                 <SectionTitle>
                     {works?.verified && works.items.length > 0
                         ? t('Ainda não lidos · :count', {
-                              count: works.items.length,
+                              count: number(works.items.length),
                           })
                         : t('Ainda não lidos')}
                 </SectionTitle>

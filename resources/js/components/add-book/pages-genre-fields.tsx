@@ -1,7 +1,6 @@
 import { GenreSelect } from '@/components/genre-select';
 import { Field, Input } from '@/components/form';
 import type { BookFormHandle } from '@/components/add-book/book-form';
-import { FIELD_LABEL_CLASS } from '@/components/add-book/field-label';
 import { useTranslation } from '@/hooks/use-translation';
 
 type PagesGenreFieldsProps = {
@@ -30,7 +29,7 @@ export function PagesGenreFields({ form, genres }: PagesGenreFieldsProps) {
                 />
             </Field>
             <div className="flex flex-[2_1_0] flex-col gap-2">
-                <span className={FIELD_LABEL_CLASS}>{t('Gênero')}</span>
+                <span className="section-label">{t('Gênero')}</span>
                 <GenreSelect
                     value={form.data.genre}
                     onChange={(value) => form.setData('genre', value)}

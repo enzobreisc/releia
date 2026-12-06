@@ -48,7 +48,7 @@ export function YearShelf({
                 <span className="text-caption text-muted">
                     {plural(section.books.length, 'livro', 'livros')}
                 </span>
-                <span className="ml-auto font-mono text-caption text-muted tabular-nums">
+                <span className="ml-auto text-caption text-muted tabular-nums">
                     {t(':pages pág.', { pages: number(section.pages) })}
                 </span>
             </header>

@@ -12,7 +12,7 @@ function SummaryStat({
 }) {
     return (
         <div>
-            <dt className="text-caption font-bold text-muted">{label}</dt>
+            <dt className="section-label">{label}</dt>
             <dd className="mt-0.5 font-display text-heading font-extrabold tabular-nums">
                 {children}
             </dd>
@@ -32,7 +32,10 @@ export function AuthorSummaryStats({
     return (
         <dl className="flex flex-wrap gap-x-12 gap-y-4">
             <SummaryStat label={t('livros lidos')}>
-                {t(':read de :owned', { read: summary.read, owned })}
+                {t(':read de :owned', {
+                    read: number(summary.read),
+                    owned: number(owned),
+                })}
             </SummaryStat>
             <SummaryStat label={t('nota média')}>
                 {summary.average_rating === null

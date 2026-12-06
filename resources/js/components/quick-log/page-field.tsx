@@ -30,7 +30,7 @@ export function PageField({
 
     return (
         <div className="flex flex-col items-center gap-2">
-            <label className="flex flex-col items-center gap-1 text-caption font-bold text-muted in-data-mobile:text-body">
+            <label className="flex flex-col items-center gap-1 section-label">
                 {label}
                 <input
                     name={name}
@@ -42,7 +42,7 @@ export function PageField({
                     onFocus={(event) => event.target.select()}
                     className={cn(
                         pageInputClass,
-                        'font-mono text-hero text-text in-data-mobile:text-8xl',
+                        'font-mono text-hero text-text in-data-mobile:text-numeral',
                     )}
                 />
             </label>

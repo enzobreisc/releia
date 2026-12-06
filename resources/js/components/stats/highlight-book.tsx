@@ -29,9 +29,7 @@ export function HighlightBook({
                 className="w-10"
             />
             <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-caption font-bold text-muted first-letter:uppercase">
-                    {label}
-                </span>
+                <span className="section-label">{label}</span>
                 <span className="text-body font-extrabold">
                     {reading.title}
                 </span>

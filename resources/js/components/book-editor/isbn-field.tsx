@@ -33,8 +33,10 @@ export function IsbnField({
 
     return (
         <>
-            <div className="flex flex-col gap-1.5 text-caption text-muted">
-                <label htmlFor="book-editor-isbn">ISBN</label>
+            <div className="flex flex-col gap-1.5">
+                <label htmlFor="book-editor-isbn" className="section-label">
+                    ISBN
+                </label>
                 <span className="flex gap-1.5">
                     <Input
                         id="book-editor-isbn"

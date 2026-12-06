@@ -129,7 +129,7 @@ export function FinishDialog({
                 />
             </div>
 
-            <label className="flex flex-col gap-1.5 text-caption text-muted">
+            <label className="flex flex-col gap-1.5 section-label">
                 {t('Em uma linha (opcional)')}
                 <Input
                     value={form.data.line}

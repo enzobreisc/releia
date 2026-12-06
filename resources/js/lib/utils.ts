@@ -10,6 +10,7 @@ const TYPOGRAPHY_SIZES = [
     'heading',
     'display',
     'hero',
+    'numeral',
 ];
 const CUSTOM_ROUNDED_SIZES = ['xs', 'cover'];
 const SECTION_LABEL_CLASS = 'section-label';

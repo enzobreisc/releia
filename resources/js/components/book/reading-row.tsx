@@ -44,7 +44,7 @@ export function ReadingRow({
                     />
                     {reading.status_label}
                 </span>
-                <span className="font-mono text-caption text-muted">
+                <span className="text-caption text-muted">
                     {readingDetail(reading, pages, { t, plural, shortDate })}
                 </span>
                 <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption font-semibold">

@@ -112,7 +112,6 @@
     "ainda não começou": "not started yet",
     "alteração": "change",
     "alterações": "changes",
-    "alterações não salvas · ⌘S salva": "unsaved changes · ⌘S saves",
     "Ano": "Year",
     "ano": "year",
     "Ano anterior": "Previous year",
@@ -174,7 +173,7 @@
     "Buscar": "Search",
     "Buscar por título, autor ou ISBN": "Search by title, author or ISBN",
     "Buscar autor": "Search author",
-    "buscar capa": "fetch cover",
+    "Buscar capa": "Fetch cover",
     "Buscar na lista": "Search the list",
     "Buscar os dados de novo por este ISBN": "Look up the data again by this ISBN",
     "Buscar por título ou autor": "Search by title or author",
@@ -438,7 +437,6 @@
     "Manual": "Manual",
     "Mapa de calor de dias lidos": "Heat map of reading days",
     "Marcar todas": "Select all",
-    "markdown · ⌘S salva": "markdown · ⌘S saves",
     "Menor preço": "Lowest price",
     "menor preço na Estante Virtual (inclui usados)": "lowest price on Estante Virtual (includes used)",
     "mesmo autor que :titles": "same author as :titles",
@@ -1073,5 +1071,8 @@
     "começou na pág. :page": "started on page :page",
     "Cada quadrado é um minuto lido. Faltam :count para :total min.": "Each square is one minute read. :count to go for :total min.",
     "Cada quadrado é um minuto lido. Falta 1 para :total min.": "Each square is one minute read. 1 to go for :total min.",
-    "Cada quadrado é um minuto lido. Você já passou de :total min.": "Each square is one minute read. You are past :total min."
+    "Cada quadrado é um minuto lido. Você já passou de :total min.": "Each square is one minute read. You are past :total min.",
+    "alterações não salvas": "unsaved changes",
+    "markdown": "markdown",
+    "⌘S salva": "⌘S saves"
 }

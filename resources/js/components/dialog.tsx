@@ -111,7 +111,7 @@ export function DialogCancelButton({
 
 export function DialogList({ items }: { items: string[] }) {
     return (
-        <ul className="flex flex-col gap-1 rounded-sm bg-bg px-3.5 py-3 font-mono text-caption text-secondary inset-ring inset-ring-border">
+        <ul className="flex flex-col gap-1 rounded-sm bg-bg px-3.5 py-3 text-caption text-secondary inset-ring inset-ring-border">
             {items.map((item) => (
                 <li key={item}>{item}</li>
             ))}

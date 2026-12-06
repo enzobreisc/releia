@@ -11,7 +11,7 @@ export function GroupChip({
     selected: boolean;
     onToggle: () => void;
 }) {
-    const { translateText } = useTranslation();
+    const { translateText, number } = useTranslation();
 
     return (
         <button
@@ -25,7 +25,7 @@ export function GroupChip({
         >
             {translateText(group.label)}
             <span className="font-mono text-label font-normal opacity-75">
-                {group.count}
+                {number(group.count)}
             </span>
         </button>
     );

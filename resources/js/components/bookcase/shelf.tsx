@@ -80,7 +80,7 @@ export function Shelf({
                         <h2 className="truncate font-display text-title font-bold">
                             {translateText(section.name)}
                         </h2>
-                        <span className="shrink-0 font-mono text-caption text-muted">
+                        <span className="shrink-0 text-caption text-muted">
                             {plural(section.books.length, 'livro', 'livros')}
                         </span>
                     </div>

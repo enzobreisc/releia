@@ -65,7 +65,7 @@ export function AddItemFields({
                 />
             </Field>
             <fieldset className="flex min-w-0 flex-col gap-2 sm:col-span-2">
-                <legend className="pb-1.5 text-caption font-bold text-muted">
+                <legend className="pb-1.5 section-label">
                     {t('Onde comprar')}
                 </legend>
                 <Segmented

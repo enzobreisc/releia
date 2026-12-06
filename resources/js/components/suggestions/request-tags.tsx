@@ -5,8 +5,8 @@ import type { RequestFilters } from '@/types';
 type Tag = { key: string; label: string };
 
 export function RequestTags({ filters }: { filters: RequestFilters }) {
-    const { t } = useTranslation();
-    const tags = tagsOf(filters, t);
+    const { t, number } = useTranslation();
+    const tags = tagsOf(filters, { t, number });
 
     return (
         <div className="flex flex-wrap items-center gap-2">
@@ -24,7 +24,7 @@ export function RequestTags({ filters }: { filters: RequestFilters }) {
 
 function tagsOf(
     filters: RequestFilters,
-    t: ReturnType<typeof useTranslation>['t'],
+    { t, number }: Pick<ReturnType<typeof useTranslation>, 't' | 'number'>,
 ): Tag[] {
     const authorTags = filters.authors.map((name) => ({
         key: `author-${name}`,
@@ -45,7 +45,7 @@ function tagsOf(
                   {
                       key: 'max-pages',
                       label: t('Até :count páginas', {
-                          count: filters.maxPages,
+                          count: number(filters.maxPages),
                       }),
                   },
               ];

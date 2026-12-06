@@ -86,7 +86,7 @@ export function LibraryControls({
                     placeholder={t('Buscar por título, autor ou ISBN')}
                     className="pr-14"
                 />
-                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 max-md:hidden">
+                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2">
                     <Kbd>⌘F</Kbd>
                 </span>
             </div>

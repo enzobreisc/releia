@@ -68,7 +68,7 @@ export default function Authors({
                     { count: authorsWithReadBooks },
                 )}`}
                 actions={
-                    <label className="flex flex-col gap-1.5 text-caption font-bold text-muted sm:w-75">
+                    <label className="flex flex-col gap-1.5 section-label sm:w-75">
                         {t('Buscar autor')}
                         <Input
                             type="search"

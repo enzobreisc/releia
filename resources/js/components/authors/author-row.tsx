@@ -11,7 +11,7 @@ export const AUTHOR_ROW_GRID =
     'md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(4.5rem,0.6fr)_minmax(5rem,0.6fr)_minmax(0,1.4fr)] md:gap-4';
 
 export function AuthorRow({ author }: { author: AuthorIndexEntry }) {
-    const { t, decimal } = useTranslation();
+    const { t, decimal, number } = useTranslation();
 
     return (
         <Link
@@ -24,8 +24,8 @@ export function AuthorRow({ author }: { author: AuthorIndexEntry }) {
             <AuthorCovers books={author.books} owned={author.owned} />
             <span className="text-body font-extrabold tabular-nums">
                 {t(':read de :owned', {
-                    read: author.read,
-                    owned: author.owned,
+                    read: number(author.read),
+                    owned: number(author.owned),
                 })}
             </span>
             <span className="text-body font-extrabold tabular-nums">

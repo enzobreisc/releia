@@ -17,7 +17,7 @@ function statusDetail(
 ): string | null {
     switch (book.status) {
         case 'reading':
-            return book.percent === null ? null : `${book.percent}%`;
+            return book.percent === null ? null : `${number(book.percent)}%`;
         case 'want_to_read':
             return book.pages === null
                 ? null
@@ -43,7 +43,7 @@ export function LibraryCard({
     onLogReading: (bookId: number) => void;
 }) {
     const translation = useTranslation();
-    const { t, ordinal } = translation;
+    const { t, ordinal, number } = translation;
     const status = isStatus(book.status) ? book.status : null;
     const detail = statusDetail(book, translation);
     const isReading = status === 'reading';
@@ -59,7 +59,7 @@ export function LibraryCard({
                 />
                 {rereadCount > 1 && (
                     <span className="absolute top-2 left-2 rounded-full bg-bg/85 px-2 py-0.75 font-mono text-label text-text">
-                        ↻ {rereadCount}
+                        ↻ {number(rereadCount)}
                     </span>
                 )}
                 {book.queue_position !== null && (

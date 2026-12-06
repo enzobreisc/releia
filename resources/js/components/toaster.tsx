@@ -162,7 +162,7 @@ function ToastItem({
                 <span
                     aria-hidden="true"
                     className={cn(
-                        'mt-px flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+                        'mt-px flex size-5 shrink-0 items-center justify-center rounded-full text-label font-bold',
                         error
                             ? 'bg-danger-fill/30 text-danger'
                             : 'bg-heat-1 text-link',

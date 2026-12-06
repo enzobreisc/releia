@@ -40,9 +40,5 @@ export function SectionTitle({ children }: { children: string }) {
 }
 
 export function DisplayTitle({ children }: { children: ReactNode }) {
-    return (
-        <h1 className="font-display text-hero font-bold max-md:text-display">
-            {children}
-        </h1>
-    );
+    return <h1 className="font-display text-display font-bold">{children}</h1>;
 }

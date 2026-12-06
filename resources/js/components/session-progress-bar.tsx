@@ -9,7 +9,7 @@ export function SessionProgressBar({
     page: number;
     pages: number;
 }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
     const percent = Math.round((page / pages) * 100);
 
     return (
@@ -18,7 +18,12 @@ export function SessionProgressBar({
                 role="img"
                 aria-label={t(
                     'Página :page de :pages. Nesta sessão: páginas :from a :to.',
-                    { page, pages, from: startPage, to: page },
+                    {
+                        page: number(page),
+                        pages: number(pages),
+                        from: number(startPage),
+                        to: number(page),
+                    },
                 )}
                 className="flex h-2.5 gap-0.5 overflow-hidden rounded-full"
             >
@@ -36,7 +41,9 @@ export function SessionProgressBar({
                 />
             </div>
             <div className="flex justify-between text-caption text-muted">
-                <span>{t('começou na p. :page', { page: startPage })}</span>
+                <span>
+                    {t('começou na p. :page', { page: number(startPage) })}
+                </span>
                 <span className="text-text">
                     {t('p. :page de :pages · :percent%', {
                         page,

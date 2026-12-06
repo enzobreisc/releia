@@ -45,7 +45,7 @@ export function RequestStatus({
     isFieldDisabled: boolean;
     actions: StatusActions;
 }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
 
     return (
         <div role="status" className="flex flex-col">
@@ -54,7 +54,7 @@ export function RequestStatus({
                     {t(
                         notice.count === 1 ? FEW_RESULTS_ONE : FEW_RESULTS_MANY,
                         {
-                            count: notice.count,
+                            count: number(notice.count),
                         },
                     )}
                 </p>

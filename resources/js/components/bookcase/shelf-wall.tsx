@@ -77,7 +77,7 @@ export function ShelfWall({
             ))}
             {rows.length === 0 && (
                 <p
-                    className="flex items-center justify-center pb-3.5 font-mono text-caption text-faint"
+                    className="flex items-center justify-center pb-3.5 text-caption text-faint"
                     style={{ minHeight: EMPTY_ROW_HEIGHT }}
                 >
                     {emptyLabel}

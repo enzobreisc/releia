@@ -53,10 +53,7 @@ export function ReviewForm({
 
     return (
         <form onSubmit={save} className="flex flex-col gap-3">
-            <label
-                htmlFor="review"
-                className="text-caption font-bold text-muted"
-            >
+            <label htmlFor="review" className="section-label">
                 {t('Resenha da :ordinal leitura · cada leitura tem a sua', {
                     ordinal: label,
                 })}
@@ -78,9 +75,8 @@ export function ReviewForm({
                         form.isDirty ? 'text-warn' : 'text-muted',
                     )}
                 >
-                    {form.isDirty
-                        ? t('alterações não salvas · ⌘S salva')
-                        : t('markdown · ⌘S salva')}
+                    {form.isDirty ? t('alterações não salvas') : t('markdown')}
+                    <span className="max-md:hidden"> · {t('⌘S salva')}</span>
                 </span>
                 <div className="flex items-center gap-2">
                     <Button variant="secondary" size="sm" onClick={onCancel}>

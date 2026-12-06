@@ -41,7 +41,7 @@ export function YearReadingRow({
                 <ReadingPeriod reading={reading} />
             </span>
             <span className="col-start-2 flex items-center gap-4 md:contents">
-                <span className="font-mono text-caption whitespace-nowrap text-muted">
+                <span className="text-caption whitespace-nowrap text-muted">
                     {plural(readingDays(reading, today), 'dia', 'dias')}
                 </span>
                 <span className="text-caption font-bold whitespace-nowrap text-muted md:text-right">

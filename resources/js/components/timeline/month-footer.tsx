@@ -4,7 +4,7 @@ import type { MonthSummary } from '@/lib/timeline';
 function FooterStat({ label, children }: { label: string; children: string }) {
     return (
         <div>
-            <dt className="mb-2 text-label font-bold text-muted">{label}</dt>
+            <dt className="mb-2 section-label">{label}</dt>
             <dd className="font-display text-title font-extrabold tabular-nums">
                 {children}
             </dd>

@@ -13,7 +13,10 @@ export function BookDetails({
     const { t, number, translateText } = useTranslation();
     const seriesName =
         book.series &&
-        [book.series, book.series_position && `#${book.series_position}`]
+        [
+            book.series,
+            book.series_position && `#${number(book.series_position, 2)}`,
+        ]
             .filter(Boolean)
             .join(' ');
     const rows = [
@@ -30,9 +33,7 @@ export function BookDetails({
             <dl className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-6 gap-y-4">
                 {rows.map((row) => (
                     <div key={row.label} className="flex flex-col gap-1">
-                        <dt className="text-label font-bold text-muted">
-                            {row.label}
-                        </dt>
+                        <dt className="section-label">{row.label}</dt>
                         <dd className="text-body font-semibold text-text">
                             {row.value}
                         </dd>

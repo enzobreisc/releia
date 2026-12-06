@@ -15,7 +15,7 @@ export function FinishStats({
     const { t, plural, ordinal } = useTranslation();
 
     return (
-        <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-sm bg-bg px-3 py-2.5 font-mono text-caption text-nav">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-sm bg-bg px-3 py-2.5 text-caption text-nav">
             {days !== null && <span>{plural(days, 'dia', 'dias')}</span>}
             <span>{plural(reading.sessions_count, 'sessão', 'sessões')}</span>
             {pace !== null && (

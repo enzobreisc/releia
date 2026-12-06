@@ -59,7 +59,7 @@ export function ResultRow({
                         </span>
                     )}
                 </div>
-                <span className="font-mono text-caption text-muted max-md:order-last">
+                <span className="text-caption text-muted max-md:order-last">
                     {edition}
                 </span>
                 <div className="flex gap-2 max-md:w-full max-md:justify-end">

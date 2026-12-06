@@ -73,7 +73,7 @@ export function GroupingStep({
                                     {t(DESCRIPTIONS[option.value])}
                                 </span>
                             </span>
-                            <span className="shrink-0 font-mono text-label text-muted">
+                            <span className="shrink-0 text-label text-muted">
                                 {plural(
                                     option.groups.length,
                                     'grupo',

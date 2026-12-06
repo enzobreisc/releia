@@ -29,7 +29,7 @@ export function YearMonthSection({
                 >
                     {capitalize(longMonthName(yearMonth.month))}
                 </button>
-                <span className="font-mono text-caption text-muted">
+                <span className="text-caption text-muted">
                     {plural(readings.length, 'livro', 'livros')}
                     {pages !== null &&
                         ` · ${t(':pages págs', { pages: number(pages) })}`}

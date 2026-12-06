@@ -7,7 +7,7 @@ import type { ShoppingEntry } from '@/types/queue';
 
 /** Bought items, collapsed by default so the list shows only what is left to buy. */
 export function BoughtSection({ items }: { items: ShoppingEntry[] }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
 
     return (
         <details className="group flex flex-col">
@@ -15,7 +15,7 @@ export function BoughtSection({ items }: { items: ShoppingEntry[] }) {
                 <span className="transition group-open:rotate-90">▸</span>
                 {t('Comprados')}
                 <span className="font-mono text-label font-normal text-faint">
-                    {items.length}
+                    {number(items.length)}
                 </span>
             </summary>
             <ul className={cardClass('mt-3 flex flex-col')}>
@@ -45,7 +45,7 @@ function BoughtRow({ item }: { item: ShoppingEntry }) {
                     {item.queued && <Chip tone="accent">{t('na fila')}</Chip>}
                 </span>
                 {item.bought_on && (
-                    <span className="font-mono text-label text-muted">
+                    <span className="text-label text-muted">
                         {t('comprado em :date', {
                             date: shortDate(item.bought_on),
                         })}

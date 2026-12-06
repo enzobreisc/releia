@@ -20,7 +20,7 @@ export function RunningPhase({
     book: ReadingSummary;
     onStop: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
     const seconds = useElapsed(timer);
     const minutes = Math.floor(seconds / SECONDS_PER_MINUTE);
     const remaining = MINUTE_SQUARES - minutes;
@@ -65,7 +65,7 @@ export function RunningPhase({
                     </span>
                     <span className="text-caption text-muted in-data-mobile:text-body">
                         {t('começou na pág. :page', {
-                            page: timer.start_page,
+                            page: number(timer.start_page),
                         })}
                     </span>
                 </div>
@@ -80,7 +80,7 @@ export function RunningPhase({
                 <div
                     role="timer"
                     className={cn(
-                        'font-display text-hero font-extrabold tabular-nums in-data-mobile:text-8xl',
+                        'font-display text-hero font-extrabold tabular-nums in-data-mobile:text-numeral',
                         timer.paused && 'text-warn',
                     )}
                 >

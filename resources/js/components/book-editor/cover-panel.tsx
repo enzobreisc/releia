@@ -20,9 +20,7 @@ export function CoverPanel({ form }: { form: EditorForm }) {
 
     return (
         <div className="flex flex-col gap-2 rounded-md bg-bg p-3.5 inset-ring inset-ring-border">
-            <span className="text-label font-bold text-muted first-letter:uppercase">
-                {t('nova capa')}
-            </span>
+            <span className="section-label">{t('nova capa')}</span>
             <div
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={onDrop}

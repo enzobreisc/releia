@@ -34,7 +34,7 @@ export function SidebarReadingCard({
                         className={cn('size-3 rounded-[2px]', heatClass(level))}
                     />
                 ))}
-                <span className="ml-1.5 font-mono text-label text-muted">
+                <span className="ml-1.5 text-label text-muted">
                     {plural(reading.streak, 'dia', 'dias')}
                 </span>
             </div>

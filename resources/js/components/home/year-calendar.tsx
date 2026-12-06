@@ -24,7 +24,7 @@ export function YearCalendar({
                 <h2 className="font-display text-title font-semibold">
                     {t('Dias lidos em :year', { year })}
                 </h2>
-                <span className="font-mono text-caption text-muted">
+                <span className="text-caption text-muted">
                     {plural(summary.reading_days, 'dia', 'dias')} ·{' '}
                     {t(':pages pág.', { pages: number(summary.pages) })}
                 </span>

@@ -14,7 +14,7 @@ export function CorrectDialog({
     reading: ReadingHistory;
     onClose: () => void;
 }) {
-    const { t, shortDate } = useTranslation();
+    const { t, shortDate, number } = useTranslation();
     const year = reading.finished_at?.slice(0, 4);
 
     return (
@@ -43,7 +43,7 @@ export function CorrectDialog({
         >
             <p className="text-body text-secondary">
                 {t('A leitura volta para Lendo, na p. :page. Isto apaga:', {
-                    page: reading.current_page,
+                    page: number(reading.current_page),
                 })}
             </p>
             <DialogList

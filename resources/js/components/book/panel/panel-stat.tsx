@@ -18,9 +18,7 @@ export function PanelStat({
 }) {
     return (
         <div className="flex flex-col gap-1">
-            <dt className="text-label font-bold text-muted first-letter:uppercase">
-                {label}
-            </dt>
+            <dt className="section-label">{label}</dt>
             <dd className="font-display text-heading font-extrabold">
                 {children}
             </dd>

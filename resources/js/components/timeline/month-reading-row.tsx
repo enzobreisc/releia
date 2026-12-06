@@ -39,7 +39,7 @@ export function MonthReadingRow({
                     <span className="truncate text-caption font-semibold text-secondary">
                         {reading.authors}
                     </span>
-                    <span className="font-mono text-caption text-muted">
+                    <span className="text-caption text-muted">
                         {t(':pages págs em :month', {
                             pages: number(row.pages),
                             month: monthName,

@@ -19,7 +19,7 @@ export function BookPicker({
     todayPages: number;
     onSelect: (bookId: number) => void;
 }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
 
     function choose(value: string) {
         if (!value.startsWith(START_PREFIX)) {
@@ -36,13 +36,13 @@ export function BookPicker({
     const progress =
         selected.pages === null
             ? t('pág. :page · hoje :today pág.', {
-                  page: selected.current_page,
-                  today: todayPages,
+                  page: number(selected.current_page),
+                  today: number(todayPages),
               })
             : t('pág. :page de :pages · hoje :today pág.', {
-                  page: selected.current_page,
-                  pages: selected.pages,
-                  today: todayPages,
+                  page: number(selected.current_page),
+                  pages: number(selected.pages),
+                  today: number(todayPages),
               });
 
     return (

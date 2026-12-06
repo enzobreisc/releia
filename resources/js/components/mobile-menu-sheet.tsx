@@ -75,7 +75,7 @@ function MenuLink({
     count?: number;
     onNavigate: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
 
     return (
         <Link
@@ -96,7 +96,7 @@ function MenuLink({
             <span className="truncate">{t(item.title)}</span>
             {count !== undefined && (
                 <span className="ml-auto font-mono text-label font-normal text-faint">
-                    {count}
+                    {number(count)}
                 </span>
             )}
             <ChevronRightIcon

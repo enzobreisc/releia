@@ -34,7 +34,7 @@ export function PaceNumbers({
             value:
                 pace.queue_days === null
                     ? UNKNOWN_VALUE
-                    : `~${pace.queue_days}`,
+                    : `~${number(pace.queue_days)}`,
             caption:
                 pace.queue_days === null || lastFinish === null
                     ? t('dias para ler tudo')
@@ -51,9 +51,7 @@ export function PaceNumbers({
                     key={figure.caption}
                     className="flex flex-col-reverse gap-1.5"
                 >
-                    <dt className="text-caption font-semibold text-muted">
-                        {figure.caption}
-                    </dt>
+                    <dt className="section-label">{figure.caption}</dt>
                     <dd className="font-display text-display font-bold tabular-nums">
                         {figure.value}
                     </dd>

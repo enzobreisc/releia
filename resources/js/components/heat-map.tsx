@@ -151,7 +151,7 @@ export function HeatMap({
                     <Fragment key={row}>
                         <span
                             className={cn(
-                                'flex items-center pr-2 font-mono text-label leading-none text-faint',
+                                'flex items-center pr-2 text-label leading-none text-faint',
                             )}
                         >
                             {t(WEEKDAYS[row])}

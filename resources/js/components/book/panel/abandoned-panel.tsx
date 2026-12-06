@@ -16,13 +16,13 @@ export function AbandonedPanel({
     onRate: (rating: number | null) => void;
     onEditDates: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t, number } = useTranslation();
     const title = book.pages
         ? t('Abandonado na p. :page de :pages', {
-              page: reading.current_page,
-              pages: book.pages,
+              page: number(reading.current_page),
+              pages: number(book.pages),
           })
-        : t('Abandonado na p. :page', { page: reading.current_page });
+        : t('Abandonado na p. :page', { page: number(reading.current_page) });
 
     return (
         <section className={panelClass('inset-ring-warn-line')}>
@@ -46,7 +46,7 @@ export function AbandonedPanel({
             <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] gap-4">
                 <PeriodStat reading={reading} onEditDates={onEditDates} />
                 <PanelStat label={t('Sessões')}>
-                    {reading.sessions_count}
+                    {number(reading.sessions_count)}
                 </PanelStat>
                 <PanelStat label={t('Nota')}>
                     <StarRating value={reading.rating} onChange={onRate} />

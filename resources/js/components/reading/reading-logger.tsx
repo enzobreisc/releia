@@ -60,15 +60,16 @@ export function ReadingLogger({
                 )}
 
                 {isHero && (
-                    <div className="flex justify-between gap-3 font-mono text-caption text-muted">
+                    <div className="flex justify-between gap-3 text-caption text-muted">
                         <span>
                             {item.pages === null
                                 ? t('pág. :page', { page: item.current_page })
                                 : t('pág. :page de :pages', {
-                                      page: item.current_page,
+                                      page: number(item.current_page),
                                       pages: number(item.pages),
                                   })}
-                            {item.percent !== null && ` · ${item.percent}%`}
+                            {item.percent !== null &&
+                                ` · ${number(item.percent)}%`}
                         </span>
                         {item.pages !== null && (
                             <span className="max-md:hidden">
@@ -130,7 +131,7 @@ export function ReadingLogger({
                             size="sm"
                             onClick={() => bump(pages)}
                         >
-                            +{pages}
+                            +{number(pages)}
                         </Button>
                     ))}
                     <Button

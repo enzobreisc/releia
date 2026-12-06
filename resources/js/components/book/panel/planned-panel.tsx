@@ -10,14 +10,14 @@ export function PlannedPanel({
     progress: ReadingProgress | null;
     queuePosition: number | null;
 }) {
-    const { t, plural, ordinal } = useTranslation();
+    const { t, plural, ordinal, number: formatNumber } = useTranslation();
     const paceLine =
         progress?.pages && progress.pace
             ? t(
                   'No seu ritmo (:pace págs/dia), :pages páginas levam ~:duration.',
                   {
-                      pace: Math.round(progress.pace),
-                      pages: progress.pages,
+                      pace: formatNumber(Math.round(progress.pace)),
+                      pages: formatNumber(progress.pages),
                       duration: plural(
                           Math.ceil(
                               (progress.pages - progress.current_page) /
@@ -38,7 +38,7 @@ export function PlannedPanel({
     const resumeLine =
         progress && progress.current_page > 0
             ? t('Parou na p. :page; ao começar, continua dela.', {
-                  page: progress.current_page,
+                  page: formatNumber(progress.current_page),
               })
             : null;
 
