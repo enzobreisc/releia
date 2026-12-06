@@ -134,11 +134,11 @@ class StatsService
     }
 
     /**
-     * The most read author. A book with two authors counts for both of them; ties are sorted alphabetically.
+     * The most read authors: every author sharing the top count, alphabetically. A book with two authors counts for both of them.
      *
-     * @return array{label: string, count: int}|null
+     * @return list<array{label: string, count: int}>
      */
-    public function topAuthor(StatsPeriod $period): ?array
+    public function topAuthors(StatsPeriod $period): array
     {
         $rows = $this->concluded($period)
             ->join('books', 'books.id', '=', 'readings.book_id')
@@ -148,11 +148,13 @@ class StatsService
             ->groupBy('authors.id', 'authors.name')
             ->orderByDesc('total')
             ->orderBy('label')
-            ->limit(1)
             ->toBase()
             ->get();
 
-        return $this->labelCounts($rows)[0] ?? null;
+        $counts = $this->labelCounts($rows);
+        $topCount = $counts[0]['count'] ?? null;
+
+        return array_values(array_filter($counts, fn (array $author) => $author['count'] === $topCount));
     }
 
     /**

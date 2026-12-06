@@ -113,7 +113,6 @@ export function authorTotal(model: ReadModel, period: StatsPeriod): number {
 export function authorCounts(
     model: ReadModel,
     period: StatsPeriod,
-    limit: number,
 ): NamedCount[] {
     const labels = concludedReadings(model, period).flatMap((reading) =>
         authorsOf(model, reading.book_id).map((author) => ({
@@ -122,7 +121,7 @@ export function authorCounts(
         })),
     );
 
-    return rankedCounts(labels, limit);
+    return rankedCounts(labels, Number.POSITIVE_INFINITY);
 }
 
 function finishedKey(reading: ConcludedReading, length: number): string {

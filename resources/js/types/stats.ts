@@ -31,7 +31,8 @@ export type MonthlyBar = {
 
 export type AuthorsSummary = {
     total: number;
-    leader: NamedCount | null;
+    /** Every author sharing the top count, alphabetically; empty when nothing was read. */
+    leaders: NamedCount[];
 };
 
 export type Indicators = {

@@ -35,7 +35,7 @@ class StatsController extends Controller
             'genres' => $this->stats->genres($period),
             'authors' => [
                 'total' => $this->stats->authorTotal($period),
-                'leader' => $this->stats->topAuthor($period),
+                'leaders' => $this->stats->topAuthors($period),
             ],
             'extremes' => $this->extremes($period),
             'streak' => $this->stats->streaks($period),

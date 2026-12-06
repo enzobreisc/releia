@@ -107,7 +107,7 @@ test('releitura conta cada leitura como um livro lido', function () {
 
     // Book A was read twice in 2026 (a1 and a2): both count.
     expect($service->indicators(StatsPeriod::year(2026))['books_read'])->toBe(4)
-        ->and($service->topAuthor(StatsPeriod::year(2026)))->toBe(['label' => 'Ana', 'count' => 3]);
+        ->and($service->topAuthors(StatsPeriod::year(2026)))->toBe([['label' => 'Ana', 'count' => 3]]);
 });
 
 test('o ano filtra pelas datas de fim e de sessão', function () {
@@ -148,14 +148,34 @@ test('o total de autores conta os distintos, e o líder é o mais lido', functio
 
     // Ana, Bruno and Carla: Ana leads with the two readings of A and the one of C.
     expect($service->authorTotal($period))->toBe(3)
-        ->and($service->topAuthor($period))->toBe(['label' => 'Ana', 'count' => 3]);
+        ->and($service->topAuthors($period))->toBe([['label' => 'Ana', 'count' => 3]]);
 });
 
-test('sem leituras concluídas o líder de autores não existe', function () {
+test('autores empatados no topo são todos listados, em ordem alfabética', function () {
+    $ana = Book::factory()->withAuthors(['Ana'])->create();
+    $bruno = Book::factory()->withAuthors(['Bruno'])->create();
+    $carla = Book::factory()->withAuthors(['Carla'])->create();
+    statsReading($carla, ReadingStatus::Read, '2026-02-10', '2026-02-12');
+    statsReading($ana, ReadingStatus::Read, '2026-01-10', '2026-01-12');
+    statsReading($bruno, ReadingStatus::Read, '2026-03-10', '2026-03-12');
+
+    expect(app(StatsService::class)->topAuthors(StatsPeriod::year(2026)))->toBe([
+        ['label' => 'Ana', 'count' => 1],
+        ['label' => 'Bruno', 'count' => 1],
+        ['label' => 'Carla', 'count' => 1],
+    ]);
+
+    statsReading($ana, ReadingStatus::Read, '2026-04-10', '2026-04-12');
+    expect(app(StatsService::class)->topAuthors(StatsPeriod::year(2026)))->toBe([
+        ['label' => 'Ana', 'count' => 2],
+    ]);
+});
+
+test('sem leituras concluídas não há autor líder', function () {
     $service = app(StatsService::class);
 
     expect($service->authorTotal(StatsPeriod::year(2026)))->toBe(0)
-        ->and($service->topAuthor(StatsPeriod::year(2026)))->toBeNull();
+        ->and($service->topAuthors(StatsPeriod::year(2026)))->toBe([]);
 });
 
 test('mais rápido, mais longo e melhor mês', function () {

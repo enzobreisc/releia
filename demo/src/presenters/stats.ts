@@ -37,7 +37,6 @@ import { monthFullName, monthNumberOf } from '../support/months';
 
 const HISTORY_SELECTION = 'all';
 const MIN_HISTORY_YEARS = 2;
-const LEADER_LIMIT = 1;
 
 type StatsProps = {
     selected: string;
@@ -119,9 +118,12 @@ function monthlyBars(model: ReadModel, period: StatsPeriod): MonthlyBar[] {
 }
 
 function authorsSummary(model: ReadModel, period: StatsPeriod): AuthorsSummary {
+    const ranked = authorCounts(model, period);
+    const topCount = ranked[0]?.count;
+
     return {
         total: authorTotal(model, period),
-        leader: authorCounts(model, period, LEADER_LIMIT)[0] ?? null,
+        leaders: ranked.filter((author) => author.count === topCount),
     };
 }
 

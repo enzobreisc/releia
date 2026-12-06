@@ -76,7 +76,7 @@ export default function Shopping({
                 <p className="text-body font-semibold text-muted">
                     {isFiltered
                         ? t('Nenhum item com esses filtros.')
-                        : t('Nenhum item nessa loja ainda.')}
+                        : t('Sua lista de compras está vazia.')}
                 </p>
             )}
 

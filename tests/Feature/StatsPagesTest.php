@@ -27,7 +27,8 @@ test('estatísticas mostram o ano pedido e os indicadores dele', function () {
             ->has('monthly', 12)
             ->has('genres', 2)
             ->where('authors.total', 3)
-            ->where('authors.leader.label', 'Ana')
+            ->has('authors.leaders', 1)
+            ->where('authors.leaders.0.label', 'Ana')
             ->where('streak.longest_from', '2026-01-10')
             ->missing('best_month')
             ->has('calendar', 365));
