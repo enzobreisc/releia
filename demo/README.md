@@ -50,6 +50,21 @@ npm run demo:preview   # serves dist-demo/ after a build
 
 The build sets the base path to `/releia/` and copies `index.html` to `404.html`, so deep links work on GitHub Pages.
 
+## Showcase images
+
+The images in `docs/screenshots/`, `docs/demo.gif` and the brand images are rendered from the web demo in headless Chrome, so they show the same sample library. Build and serve the demo first, then run the scripts from the repository root:
+
+```bash
+bash demo/export/run.sh    # needs PHP 8.4+ with the Composer dependencies
+npm run demo:build
+npm run demo:preview       # keep it running; serves http://localhost:4173/releia/
+npm run demo:screenshots   # docs/screenshots/*.png
+npm run demo:gif           # docs/demo.gif, needs ffmpeg
+npm run demo:brand         # dist-demo/brand/banner.png and social-preview.png
+```
+
+The scripts read `DEMO_URL` (default `http://localhost:4173/releia`) and `CHROME_PATH` (default Google Chrome on macOS). `demo:brand` also reads `BANNER_OUT` and `SOCIAL_OUT`. It loads Manrope from fonts.bunny.net, the same stylesheet the demo uses, so it needs a network connection. Each run starts Chrome on a temporary profile and stops it at the end; any missing element, page error or broken image fails the run.
+
 ## CI
 
 `.github/workflows/pages.yml` runs, in order: `composer install`, `.env` and key, `npm ci`, `demo/export/run.sh`, `php artisan wayfinder:generate --with-form`, `npm run types:check`, `npm run demo:test`, `npm run demo:build`, and then deploys `dist-demo` to GitHub Pages.

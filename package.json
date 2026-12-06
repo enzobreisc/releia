@@ -12,7 +12,10 @@
         "demo:dev": "vite --config vite.demo.config.ts",
         "demo:build": "vite build --config vite.demo.config.ts",
         "demo:preview": "vite preview --config vite.demo.config.ts",
-        "demo:test": "vp test run --config demo/tests/vitest.config.ts"
+        "demo:test": "vp test run --config demo/tests/vitest.config.ts",
+        "demo:screenshots": "node demo/capture/screenshots.mjs",
+        "demo:gif": "node demo/capture/demo-gif.mjs",
+        "demo:brand": "node demo/capture/brand-images.mjs"
     },
     "dependencies": {
         "@inertiajs/react": "^3.0.0",
