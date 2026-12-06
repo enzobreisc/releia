@@ -242,18 +242,19 @@ export function firstReadingMonth(years: TimelineYear[]): YearMonth | null {
 }
 
 /**
- * Pages of the books that ended in the month. A book still being read counts only
- * the pages read in this month, because its full length belongs to a later month.
- * Null when no book in the list has a known count.
+ * Pages of the readings listed for the month. A finished book counts its full length;
+ * a book still being read or abandoned counts only the pages read in this month. Null
+ * when no reading has a count, which happens only for finished books without a page count.
  */
 export function monthPagesTotal(
     readings: TimelineReading[],
     yearMonth: YearMonth,
 ): number | null {
     const known = readings.flatMap((reading) => {
-        const pages = isOngoing(reading)
-            ? pagesReadIn(reading, yearMonth)
-            : reading.pages;
+        const pages =
+            reading.status === 'read'
+                ? reading.pages
+                : pagesReadIn(reading, yearMonth);
 
         return pages === null ? [] : [pages];
     });
