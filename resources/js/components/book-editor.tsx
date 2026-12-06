@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Field, Textarea } from '@/components/form';
+import { useObjectUrl } from '@/hooks/use-object-url';
 import { useTranslation } from '@/hooks/use-translation';
 import type { BookDetail, Candidate } from '@/types';
 import { AuthorsField } from './book-editor/authors-field';
@@ -36,9 +37,8 @@ export function BookEditor({
     const suggestions = useLookupSuggestions(form, lookup);
     const [coverOpen, setCoverOpen] = useState(false);
 
-    const preview = form.data.cover_file
-        ? URL.createObjectURL(form.data.cover_file)
-        : form.data.cover_url || book.cover_url;
+    const coverFileUrl = useObjectUrl(form.data.cover_file);
+    const preview = coverFileUrl ?? (form.data.cover_url || book.cover_url);
 
     return (
         <div
