@@ -1,35 +1,55 @@
 import type { KeyboardEvent, PointerEvent } from 'react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import {
+    ARROW_DIRECTIONS,
+    CROP_HANDLES,
+    CropHandle,
+    frameStyleOf,
+} from '@/components/spine-scan/crop-handles';
+import type { CropHandleSpec } from '@/components/spine-scan/crop-handles';
 import { Button } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
-import { drawFramePreview, FRAME_SHARE, frameOf } from '@/lib/spine-scan/crop';
+import { drawStagePreview } from '@/lib/spine-scan/crop';
 import type { SpineImage } from '@/lib/spine-scan/crop';
 import {
-    INITIAL_FRAMING,
+    framingFor,
     MAX_ANGLE_DEGREES,
     MAX_ZOOM,
-    MIN_ZOOM,
+    minZoomOf,
     panFraming,
+    resizeFraming,
     turnFraming,
     zoomFraming,
+    zoomOf,
 } from '@/lib/spine-scan/framing';
-import type { Point, SpineFraming } from '@/lib/spine-scan/framing';
+import type {
+    Point,
+    ResizeEdges,
+    SpineFraming,
+} from '@/lib/spine-scan/framing';
 
 const PAN_STEP = 0.02;
+const RESIZE_STEP = 0.01;
 const ZOOM_STEP = 1.25;
 const WHEEL_SENSITIVITY = 0.002;
+const MIN_FRAME_SIDE_PX = 24;
 
-const PAN_BY_KEY: Partial<Record<string, Point>> = {
-    ArrowLeft: { x: -PAN_STEP, y: 0 },
-    ArrowRight: { x: PAN_STEP, y: 0 },
-    ArrowUp: { x: 0, y: -PAN_STEP },
-    ArrowDown: { x: 0, y: PAN_STEP },
-};
+type Drag =
+    | { kind: 'pan'; pointer: Point; origin: SpineFraming }
+    | {
+          kind: 'resize';
+          pointer: Point;
+          origin: SpineFraming;
+          edges: ResizeEdges;
+      };
 
-type Drag = {
-    pointer: Point;
-    origin: SpineFraming;
-};
+function pointerOf(event: PointerEvent<HTMLElement>): Point {
+    return { x: event.clientX, y: event.clientY };
+}
+
+function scaled(direction: Point, step: number): Point {
+    return { x: direction.x * step, y: direction.y * step };
+}
 
 export function CropEditor({
     image,
@@ -46,13 +66,14 @@ export function CropEditor({
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const stageRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef<Drag | null>(null);
-    const frame = useMemo(() => frameOf(image, ratio), [image, ratio]);
+    const zoom = zoomOf(image, framing);
+    const minZoom = minZoomOf(image, framing);
 
     useEffect(() => {
         if (canvasRef.current !== null) {
-            drawFramePreview(canvasRef.current, image, frame, framing);
+            drawStagePreview(canvasRef.current, image, framing);
         }
-    }, [image, frame, framing]);
+    }, [image, framing]);
 
     useEffect(() => {
         const stage = stageRef.current;
@@ -65,9 +86,10 @@ export function CropEditor({
             event.preventDefault();
             onChange(
                 zoomFraming(
-                    frame,
+                    image,
                     framing,
-                    framing.zoom * Math.exp(-event.deltaY * WHEEL_SENSITIVITY),
+                    zoomOf(image, framing) *
+                        Math.exp(-event.deltaY * WHEEL_SENSITIVITY),
                 ),
             );
         }
@@ -75,66 +97,103 @@ export function CropEditor({
         stage.addEventListener('wheel', handleWheel, { passive: false });
 
         return () => stage.removeEventListener('wheel', handleWheel);
-    }, [frame, framing, onChange]);
+    }, [image, framing, onChange]);
 
-    function zoomTo(zoom: number) {
-        onChange(zoomFraming(frame, framing, zoom));
+    function stageHeightPx(): number {
+        return stageRef.current?.getBoundingClientRect().height ?? 1;
+    }
+
+    function zoomTo(nextZoom: number) {
+        onChange(zoomFraming(image, framing, nextZoom));
     }
 
     function startPan(event: PointerEvent<HTMLDivElement>) {
         event.currentTarget.setPointerCapture(event.pointerId);
         dragRef.current = {
-            pointer: { x: event.clientX, y: event.clientY },
+            kind: 'pan',
+            pointer: pointerOf(event),
             origin: framing,
         };
     }
 
-    function movePan(event: PointerEvent<HTMLDivElement>) {
-        const drag = dragRef.current;
-        const stage = stageRef.current;
+    function startResize(
+        event: PointerEvent<HTMLButtonElement>,
+        spec: CropHandleSpec,
+    ) {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        dragRef.current = {
+            kind: 'resize',
+            pointer: pointerOf(event),
+            origin: framing,
+            edges: spec.edges,
+        };
+    }
 
-        if (drag === null || stage === null) {
+    function moveDrag(event: PointerEvent<HTMLDivElement>) {
+        const drag = dragRef.current;
+
+        if (drag === null) {
             return;
         }
 
-        const frameHeightPx =
-            stage.getBoundingClientRect().height * FRAME_SHARE;
-        const delta = {
-            x: (event.clientX - drag.pointer.x) / frameHeightPx,
-            y: (event.clientY - drag.pointer.y) / frameHeightPx,
-        };
+        const unitsPerPx = 1 / stageHeightPx();
+        const delta = scaled(
+            {
+                x: event.clientX - drag.pointer.x,
+                y: event.clientY - drag.pointer.y,
+            },
+            unitsPerPx,
+        );
 
-        onChange(panFraming(frame, drag.origin, delta));
+        onChange(
+            drag.kind === 'pan'
+                ? panFraming(image, drag.origin, delta)
+                : resizeFraming(image, drag.origin, {
+                      edges: drag.edges,
+                      delta,
+                      minSide: MIN_FRAME_SIDE_PX * unitsPerPx,
+                  }),
+        );
     }
 
-    function endPan() {
+    function endDrag() {
         dragRef.current = null;
     }
 
-    function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-        const pan = PAN_BY_KEY[event.key];
+    function nudgeFrame(spec: CropHandleSpec, direction: Point) {
+        onChange(
+            resizeFraming(image, framing, {
+                edges: spec.edges,
+                delta: scaled(direction, RESIZE_STEP),
+                minSide: MIN_FRAME_SIDE_PX / stageHeightPx(),
+            }),
+        );
+    }
 
-        if (pan !== undefined) {
+    function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+        const direction = ARROW_DIRECTIONS[event.key];
+
+        if (direction !== undefined) {
             event.preventDefault();
-            onChange(panFraming(frame, framing, pan));
+            onChange(panFraming(image, framing, scaled(direction, PAN_STEP)));
 
             return;
         }
 
         if (event.key === '+' || event.key === '=') {
             event.preventDefault();
-            zoomTo(framing.zoom * ZOOM_STEP);
+            zoomTo(zoom * ZOOM_STEP);
         }
 
         if (event.key === '-' || event.key === '_') {
             event.preventDefault();
-            zoomTo(framing.zoom / ZOOM_STEP);
+            zoomTo(zoom / ZOOM_STEP);
         }
     }
 
     function rotateQuarterTurn() {
         onChange(
-            turnFraming(frame, framing, {
+            turnFraming(image, framing, {
                 quarterTurns: (framing.transform.quarterTurns + 1) % 4,
                 angle: framing.transform.angle,
             }),
@@ -142,11 +201,11 @@ export function CropEditor({
     }
 
     function setAngle(angle: number) {
-        onChange(turnFraming(frame, framing, { ...framing.transform, angle }));
+        onChange(turnFraming(image, framing, { ...framing.transform, angle }));
     }
 
     function resetFraming() {
-        onChange({ ...INITIAL_FRAMING, transform: framing.transform });
+        onChange(framingFor(image, ratio, framing.transform));
     }
 
     return (
@@ -156,26 +215,34 @@ export function CropEditor({
                 role="group"
                 tabIndex={0}
                 aria-label={t('Área da lombada')}
-                className="relative aspect-4/3 w-full cursor-grab touch-none overflow-hidden rounded-sm select-none focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing"
+                className="relative aspect-4/3 w-full cursor-grab touch-none select-none focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing"
                 onPointerDown={startPan}
-                onPointerMove={movePan}
-                onPointerUp={endPan}
-                onPointerCancel={endPan}
+                onPointerMove={moveDrag}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
                 onDoubleClick={resetFraming}
                 onKeyDown={handleKeyDown}
             >
-                <canvas
-                    ref={canvasRef}
-                    className="absolute inset-0 size-full"
-                />
-                <div
-                    aria-hidden
-                    className="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 border-2 border-accent shadow-[0_0_0_9999px_rgb(0_0_0/.45)]"
-                    style={{
-                        height: `${FRAME_SHARE * 100}%`,
-                        aspectRatio: ratio,
-                    }}
-                />
+                <div className="absolute inset-0 overflow-hidden rounded-sm">
+                    <canvas
+                        ref={canvasRef}
+                        className="absolute inset-0 size-full"
+                    />
+                    <div
+                        aria-hidden
+                        className="pointer-events-none absolute border-2 border-accent shadow-[0_0_0_9999px_rgb(0_0_0/.45)]"
+                        style={frameStyleOf(framing.crop)}
+                    />
+                </div>
+                {CROP_HANDLES.map((spec) => (
+                    <CropHandle
+                        key={spec.label}
+                        spec={spec}
+                        crop={framing.crop}
+                        onPointerDown={(event) => startResize(event, spec)}
+                        onNudge={(direction) => nudgeFrame(spec, direction)}
+                    />
+                ))}
             </div>
             <div className="flex flex-wrap items-center gap-3">
                 <Button
@@ -189,7 +256,7 @@ export function CropEditor({
                     variant="secondary"
                     size="sm"
                     aria-label={t('Afastar')}
-                    onClick={() => zoomTo(framing.zoom / ZOOM_STEP)}
+                    onClick={() => zoomTo(zoom / ZOOM_STEP)}
                 >
                     −
                 </Button>
@@ -197,10 +264,10 @@ export function CropEditor({
                     {t('Zoom')}
                     <input
                         type="range"
-                        min={MIN_ZOOM}
+                        min={minZoom}
                         max={MAX_ZOOM}
                         step={0.01}
-                        value={framing.zoom}
+                        value={zoom}
                         onChange={(event) => zoomTo(Number(event.target.value))}
                         className="flex-1 accent-accent"
                     />
@@ -209,7 +276,7 @@ export function CropEditor({
                     variant="secondary"
                     size="sm"
                     aria-label={t('Aproximar')}
-                    onClick={() => zoomTo(framing.zoom * ZOOM_STEP)}
+                    onClick={() => zoomTo(zoom * ZOOM_STEP)}
                 >
                     +
                 </Button>

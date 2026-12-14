@@ -7,6 +7,7 @@ const PIXELS_PER_CM = 14;
 const BASE_WIDTH = 36;
 const PIXELS_PER_PAGE = 0.08;
 const MIN_WIDTH = 46;
+const PHOTO_MIN_WIDTH = 24;
 const MAX_WIDTH = 110;
 const DEFAULT_PAGES = 280;
 const TALLEST_BOOK_CM = 23.5;
@@ -28,12 +29,24 @@ function heightCm(book: SpineBook): number {
     return identityFor('').heightCm + variation * UNKNOWN_HEIGHT_STEP_CM;
 }
 
-export function spineSize(book: SpineBook, scale: number): SpineSize {
+/** A photographed spine keeps the photo's proportions, so its thickness follows the photo instead of the pages. */
+function thicknessOf(book: SpineBook, height: number): number {
+    if (book.spine_url !== null && book.spine_ratio !== null) {
+        return Math.min(
+            MAX_WIDTH,
+            Math.max(PHOTO_MIN_WIDTH, Math.round(height * book.spine_ratio)),
+        );
+    }
+
     const pages = book.pages ?? DEFAULT_PAGES;
     const width = BASE_WIDTH + pages * PIXELS_PER_PAGE;
-    const height = heightCm(book) * PIXELS_PER_CM;
 
-    const thickness = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
+    return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
+}
+
+export function spineSize(book: SpineBook, scale: number): SpineSize {
+    const height = heightCm(book) * PIXELS_PER_CM;
+    const thickness = thicknessOf(book, height);
 
     return book.is_lying_down
         ? {

@@ -1,29 +1,26 @@
 import {
-    frameSizeInSource,
-    photoToFrame,
-    type SpineFraming,
-    type SpineFrame,
+    cropRatioOf,
+    cropSizeInSource,
+    photoToStage,
+    STAGE_WIDTH,
 } from '@/lib/spine-scan/framing';
+import type { Point, SpineFraming } from '@/lib/spine-scan/framing';
 
 export const MAX_SPINE_WIDTH = 400;
+export const MAX_SPINE_HEIGHT = 1200;
 export const SPINE_IMAGE_TYPE = 'image/webp';
 export const SPINE_IMAGE_QUALITY = 0.9;
-export const FRAME_SHARE = 0.8;
 
-const PREVIEW_WIDTH = 960;
 const PREVIEW_HEIGHT = 720;
+const PREVIEW_WIDTH = Math.round(PREVIEW_HEIGHT * STAGE_WIDTH);
 
 export type SpineImage = ImageBitmap;
 
-export function frameOf(image: SpineImage, ratio: number): SpineFrame {
-    return { photo: { width: image.width, height: image.height }, ratio };
-}
-
-function paintFrame(
+function paintStage(
     target: HTMLCanvasElement,
     image: SpineImage,
-    frame: SpineFrame,
     framing: SpineFraming,
+    origin: Point,
     pixelsPerUnit: number,
 ): void {
     const context = target.getContext('2d');
@@ -32,9 +29,7 @@ function paintFrame(
         throw new Error('Canvas 2D context is unavailable');
     }
 
-    const { a, b, c, d, e, f } = photoToFrame(frame, framing);
-    const centerX = target.width / 2;
-    const centerY = target.height / 2;
+    const { a, b, c, d, e, f } = photoToStage(framing);
 
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, target.width, target.height);
@@ -43,21 +38,20 @@ function paintFrame(
         pixelsPerUnit * b,
         pixelsPerUnit * c,
         pixelsPerUnit * d,
-        pixelsPerUnit * e + centerX,
-        pixelsPerUnit * f + centerY,
+        pixelsPerUnit * (e - origin.x),
+        pixelsPerUnit * (f - origin.y),
     );
     context.drawImage(image, 0, 0);
 }
 
-export function drawFramePreview(
+export function drawStagePreview(
     target: HTMLCanvasElement,
     image: SpineImage,
-    frame: SpineFrame,
     framing: SpineFraming,
 ): void {
     target.width = PREVIEW_WIDTH;
     target.height = PREVIEW_HEIGHT;
-    paintFrame(target, image, frame, framing, PREVIEW_HEIGHT * FRAME_SHARE);
+    paintStage(target, image, framing, { x: 0, y: 0 }, PREVIEW_HEIGHT);
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
@@ -75,16 +69,30 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 
 export function cropSpineImage(
     image: SpineImage,
-    frame: SpineFrame,
     framing: SpineFraming,
 ): Promise<Blob> {
-    const frameSize = frameSizeInSource(frame, framing);
+    const ratio = cropRatioOf(framing);
+    const sourceWidth = cropSizeInSource(framing).width;
+    const width = Math.max(
+        1,
+        Math.min(
+            MAX_SPINE_WIDTH,
+            Math.round(sourceWidth),
+            Math.floor(MAX_SPINE_HEIGHT * ratio),
+        ),
+    );
     const output = document.createElement('canvas');
 
-    output.width = Math.min(MAX_SPINE_WIDTH, Math.round(frameSize.width));
-    output.height = Math.round(output.width / frame.ratio);
+    output.width = width;
+    output.height = Math.max(1, Math.round(width / ratio));
 
-    paintFrame(output, image, frame, framing, output.height);
+    paintStage(
+        output,
+        image,
+        framing,
+        framing.crop,
+        width / framing.crop.width,
+    );
 
     return canvasToBlob(output);
 }

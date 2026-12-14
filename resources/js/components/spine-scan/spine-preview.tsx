@@ -8,9 +8,11 @@ const PREVIEW_SCALE = 0.8;
 export function SpinePreview({
     book,
     spineUrl,
+    spineRatio,
 }: {
     book: SpineBook;
     spineUrl: string | null;
+    spineRatio: number;
 }) {
     const { t } = useTranslation();
 
@@ -21,7 +23,12 @@ export function SpinePreview({
             className="flex justify-center py-2"
         >
             <Spine
-                book={{ ...book, is_lying_down: false, spine_url: spineUrl }}
+                book={{
+                    ...book,
+                    is_lying_down: false,
+                    spine_url: spineUrl,
+                    spine_ratio: spineRatio,
+                }}
                 scale={PREVIEW_SCALE}
             />
         </div>
