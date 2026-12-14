@@ -52,6 +52,7 @@ export function StatusActions({
             )}
             <BookMenu
                 bookId={book.id}
+                hasSpine={book.spine_url !== null}
                 status={status}
                 current={current}
                 canMoveToShopping={canMoveToShopping}

@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import type { CSSProperties, DragEvent, ReactNode } from 'react';
 import { useState } from 'react';
 import { PublisherMark } from '@/components/bookcase/publisher-mark';
-import { RotateBookIcon } from '@/components/icons';
+import { CameraIcon, RotateBookIcon } from '@/components/icons';
 import { useTranslation } from '@/hooks/use-translation';
 import { SPINE_GAP } from '@/lib/shelf/layout';
 import { identityFor } from '@/lib/shelf/publisher-identity';
@@ -100,6 +100,23 @@ function SpineLabel({ book, lying }: { book: SpineBook; lying: boolean }) {
     );
 }
 
+/** The photo is stored upright; a lying spine turns it so it reads along the book. */
+function SpinePhoto({ url, lying }: { url: string; lying: boolean }) {
+    return (
+        <img
+            src={url}
+            alt=""
+            aria-hidden
+            className={cn(
+                'pointer-events-none absolute object-cover',
+                lying
+                    ? 'top-1/2 left-1/2 h-[100cqw] w-[100cqh] max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90'
+                    : 'inset-0 size-full',
+            )}
+        />
+    );
+}
+
 function SpineSurface({
     book,
     lying,
@@ -115,6 +132,9 @@ function SpineSurface({
 
     return (
         <>
+            {book.spine_url !== null && (
+                <SpinePhoto url={book.spine_url} lying={lying} />
+            )}
             <span
                 aria-hidden
                 className="pointer-events-none absolute inset-0"
@@ -123,7 +143,9 @@ function SpineSurface({
                 }}
             />
             <Folds lying={lying} />
-            <SpineLabel book={book} lying={lying} />
+            {book.spine_url === null && (
+                <SpineLabel book={book} lying={lying} />
+            )}
         </>
     );
 }
@@ -135,6 +157,7 @@ export function Spine({
     drag,
     onTogglePosture,
     onSelect,
+    onScan,
     isSelected = false,
     className,
 }: {
@@ -146,6 +169,8 @@ export function Spine({
     onTogglePosture?: () => void;
     /** Without it the spine links to the book page. */
     onSelect?: () => void;
+    /** Without it the spine cannot be photographed from the shelf. */
+    onScan?: () => void;
     isSelected?: boolean;
     className?: string;
 }) {
@@ -160,7 +185,8 @@ export function Spine({
     const surfaceStyle: CSSProperties = isSelected
         ? { boxShadow: SELECTED_OUTLINE }
         : {
-              backgroundColor: paint.ground,
+              backgroundColor:
+                  book.spine_url === null ? paint.ground : undefined,
               color: paint.ink,
               boxShadow: lying ? SHADOW_LYING : SHADOW_UPRIGHT,
           };
@@ -170,7 +196,7 @@ export function Spine({
         draggable: drag !== undefined,
         style: surfaceStyle,
         className: cn(
-            'relative isolate flex size-full items-stretch overflow-hidden rounded-tile transition-transform duration-150 motion-reduce:transition-none',
+            '@container relative isolate flex size-full items-stretch overflow-hidden rounded-tile transition-transform duration-150 motion-reduce:transition-none',
             !isSelected &&
                 'hover:-translate-y-1.5 focus-visible:-translate-y-1.5',
             isDropTarget && 'outline-2 outline-offset-1 outline-accent',
@@ -213,6 +239,17 @@ export function Spine({
                 <Link href={show.url(book.id)} {...surfaceProps}>
                     {contents}
                 </Link>
+            )}
+            {onScan && (
+                <button
+                    type="button"
+                    onClick={onScan}
+                    aria-label={t('Escanear lombada')}
+                    title={t('Escanear lombada')}
+                    className="absolute top-1 left-1 z-20 inline-flex size-6 items-center justify-center rounded-full bg-elevated text-secondary opacity-0 shadow-float transition-opacity group-focus-within/spine:opacity-100 group-hover/spine:opacity-100 hover:text-text focus-visible:opacity-100 motion-reduce:transition-none"
+                >
+                    <CameraIcon width={12} height={12} />
+                </button>
             )}
             {onTogglePosture && (
                 <button

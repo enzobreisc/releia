@@ -13,11 +13,13 @@ export function ShelfTray({
     scale,
     drag,
     onTogglePosture,
+    onScan,
 }: {
     section: ShelfSection;
     scale: number;
     drag?: ShelfDrag;
     onTogglePosture?: (book: SpineBook) => void;
+    onScan?: (book: SpineBook) => void;
 }) {
     const { t, plural } = useTranslation();
     const { isOver, dropZoneProps } = useShelfDrop(drag);
@@ -69,6 +71,7 @@ export function ShelfTray({
                         scale={scale}
                         drag={drag}
                         onTogglePosture={onTogglePosture}
+                        onScan={onScan}
                     />
                 ))}
             </div>

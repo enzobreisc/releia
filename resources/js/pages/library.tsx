@@ -14,14 +14,22 @@ import {
     type ShelfMode,
 } from '@/components/library/library-shelves';
 import { LogReadingDialog } from '@/components/library/log-reading-dialog';
+import { SpineScanDialog } from '@/components/spine-scan/spine-scan-dialog';
 import { PageHeader } from '@/components/page-header';
 import { useBookcaseEditing } from '@/hooks/use-bookcase-editing';
 import { useDebouncer } from '@/hooks/use-debouncer';
+import { useSpineScan } from '@/hooks/use-spine-scan';
 import { useStored } from '@/hooks/use-stored';
 import { useTranslation } from '@/hooks/use-translation';
 import { create as addBook } from '@/routes/books';
 import { index as libraryIndex } from '@/routes/library';
-import type { BookcaseShelf, HomeReading, LibraryBook, Shelf } from '@/types';
+import type {
+    BookcaseShelf,
+    HomeReading,
+    LibraryBook,
+    Shelf,
+    SpineBook,
+} from '@/types';
 
 type LibraryProps = {
     books: LibraryBook[];
@@ -57,6 +65,7 @@ export default function Library({
     const searchRef = useRef<HTMLInputElement>(null);
     const searchDebouncer = useDebouncer(SEARCH_DELAY_MS);
     const editing = useBookcaseEditing();
+    const spineScan = useSpineScan(books);
     const isShelfView = view === 'shelf';
     const total = shelves[0]?.count ?? 0;
     const loggingReading = in_progress.find(
@@ -135,7 +144,10 @@ export default function Library({
                             />
                         )}
                         {isShelfView && shelfMode === 'own' && (
-                            <BookcaseActions editing={editing} />
+                            <BookcaseActions
+                                editing={editing}
+                                onScanSpines={spineScan.startQueue}
+                            />
                         )}
                         <Link href={addBook.url()} className={buttonClass()}>
                             <PlusIcon /> {t('Adicionar livro')}
@@ -164,6 +176,9 @@ export default function Library({
                     bookcase={bookcase}
                     editing={editing}
                     onLogReading={setLoggingBookId}
+                    onScan={(book: SpineBook) =>
+                        spineScan.startWithBook(book.id)
+                    }
                 />
             ) : (
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-5.5 gap-y-8 max-md:grid-cols-2">
@@ -181,6 +196,14 @@ export default function Library({
                 <LogReadingDialog
                     reading={loggingReading}
                     onClose={() => setLoggingBookId(null)}
+                />
+            )}
+            {spineScan.current !== null && (
+                <SpineScanDialog
+                    key={spineScan.current.id}
+                    book={spineScan.current}
+                    queue={spineScan.queue}
+                    onClose={spineScan.close}
                 />
             )}
         </>

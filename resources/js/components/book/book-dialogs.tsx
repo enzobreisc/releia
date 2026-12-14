@@ -9,7 +9,9 @@ import {
     RereadDialog,
 } from '@/components/reading-dialogs';
 import type { Removal } from '@/components/reading-dialogs';
+import { SpineScanDialog } from '@/components/spine-scan/spine-scan-dialog';
 import type { DialogState } from '@/hooks/use-book-dialogs';
+import { spineBookOf } from '@/lib/spine-scan/spine-book';
 import type { BookDetail, ReadingHistory } from '@/types';
 
 export function BookDialogs({
@@ -71,6 +73,13 @@ export function BookDialogs({
                 <DeleteReadingDialog
                     reading={dialog.reading}
                     title={book.title}
+                    onClose={onClose}
+                />
+            )}
+            {dialog?.kind === 'spine' && (
+                <SpineScanDialog
+                    book={spineBookOf(book)}
+                    queue={null}
                     onClose={onClose}
                 />
             )}

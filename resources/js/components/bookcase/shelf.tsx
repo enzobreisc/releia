@@ -42,11 +42,13 @@ export function ShelfSpine({
     scale,
     drag,
     onTogglePosture,
+    onScan,
 }: {
     book: SpineBook;
     scale: number;
     drag?: ShelfDrag;
     onTogglePosture?: (book: SpineBook) => void;
+    onScan?: (book: SpineBook) => void;
 }) {
     return (
         <Spine
@@ -60,6 +62,7 @@ export function ShelfSpine({
                 }
             }
             onTogglePosture={onTogglePosture && (() => onTogglePosture(book))}
+            onScan={onScan && (() => onScan(book))}
         />
     );
 }
@@ -70,6 +73,7 @@ export function Shelf({
     scale,
     drag,
     onTogglePosture,
+    onScan,
     actions,
 }: {
     section: ShelfSection;
@@ -79,6 +83,7 @@ export function Shelf({
     drag?: ShelfDrag;
     /** Without it the books cannot be laid down or stood up. */
     onTogglePosture?: (book: SpineBook) => void;
+    onScan?: (book: SpineBook) => void;
     actions?: ReactNode;
 }) {
     const { t, plural, translateText } = useTranslation();
@@ -117,6 +122,7 @@ export function Shelf({
                         scale={scale}
                         drag={drag}
                         onTogglePosture={onTogglePosture}
+                        onScan={onScan}
                     />
                 )}
                 emptyLabel={drag ? t('Arraste livros para cá') : t('(vazio)')}

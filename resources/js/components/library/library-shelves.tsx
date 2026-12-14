@@ -1,7 +1,7 @@
 import type { BookcaseEditing } from '@/components/library/library-bookcase';
 import { LibraryBookcase } from '@/components/library/library-bookcase';
 import { YearView } from '@/components/library/year-view';
-import type { BookcaseShelf, LibraryBook } from '@/types';
+import type { BookcaseShelf, LibraryBook, SpineBook } from '@/types';
 
 export type ShelfMode = 'year' | 'own';
 
@@ -12,18 +12,25 @@ export function LibraryShelves({
     bookcase,
     editing,
     onLogReading,
+    onScan,
 }: {
     mode: ShelfMode;
     books: LibraryBook[];
     bookcase: BookcaseShelf[];
     editing: BookcaseEditing;
     onLogReading: (bookId: number) => void;
+    onScan: (book: SpineBook) => void;
 }) {
     if (mode === 'year') {
         return <YearView books={books} onLogReading={onLogReading} />;
     }
 
     return (
-        <LibraryBookcase books={books} shelves={bookcase} editing={editing} />
+        <LibraryBookcase
+            books={books}
+            shelves={bookcase}
+            editing={editing}
+            onScan={onScan}
+        />
     );
 }

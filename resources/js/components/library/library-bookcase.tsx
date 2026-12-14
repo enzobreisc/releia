@@ -7,17 +7,28 @@ import type { useBookcaseEditing } from '@/hooks/use-bookcase-editing';
 import { useTranslation } from '@/hooks/use-translation';
 import { buildSections } from '@/lib/shelf/sections';
 import type { ShelfSection } from '@/lib/shelf/sections';
-import type { BookcaseShelf, LibraryBook } from '@/types';
+import type { BookcaseShelf, LibraryBook, SpineBook } from '@/types';
 
 export type BookcaseEditing = ReturnType<typeof useBookcaseEditing>;
 
-export function BookcaseActions({ editing }: { editing: BookcaseEditing }) {
+export function BookcaseActions({
+    editing,
+    onScanSpines,
+}: {
+    editing: BookcaseEditing;
+    onScanSpines: () => void;
+}) {
     const { t } = useTranslation();
 
     return (
-        <Button variant="secondary" onClick={editing.addShelf}>
-            {t('Nova prateleira')}
-        </Button>
+        <>
+            <Button variant="secondary" onClick={onScanSpines}>
+                {t('Escanear lombadas')}
+            </Button>
+            <Button variant="secondary" onClick={editing.addShelf}>
+                {t('Nova prateleira')}
+            </Button>
+        </>
     );
 }
 
@@ -25,10 +36,12 @@ export function LibraryBookcase({
     books,
     shelves,
     editing,
+    onScan,
 }: {
     books: LibraryBook[];
     shelves: BookcaseShelf[];
     editing: BookcaseEditing;
+    onScan: (book: SpineBook) => void;
 }) {
     const { t } = useTranslation();
     const sections = buildSections(books, shelves);
@@ -81,6 +94,7 @@ export function LibraryBookcase({
                 sections={sections}
                 onMove={editing.moveBook}
                 onTogglePosture={editing.toggleBookPosture}
+                onScan={onScan}
                 renderActions={renderActions}
             />
             {editing.nameDialog && (

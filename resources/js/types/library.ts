@@ -30,6 +30,8 @@ export type SpineBook = BookCard & {
     is_lying_down: boolean;
     /** Spine color as #rrggbb, taken from the cover; null when no color fits. */
     spine_color: string | null;
+    /** Photo of the spine, cropped upright; null while the book has none. */
+    spine_url: string | null;
 };
 
 /** Library book with its slot in the shelf order, which the server computes. */
@@ -73,6 +75,7 @@ export type BookDetail = {
     series_position: number | null;
     description: string | null;
     cover_url: string | null;
+    spine_url: string | null;
     reading: {
         id: number;
         status: string;

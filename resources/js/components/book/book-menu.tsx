@@ -4,10 +4,12 @@ import type { Status } from '@/components/status';
 import type { DialogState } from '@/hooks/use-book-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
 import { shopping as shoppingRoute } from '@/routes/books';
+import { destroy as destroySpine } from '@/routes/spines';
 import type { ReadingHistory } from '@/types';
 
 export function BookMenu({
     bookId,
+    hasSpine,
     status,
     current,
     canMoveToShopping,
@@ -15,6 +17,7 @@ export function BookMenu({
     onEdit,
 }: {
     bookId: number;
+    hasSpine: boolean;
     status: Status;
     current: ReadingHistory | null;
     canMoveToShopping: boolean;
@@ -67,6 +70,26 @@ export function BookMenu({
                             }}
                         >
                             {t('Desmarcar como lido…')}
+                        </MenuItem>
+                    )}
+                    <MenuItem
+                        onClick={() => {
+                            closeMenu();
+                            onOpenDialog({ kind: 'spine' });
+                        }}
+                    >
+                        {hasSpine ? t('Trocar foto') : t('Escanear lombada')}
+                    </MenuItem>
+                    {hasSpine && (
+                        <MenuItem
+                            onClick={() => {
+                                closeMenu();
+                                router.delete(destroySpine(bookId).url, {
+                                    preserveScroll: true,
+                                });
+                            }}
+                        >
+                            {t('Voltar à lombada desenhada')}
                         </MenuItem>
                     )}
                     <MenuSeparator />

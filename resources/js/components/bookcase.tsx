@@ -20,6 +20,7 @@ export function Bookcase({
     sections,
     onMove,
     onTogglePosture,
+    onScan,
     renderActions,
 }: {
     sections: ShelfSection[];
@@ -27,6 +28,8 @@ export function Bookcase({
     onMove?: (move: BookMove) => void;
     /** Without it the books cannot be laid down or stood up. */
     onTogglePosture?: (book: SpineBook) => void;
+    /** Without it the spines cannot be photographed from the shelf. */
+    onScan?: (book: SpineBook) => void;
     renderActions?: (section: ShelfSection) => ReactNode;
 }) {
     const [ref, width] = useElementWidth();
@@ -68,6 +71,7 @@ export function Bookcase({
                         scale={scale}
                         drag={dragFor(section)}
                         onTogglePosture={onTogglePosture}
+                        onScan={onScan}
                     />
                 ) : (
                     <Shelf
@@ -77,6 +81,7 @@ export function Bookcase({
                         scale={scale}
                         drag={dragFor(section)}
                         onTogglePosture={onTogglePosture}
+                        onScan={onScan}
                         actions={renderActions?.(section)}
                     />
                 ),

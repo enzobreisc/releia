@@ -59,6 +59,7 @@ export function spineBook(
         pages: book.pages,
         is_lying_down: book.is_lying_down === 1,
         spine_color: book.spine_color,
+        spine_url: null,
     };
 }
 
@@ -83,6 +84,7 @@ export function bookDetail(model: ReadModel, book: BookRow): BookDetail {
         series_position: book.series_position,
         description: book.description,
         cover_url: bookCoverUrl(book),
+        spine_url: null,
         reading:
             reading === null
                 ? null

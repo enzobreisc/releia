@@ -2,7 +2,16 @@ import { useEffect, useState } from 'react';
 import type { ReadingHistory } from '@/types';
 
 export type DialogState =
-    | { kind: 'finish' | 'abandon' | 'reread' | 'back' | 'correct' | 'remove' }
+    | {
+          kind:
+              | 'finish'
+              | 'abandon'
+              | 'reread'
+              | 'back'
+              | 'correct'
+              | 'remove'
+              | 'spine';
+      }
     | { kind: 'dates' | 'deleteReading'; reading: ReadingHistory };
 
 export function useBookDialogs() {

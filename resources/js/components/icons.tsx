@@ -34,6 +34,15 @@ export function RotateBookIcon(props: IconProps) {
     );
 }
 
+export function CameraIcon(props: IconProps) {
+    return (
+        <LineIcon {...props}>
+            <path d="M2 5h2.5L6 3h4l1.5 2H14v8H2z" />
+            <circle cx="8" cy="8.5" r="2.2" />
+        </LineIcon>
+    );
+}
+
 export function HomeIcon(props: IconProps) {
     return (
         <LineIcon {...props}>
