@@ -16,8 +16,6 @@ class SpineStore
 
     private const QUALITY = 82;
 
-    private const RATIO_PRECISION = 4;
-
     public function save(Book $book, UploadedFile $file): bool
     {
         $image = $this->decode((string) file_get_contents($file->getRealPath()));
@@ -39,7 +37,6 @@ class SpineStore
         Book::withoutTimestamps(fn () => $book->update([
             'spine_path' => $path,
             'spine_version' => $book->spine_version + 1,
-            'spine_ratio' => $this->ratioOf($image),
         ]));
 
         return true;
@@ -50,7 +47,7 @@ class SpineStore
     {
         $this->delete($book);
 
-        Book::withoutTimestamps(fn () => $book->update(['spine_path' => null, 'spine_ratio' => null]));
+        Book::withoutTimestamps(fn () => $book->update(['spine_path' => null]));
     }
 
     public function delete(Book $book): void
@@ -83,12 +80,6 @@ class SpineStore
         $contents = ob_get_clean();
 
         return $encoded && is_string($contents) ? $contents : null;
-    }
-
-    /** Encoding keeps the decoded dimensions, so this is the ratio of the WebP written from it. */
-    private function ratioOf(GdImage $image): float
-    {
-        return round(imagesx($image) / imagesy($image), self::RATIO_PRECISION);
     }
 
     private function fitWidth(GdImage $image): ?GdImage

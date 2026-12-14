@@ -35,7 +35,6 @@ use Illuminate\Support\Str;
  * @property string|null $spine_color
  * @property string|null $spine_path
  * @property int $spine_version
- * @property float|null $spine_ratio
  * @property BookSource $source
  * @property string $search_text
  * @property Carbon|null $created_at
@@ -46,7 +45,7 @@ use Illuminate\Support\Str;
  */
 #[Fillable([
     'isbn_13', 'isbn_10', 'title', 'subtitle', 'publisher', 'published_year',
-    'pages', 'genre', 'series', 'series_position', 'description', 'cover_path', 'spine_color', 'spine_path', 'spine_version', 'spine_ratio', 'source',
+    'pages', 'genre', 'series', 'series_position', 'description', 'cover_path', 'spine_color', 'spine_path', 'spine_version', 'source',
     'is_lying_down',
 ])]
 class Book extends Model
@@ -71,7 +70,6 @@ class Book extends Model
             'shelf_position' => 'integer',
             'bookshelf_id' => 'integer',
             'spine_version' => 'integer',
-            'spine_ratio' => 'float',
             'is_lying_down' => 'boolean',
         ];
     }
