@@ -16,9 +16,17 @@ class SpineStore
 
     private const QUALITY = 82;
 
+    private const RATIO_PRECISION = 4;
+
     public function save(Book $book, UploadedFile $file): bool
     {
-        $contents = $this->toWebp((string) file_get_contents($file->getRealPath()));
+        $image = $this->decode((string) file_get_contents($file->getRealPath()));
+
+        if ($image === null) {
+            return false;
+        }
+
+        $contents = $this->encodeWebp($image);
 
         if ($contents === null) {
             return false;
@@ -28,7 +36,11 @@ class SpineStore
 
         $path = "spines/{$book->id}.webp";
         Storage::disk('local')->put($path, $contents);
-        Book::withoutTimestamps(fn () => $book->update(['spine_path' => $path, 'spine_version' => $book->spine_version + 1]));
+        Book::withoutTimestamps(fn () => $book->update([
+            'spine_path' => $path,
+            'spine_version' => $book->spine_version + 1,
+            'spine_ratio' => $this->ratioOf($image),
+        ]));
 
         return true;
     }
@@ -38,7 +50,7 @@ class SpineStore
     {
         $this->delete($book);
 
-        Book::withoutTimestamps(fn () => $book->update(['spine_path' => null]));
+        Book::withoutTimestamps(fn () => $book->update(['spine_path' => null, 'spine_ratio' => null]));
     }
 
     public function delete(Book $book): void
@@ -48,7 +60,7 @@ class SpineStore
         }
     }
 
-    private function toWebp(string $source): ?string
+    private function decode(string $source): ?GdImage
     {
         if ((imagetypes() & IMG_WEBP) === 0) {
             return null;
@@ -61,17 +73,22 @@ class SpineStore
             return null;
         }
 
-        $image = $this->fitWidth($image);
+        return $this->fitWidth($image);
+    }
 
-        if ($image === null) {
-            return null;
-        }
-
+    private function encodeWebp(GdImage $image): ?string
+    {
         ob_start();
         $encoded = imagewebp($image, null, self::QUALITY);
         $contents = ob_get_clean();
 
         return $encoded && is_string($contents) ? $contents : null;
+    }
+
+    /** Encoding keeps the decoded dimensions, so this is the ratio of the WebP written from it. */
+    private function ratioOf(GdImage $image): float
+    {
+        return round(imagesx($image) / imagesy($image), self::RATIO_PRECISION);
     }
 
     private function fitWidth(GdImage $image): ?GdImage

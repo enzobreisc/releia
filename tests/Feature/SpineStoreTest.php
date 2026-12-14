@@ -130,6 +130,48 @@ test('the spine url changes with the version', function () {
         ->and($secondUrl)->toBe(route('spines.show', $book, absolute: false).'?v=2');
 });
 
+test('saving a spine stores the width-to-height ratio of the stored webp', function () {
+    $book = Book::factory()->create();
+
+    $this->post(route('spines.store', $book), ['image' => spineFile('spine.jpg', 601, 907)]);
+
+    $stored = getimagesizefromstring(Storage::disk('local')->get("spines/{$book->id}.webp"));
+    expect($book->refresh()->spine_ratio)->toBe(round($stored[0] / $stored[1], 4));
+});
+
+test('removing a spine clears its ratio and keeps the version', function () {
+    $book = Book::factory()->create();
+    $this->post(route('spines.store', $book), ['image' => spineFile()]);
+
+    $this->delete(route('spines.destroy', $book));
+
+    expect($book->refresh())
+        ->spine_ratio->toBeNull()
+        ->spine_version->toBe(1);
+});
+
+test('the spine payload carries the ratio of the stored photo', function () {
+    $book = Book::factory()->create();
+    $this->post(route('spines.store', $book), ['image' => spineFile()]);
+    $book->refresh();
+
+    expect(BookPresenter::spine($book)['spine_ratio'])->toBe($book->spine_ratio)
+        ->and(BookPresenter::detail($book)['spine_ratio'])->toBe($book->spine_ratio);
+});
+
+test('the spine payload has a null ratio when the book has no photo', function () {
+    $book = Book::factory()->create();
+
+    expect(BookPresenter::spine($book))->toHaveKey('spine_ratio')->and(BookPresenter::spine($book)['spine_ratio'])->toBeNull()
+        ->and(BookPresenter::detail($book))->toHaveKey('spine_ratio')->and(BookPresenter::detail($book)['spine_ratio'])->toBeNull();
+});
+
+test('a photo stored before the ratio existed has a null ratio', function () {
+    $book = Book::factory()->create(['spine_path' => 'spines/legacy.webp', 'spine_ratio' => null]);
+
+    expect(BookPresenter::spine($book)['spine_ratio'])->toBeNull();
+});
+
 test('deleting the book removes its spine file', function () {
     $book = Book::factory()->create();
     $this->post(route('spines.store', $book), ['image' => spineFile()]);

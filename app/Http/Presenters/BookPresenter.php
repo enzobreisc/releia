@@ -46,6 +46,7 @@ final class BookPresenter
             'is_lying_down' => $book->is_lying_down,
             'spine_color' => $book->spine_color,
             'spine_url' => self::spineUrl($book),
+            'spine_ratio' => self::spineRatio($book),
         ];
     }
 
@@ -115,6 +116,7 @@ final class BookPresenter
             'description' => $book->description,
             'cover_url' => self::coverUrl($book),
             'spine_url' => self::spineUrl($book),
+            'spine_ratio' => self::spineRatio($book),
             'reading' => $reading === null ? null : [
                 'id' => $reading->id,
                 'status' => $reading->status->value,
@@ -167,5 +169,10 @@ final class BookPresenter
         return $book->spine_path === null
             ? null
             : route('spines.show', $book, absolute: false).'?v='.$book->spine_version;
+    }
+
+    public static function spineRatio(Book $book): ?float
+    {
+        return $book->spine_path === null ? null : $book->spine_ratio;
     }
 }
