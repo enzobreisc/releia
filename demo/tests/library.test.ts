@@ -24,7 +24,15 @@ const REFACTORING = 9;
 const MEMORIAS = 10;
 const FIRST_SHELF = 1;
 const SECOND_SHELF = 2;
+const THIRD_SHELF = 3;
 const SEEDED_SHELF_COUNT = 5;
+const SEEDED_SHELF_NAMES = [
+    'Clássicos brasileiros',
+    'Romances contemporâneos',
+    'Fantasia e ficção científica',
+    'Tecnologia',
+    'Não ficção',
+];
 
 afterAll(() => {
     restoreClock();
@@ -76,6 +84,10 @@ function requireBook(id: number): BookRow {
     }
 
     return book;
+}
+
+function bookNamed(title: string): BookRow | undefined {
+    return getState().tables.books.find((row) => row.title === title);
 }
 
 function shelvesNow(): BookshelfRow[] {
@@ -190,21 +202,29 @@ describe('library filters', () => {
         );
         expect(
             rows.find((row) => row.title === 'Refactoring')?.shelf_rank,
-        ).toBe(4);
+        ).toBe(11);
     });
 });
 
 describe('seeded bookcase', () => {
-    it('starts with five empty shelves named in order', () => {
+    it('starts with the five named shelves and puts every seeded book on one', () => {
         expect(shelvesNow().map((shelf) => shelf.name)).toEqual(
-            Array.from(
-                { length: SEEDED_SHELF_COUNT },
-                (_, index) => `Prateleira ${index + 1}`,
-            ),
+            SEEDED_SHELF_NAMES,
         );
         expect(
-            getState().tables.books.every((book) => book.bookshelf_id === null),
-        ).toBe(true);
+            getState()
+                .tables.books.filter((book) => book.bookshelf_id === null)
+                .map((book) => book.title),
+        ).toEqual([]);
+    });
+
+    it('puts Histórias Extraordinárias on the fantasy shelf and Ensaio sobre a cegueira on the contemporary one', () => {
+        expect(bookNamed('Histórias Extraordinárias')?.bookshelf_id).toBe(
+            THIRD_SHELF,
+        );
+        expect(bookNamed('Ensaio sobre a cegueira')?.bookshelf_id).toBe(
+            SECOND_SHELF,
+        );
     });
 });
 
@@ -261,7 +281,7 @@ describe('moving books', () => {
             bookshelf_id: null,
         });
 
-        expect(titlesInShelfOrder().slice(3, 6)).toEqual([
+        expect(titlesInShelfOrder().slice(10, 13)).toEqual([
             'Refactoring',
             'Torto Arado',
             'Sapiens',
@@ -281,15 +301,17 @@ describe('moving books', () => {
     });
 
     it('changes nothing when a book is dropped on itself', () => {
+        const before = requireBook(TORTO_ARADO).shelf_position;
+
         send('PATCH', `/library/${TORTO_ARADO}/position`, {
             before_book_id: TORTO_ARADO,
             bookshelf_id: null,
         });
 
-        expect(requireBook(TORTO_ARADO).shelf_position).toBeNull();
+        expect(requireBook(TORTO_ARADO).shelf_position).toBe(before);
     });
 
-    it('moves a book onto an empty shelf at the end of the line', () => {
+    it('moves a book onto a shelf at the end of the line', () => {
         send('PATCH', `/library/${O_HOBBIT}/position`, {
             before_book_id: null,
             bookshelf_id: SECOND_SHELF,
@@ -337,12 +359,14 @@ describe('moving books', () => {
     });
 
     it('ignores a move to a book that does not exist', () => {
+        const before = requireBook(TORTO_ARADO).shelf_position;
+
         send('PATCH', `/library/${TORTO_ARADO}/position`, {
             before_book_id: 999,
             bookshelf_id: null,
         });
 
-        expect(requireBook(TORTO_ARADO).shelf_position).toBeNull();
+        expect(requireBook(TORTO_ARADO).shelf_position).toBe(before);
     });
 });
 
@@ -386,8 +410,9 @@ describe('library listing of the bookcase', () => {
             rows.find((row) => row.title === 'Refactoring')?.bookshelf_id,
         ).toBe(SECOND_SHELF);
         expect(
-            rows.find((row) => row.title === 'Torto Arado')?.bookshelf_id,
-        ).toBeNull();
+            rows.find((row) => row.title === 'Histórias Extraordinárias')
+                ?.bookshelf_id,
+        ).toBe(THIRD_SHELF);
         expect(response.page?.props.bookcase).toEqual(
             shelvesNow().map((shelf) => ({ id: shelf.id, name: shelf.name })),
         );

@@ -6,15 +6,18 @@ require __DIR__.'/support.php';
 
 use App\Enums\ReadingStatus;
 use App\Models\Book;
+use App\Models\Bookshelf;
 use App\Models\Note;
 use App\Models\Reading;
 use App\Models\ReadingSession;
 use App\Models\Recommendation;
 use App\Models\Setting;
 use App\Models\ShoppingItem;
+use App\Services\Bookcase;
 use App\Services\CoverStore;
 use App\Services\ProfileService;
 use App\Services\QueueService;
+use App\Services\ShelfOrder;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +39,17 @@ const EDITIONS = [
     'Duna' => ['Aleph', 2017],
     'A Hora da Estrela' => ['Rocco', 2020],
     'Vidas Secas' => ['Record', 2019],
+];
+
+/**
+ * Shelves in position order. Every seeded book sits on exactly one shelf.
+ */
+const SHELVES = [
+    'Clássicos brasileiros' => ['Dom Casmurro', 'Memórias Póstumas de Brás Cubas', 'Vidas Secas', 'A Hora da Estrela'],
+    'Romances contemporâneos' => ['Torto Arado', 'O Alquimista', 'Ensaio sobre a cegueira'],
+    'Fantasia e ficção científica' => ['O Hobbit', 'Duna', 'Histórias Extraordinárias'],
+    'Tecnologia' => ['Clean Code', 'Refactoring'],
+    'Não ficção' => ['Sapiens', 'Pequeno Manual Antirracista'],
 ];
 
 /**
@@ -135,6 +149,24 @@ final class CoverCatalog
 function bookTitled(string $title): Book
 {
     return Book::query()->where('title', $title)->firstOrFail();
+}
+
+function shelveBooks(): void
+{
+    $bookcase = app(Bookcase::class);
+    $shelfOrder = app(ShelfOrder::class);
+    $shelves = Bookshelf::query()->orderBy('position')->get();
+
+    foreach (SHELVES as $name => $titles) {
+        $shelf = $shelves->shift();
+        $shelf->update(['name' => $name]);
+
+        foreach ($titles as $title) {
+            $book = bookTitled($title);
+            $shelfOrder->move($book, null);
+            $bookcase->placeOn($book, $shelf->id);
+        }
+    }
 }
 
 function addExtraBooks(): void
@@ -359,6 +391,7 @@ $app->make(DemoSeeder::class)->run();
 $covers = new CoverCatalog(DEMO_DATA_PATH.'/covers.json');
 
 addExtraBooks();
+shelveBooks();
 $bookCovers = applyEditionsAndCovers($covers);
 shiftReadingDatesToToday();
 addCurrentReadingSessions();
