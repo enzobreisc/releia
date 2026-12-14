@@ -5,7 +5,6 @@ declare(strict_types=1);
 require __DIR__.'/support.php';
 
 use App\Enums\ReadingStatus;
-use App\Enums\ShelfGrouping;
 use App\Models\Book;
 use App\Models\Note;
 use App\Models\Reading;
@@ -13,7 +12,6 @@ use App\Models\ReadingSession;
 use App\Models\Recommendation;
 use App\Models\Setting;
 use App\Models\ShoppingItem;
-use App\Services\Bookcase;
 use App\Services\CoverStore;
 use App\Services\ProfileService;
 use App\Services\QueueService;
@@ -284,18 +282,6 @@ function addRecommendations(CoverCatalog $covers): void
     }
 }
 
-function organizeBookcase(): void
-{
-    $bookcase = app(Bookcase::class);
-    $groups = collect($bookcase->groups(ShelfGrouping::Genre));
-
-    $bookcase->organize(
-        ShelfGrouping::Genre,
-        $groups->take(3)->map(fn (array $group) => ['name' => $group['label'], 'group_keys' => [$group['key']]])->all(),
-        'Outros',
-    );
-}
-
 function setProfile(): void
 {
     $profile = app(ProfileService::class);
@@ -380,7 +366,6 @@ addTortoAradoDetails();
 addQueue();
 addShoppingItems($covers);
 addRecommendations($covers);
-organizeBookcase();
 setProfile();
 Setting::put('daily_goal', 20);
 

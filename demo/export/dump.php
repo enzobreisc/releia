@@ -42,7 +42,6 @@ function staticPages(): array
         $pages["book-{$bookId}"] = "/library/{$bookId}";
     }
 
-    $pages['bookcase-setup'] = '/library/bookcase/setup';
     $pages['authors'] = '/authors';
 
     foreach (Author::query()->orderBy('id')->pluck('id') as $authorId) {

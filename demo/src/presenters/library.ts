@@ -1,21 +1,7 @@
 import { translateText } from '@/lib/i18n';
-import type {
-    BookcaseShelf,
-    HomeReading,
-    LibraryBook,
-    SetupBook,
-    Shelf,
-    ShelfGroupingOption,
-    ShelfGroupingValue,
-} from '@/types';
-import {
-    groupOf,
-    groupsOf,
-    SHELF_GROUPINGS,
-    shelfIdOf,
-    shelvesInOrder,
-} from '../domain/bookcase';
-import { bookOf, currentReadingOf, readingsOfBook } from '../domain/books';
+import type { BookcaseShelf, HomeReading, LibraryBook, Shelf } from '@/types';
+import { shelvesInOrder } from '../domain/bookcase';
+import { currentReadingOf, readingsOfBook } from '../domain/books';
 import { readingsInProgress } from '../domain/dashboard';
 import {
     countByCurrentStatus,
@@ -26,13 +12,8 @@ import {
 } from '../domain/library';
 import type { ReadModel } from '../domain/read-model';
 import { percentOf } from '../domain/progress';
-import { shelfOrderIds, sortedShelfIds } from '../domain/shelf-order';
-import type {
-    BookRow,
-    BookshelfRow,
-    ReadingRow,
-    ReadingStatus,
-} from '../state/types';
+import { shelfOrderIds } from '../domain/shelf-order';
+import type { BookRow, ReadingRow, ReadingStatus } from '../state/types';
 import { yearOf } from '../support/day';
 import { readingShelfLabel } from '../support/labels';
 import { spineBook } from './books';
@@ -53,12 +34,6 @@ type LibraryProps = {
     };
 };
 
-type BookcaseSetupProps = {
-    books: SetupBook[];
-    groupings: ShelfGroupingOption[];
-    has_shelves: boolean;
-};
-
 /** Shelf tabs after "All", in the order the library shows them. */
 const SHELF_TAB_ORDER: readonly ReadingStatus[] = [
     'reading',
@@ -67,19 +42,11 @@ const SHELF_TAB_ORDER: readonly ReadingStatus[] = [
     'abandoned',
 ];
 
-const GROUPING_LABELS: Record<ShelfGroupingValue, string> = {
-    publisher: 'Editora',
-    author: 'Autor',
-    genre: 'Gênero',
-    series: 'Série',
-};
-
 const ALL_SHELVES_LABEL = 'Todos';
 
 type LibraryContext = {
     shelfRanks: ReadonlyMap<number, number>;
     queuePositions: ReadonlyMap<number, number>;
-    shelves: BookshelfRow[];
 };
 
 function libraryContext(model: ReadModel): LibraryContext {
@@ -96,7 +63,6 @@ function libraryContext(model: ReadModel): LibraryContext {
                 item.position,
             ]),
         ),
-        shelves: shelvesInOrder(model.state.tables),
     };
 }
 
@@ -132,7 +98,7 @@ function libraryBook(
             readingsCount: readingsOfBook(model, book.id).length,
         }),
         shelf_rank: rankOf(context, book.id),
-        bookshelf_id: shelfIdOf(model, context.shelves, book),
+        bookshelf_id: book.bookshelf_id,
         current_page: reading?.current_page ?? 0,
         percent:
             reading === null
@@ -147,7 +113,6 @@ function bookcaseShelves(model: ReadModel): BookcaseShelf[] {
     return shelvesInOrder(model.state.tables).map((shelf) => ({
         id: shelf.id,
         name: shelf.name,
-        is_catch_all: shelf.is_catch_all === 1,
     }));
 }
 
@@ -196,43 +161,5 @@ export function libraryProps(
             shelf: filter.shelf,
             sort: filter.sort,
         },
-    };
-}
-
-function groupingLabel(model: ReadModel, grouping: ShelfGroupingValue): string {
-    return translateText(model.locale, GROUPING_LABELS[grouping]);
-}
-
-function groupKeysOfBook(
-    model: ReadModel,
-    book: BookRow,
-): Record<ShelfGroupingValue, string | null> {
-    return {
-        publisher: groupOf(model, 'publisher', book)?.key ?? null,
-        author: groupOf(model, 'author', book)?.key ?? null,
-        genre: groupOf(model, 'genre', book)?.key ?? null,
-        series: groupOf(model, 'series', book)?.key ?? null,
-    };
-}
-
-function setupBook(model: ReadModel, book: BookRow): SetupBook {
-    return {
-        ...spineBook(model, book),
-        group_keys: groupKeysOfBook(model, book),
-    };
-}
-
-/** BookcaseSetupController::create: every book in line order, with its group under each grouping. */
-export function bookcaseSetupProps(model: ReadModel): BookcaseSetupProps {
-    return {
-        books: sortedShelfIds(model).map((id) =>
-            setupBook(model, bookOf(model, id)),
-        ),
-        groupings: SHELF_GROUPINGS.map((grouping) => ({
-            value: grouping,
-            label: groupingLabel(model, grouping),
-            groups: groupsOf(model, grouping),
-        })),
-        has_shelves: model.state.tables.bookshelves.length > 0,
     };
 }

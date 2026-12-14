@@ -64,10 +64,6 @@ export type BookshelfRow = {
     id: number;
     name: string;
     position: number;
-    grouping: string | null;
-    /** JSON array, kept as text as the export stores it. */
-    group_keys: string | null;
-    is_catch_all: Flag;
     created_at: string;
     updated_at: string;
 };
