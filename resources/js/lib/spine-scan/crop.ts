@@ -1,57 +1,44 @@
-import {
-    cropRatioOf,
-    cropSizeInSource,
-    photoToStage,
-    STAGE_WIDTH,
-} from '@/lib/spine-scan/framing';
-import type { Point, SpineFraming } from '@/lib/spine-scan/framing';
+import { longestEdgeBetween, warpToRect } from '@/lib/spine-scan/perspective';
+import type { Quad } from '@/lib/spine-scan/perspective';
 
-export const MAX_SPINE_WIDTH = 400;
-export const MAX_SPINE_HEIGHT = 1200;
+const MAX_SPINE_WIDTH = 400;
+const MAX_SPINE_HEIGHT = 1200;
 export const SPINE_IMAGE_TYPE = 'image/webp';
-export const SPINE_IMAGE_QUALITY = 0.9;
+const SPINE_IMAGE_QUALITY = 0.9;
 
-const PREVIEW_HEIGHT = 720;
-const PREVIEW_WIDTH = Math.round(PREVIEW_HEIGHT * STAGE_WIDTH);
+const TOP_EDGE = [0, 1] as const;
+const RIGHT_EDGE = [1, 2] as const;
+const BOTTOM_EDGE = [2, 3] as const;
+const LEFT_EDGE = [3, 0] as const;
 
-export type SpineImage = ImageBitmap;
+type OutputSize = { width: number; height: number };
 
-function paintStage(
-    target: HTMLCanvasElement,
-    image: SpineImage,
-    framing: SpineFraming,
-    origin: Point,
-    pixelsPerUnit: number,
-): void {
-    const context = target.getContext('2d');
-
-    if (context === null) {
-        throw new Error('Canvas 2D context is unavailable');
-    }
-
-    const { a, b, c, d, e, f } = photoToStage(framing);
-
-    context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, target.width, target.height);
-    context.setTransform(
-        pixelsPerUnit * a,
-        pixelsPerUnit * b,
-        pixelsPerUnit * c,
-        pixelsPerUnit * d,
-        pixelsPerUnit * (e - origin.x),
-        pixelsPerUnit * (f - origin.y),
+/**
+ * The flattened spine is as tall as the framed spine is in the photo, but never upscaled
+ * past the quad's own edges and never beyond the stored maximum.
+ */
+function outputSizeOf(quad: Quad, ratio: number): OutputSize {
+    const verticalEdge = Math.max(
+        longestEdgeBetween(quad, ...RIGHT_EDGE),
+        longestEdgeBetween(quad, ...LEFT_EDGE),
     );
-    context.drawImage(image, 0, 0);
-}
+    const horizontalEdge = Math.max(
+        longestEdgeBetween(quad, ...TOP_EDGE),
+        longestEdgeBetween(quad, ...BOTTOM_EDGE),
+    );
+    const height = Math.max(
+        1,
+        Math.round(
+            Math.min(
+                MAX_SPINE_HEIGHT,
+                verticalEdge,
+                Math.floor(MAX_SPINE_WIDTH / ratio),
+                horizontalEdge / ratio,
+            ),
+        ),
+    );
 
-export function drawStagePreview(
-    target: HTMLCanvasElement,
-    image: SpineImage,
-    framing: SpineFraming,
-): void {
-    target.width = PREVIEW_WIDTH;
-    target.height = PREVIEW_HEIGHT;
-    paintStage(target, image, framing, { x: 0, y: 0 }, PREVIEW_HEIGHT);
+    return { width: Math.max(1, Math.round(height * ratio)), height };
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
@@ -67,32 +54,23 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
     });
 }
 
-export function cropSpineImage(
-    image: SpineImage,
-    framing: SpineFraming,
+export function warpSpineImage(
+    pixels: ImageData,
+    quad: Quad,
+    ratio: number,
 ): Promise<Blob> {
-    const ratio = cropRatioOf(framing);
-    const sourceWidth = cropSizeInSource(framing).width;
-    const width = Math.max(
-        1,
-        Math.min(
-            MAX_SPINE_WIDTH,
-            Math.round(sourceWidth),
-            Math.floor(MAX_SPINE_HEIGHT * ratio),
-        ),
-    );
-    const output = document.createElement('canvas');
+    const { width, height } = outputSizeOf(quad, ratio);
+    const flat = warpToRect(pixels, quad, width, height);
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
 
-    output.width = width;
-    output.height = Math.max(1, Math.round(width / ratio));
+    if (context === null) {
+        throw new Error('Canvas 2D context is unavailable');
+    }
 
-    paintStage(
-        output,
-        image,
-        framing,
-        framing.crop,
-        width / framing.crop.width,
-    );
+    canvas.width = width;
+    canvas.height = height;
+    context.putImageData(new ImageData(flat.data, width, height), 0, 0);
 
-    return canvasToBlob(output);
+    return canvasToBlob(canvas);
 }

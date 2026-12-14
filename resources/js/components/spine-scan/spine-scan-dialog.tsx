@@ -1,17 +1,17 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import { CropEditor } from '@/components/spine-scan/crop-editor';
+import { ScanEditor } from '@/components/spine-scan/scan-editor';
 import { SpinePhotoPicker } from '@/components/spine-scan/spine-photo-picker';
 import { SpinePreview } from '@/components/spine-scan/spine-preview';
 import { Button } from '@/components/form';
 import { Dialog } from '@/components/dialog';
 import type { SpineScanQueue } from '@/hooks/use-spine-scan';
 import { useSpinePreview } from '@/hooks/use-spine-preview';
-import type { SpinePhoto } from '@/hooks/use-spine-preview';
 import { useTranslation } from '@/hooks/use-translation';
-import { cropSpineImage, SPINE_IMAGE_TYPE } from '@/lib/spine-scan/crop';
+import { SPINE_IMAGE_TYPE, warpSpineImage } from '@/lib/spine-scan/crop';
 import { convertHeicPhoto, isHeicPhoto } from '@/lib/spine-scan/heic';
-import { cropRatioOf, framingFor } from '@/lib/spine-scan/framing';
+import { isScannable, scanPhotoOf } from '@/lib/spine-scan/photo';
+import type { ScanPhoto } from '@/lib/spine-scan/photo';
 import { standingRatio } from '@/lib/spine-scan/spine-book';
 import { store } from '@/routes/spines';
 import type { SpineBook } from '@/types';
@@ -28,14 +28,15 @@ export function SpineScanDialog({
     onClose: () => void;
 }) {
     const { t, number } = useTranslation();
-    const [photo, setPhoto] = useState<SpinePhoto | null>(null);
+    const [photo, setPhoto] = useState<ScanPhoto | null>(null);
     const [pickError, setPickError] = useState<string | null>(null);
     const [saveError, setSaveError] = useState<string | null>(null);
     const [isSaving, setIsSaving] = useState(false);
     const [isConverting, setIsConverting] = useState(false);
     const pickAbort = useRef<AbortController | null>(null);
     const ratio = standingRatio(book);
-    const previewUrl = useSpinePreview(photo);
+    const previewUrl = useSpinePreview(photo, ratio);
+    const canSave = photo !== null && isScannable(photo);
 
     useEffect(() => () => pickAbort.current?.abort(), []);
 
@@ -55,7 +56,7 @@ export function SpineScanDialog({
             const image = await createImageBitmap(source);
 
             if (!controller.signal.aborted) {
-                setPhoto({ image, framing: framingFor(image, ratio) });
+                setPhoto(scanPhotoOf(image, ratio));
             }
         } catch {
             if (!controller.signal.aborted) {
@@ -79,7 +80,7 @@ export function SpineScanDialog({
         let blob: Blob;
 
         try {
-            blob = await cropSpineImage(photo.image, photo.framing);
+            blob = await warpSpineImage(photo.pixels, photo.quad, ratio);
         } catch {
             setIsSaving(false);
             setSaveError(t('Não foi possível ler esta foto.'));
@@ -146,14 +147,14 @@ export function SpineScanDialog({
                         <Button
                             variant={hasNext ? 'secondary' : 'primary'}
                             onClick={() => save(false)}
-                            disabled={isSaving}
+                            disabled={isSaving || !canSave}
                         >
                             {t('Salvar e fechar')}
                         </Button>
                         {hasNext && (
                             <Button
                                 onClick={() => save(true)}
-                                disabled={isSaving}
+                                disabled={isSaving || !canSave}
                             >
                                 {t('Salvar e escanear o próximo')}
                             </Button>
@@ -180,21 +181,20 @@ export function SpineScanDialog({
             ) : (
                 <>
                     <p className="text-caption text-secondary">
-                        {t(
-                            'Arraste a foto, ajuste a moldura e use o zoom para enquadrar a lombada.',
-                        )}
+                        {t('Arraste os 4 cantos até os cantos da lombada.')}
                     </p>
-                    <CropEditor
-                        image={photo.image}
-                        framing={photo.framing}
-                        ratio={ratio}
-                        onChange={(framing) => setPhoto({ ...photo, framing })}
-                    />
-                    <SpinePreview
-                        book={book}
-                        spineUrl={previewUrl}
-                        spineRatio={cropRatioOf(photo.framing)}
-                    />
+                    <ScanEditor photo={photo} onChange={setPhoto} />
+                    {!canSave && (
+                        <p
+                            role="alert"
+                            className="text-caption font-semibold text-danger"
+                        >
+                            {t(
+                                'Ajuste os cantos: eles precisam formar um quadrilátero convexo, no sentido horário, com ao menos 1% da foto.',
+                            )}
+                        </p>
+                    )}
+                    <SpinePreview book={book} spineUrl={previewUrl} />
                     {saveError !== null && (
                         <p
                             role="alert"

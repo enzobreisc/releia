@@ -23,7 +23,6 @@ export function spineBookOf(book: BookDetail): SpineBook {
         is_lying_down: false,
         spine_color: null,
         spine_url: book.spine_url,
-        spine_ratio: book.spine_ratio,
     };
 }
 

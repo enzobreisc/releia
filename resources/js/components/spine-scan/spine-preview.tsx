@@ -4,15 +4,13 @@ import type { SpineBook } from '@/types';
 
 const PREVIEW_SCALE = 0.8;
 
-/** The real spine component, drawn standing, so the photo shows as it will on the shelf. */
+/** The real spine component, drawn standing, so the flattened photo shows as it will on the shelf. */
 export function SpinePreview({
     book,
     spineUrl,
-    spineRatio,
 }: {
     book: SpineBook;
     spineUrl: string | null;
-    spineRatio: number;
 }) {
     const { t } = useTranslation();
 
@@ -27,7 +25,6 @@ export function SpinePreview({
                     ...book,
                     is_lying_down: false,
                     spine_url: spineUrl,
-                    spine_ratio: spineRatio,
                 }}
                 scale={PREVIEW_SCALE}
             />
