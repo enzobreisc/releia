@@ -10,14 +10,12 @@ export function LibraryShelves({
     mode,
     books,
     bookcase,
-    isFiltered,
     editing,
     onLogReading,
 }: {
     mode: ShelfMode;
     books: LibraryBook[];
     bookcase: BookcaseShelf[];
-    isFiltered: boolean;
     editing: BookcaseEditing;
     onLogReading: (bookId: number) => void;
 }) {
@@ -26,11 +24,6 @@ export function LibraryShelves({
     }
 
     return (
-        <LibraryBookcase
-            books={books}
-            shelves={bookcase}
-            isFiltered={isFiltered}
-            editing={editing}
-        />
+        <LibraryBookcase books={books} shelves={bookcase} editing={editing} />
     );
 }

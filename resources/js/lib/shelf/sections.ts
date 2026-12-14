@@ -1,22 +1,30 @@
 import type { BookcaseShelf, LibraryBook, SpineBook } from '@/types';
 
-/** One shelf as drawn: a named shelf, or the unnamed one holding books that belong to none. */
+/** One part of the bookcase as drawn: a named shelf, the tray of books on no shelf, or a nameless wall. */
 export type ShelfSection = {
     key: string;
     shelfId: number | null;
     name: string | null;
-    isRemovable: boolean;
+    isTray: boolean;
     books: SpineBook[];
 };
 
-const UNSHELVED_KEY = 'unshelved';
-
 export function unshelvedSection(books: SpineBook[]): ShelfSection {
     return {
-        key: UNSHELVED_KEY,
+        key: 'unshelved',
         shelfId: null,
         name: null,
-        isRemovable: false,
+        isTray: false,
+        books,
+    };
+}
+
+function traySection(books: SpineBook[]): ShelfSection {
+    return {
+        key: 'tray',
+        shelfId: null,
+        name: null,
+        isTray: true,
         books,
     };
 }
@@ -24,25 +32,20 @@ export function unshelvedSection(books: SpineBook[]): ShelfSection {
 export function buildSections(
     books: LibraryBook[],
     shelves: BookcaseShelf[],
-    { includeEmpty }: { includeEmpty: boolean },
 ): ShelfSection[] {
     const ordered = [...books].sort((a, b) => a.shelf_rank - b.shelf_rank);
     const shelfIds = new Set(shelves.map((shelf) => shelf.id));
-    const sections = shelves
-        .map((shelf) => ({
-            key: String(shelf.id),
-            shelfId: shelf.id,
-            name: shelf.name,
-            isRemovable: !shelf.is_catch_all,
-            books: ordered.filter((book) => book.bookshelf_id === shelf.id),
-        }))
-        .filter((section) => includeEmpty || section.books.length > 0);
-    const unshelved = ordered.filter(
+    const shelfSections = shelves.map((shelf): ShelfSection => ({
+        key: String(shelf.id),
+        shelfId: shelf.id,
+        name: shelf.name,
+        isTray: false,
+        books: ordered.filter((book) => book.bookshelf_id === shelf.id),
+    }));
+    const trayBooks = ordered.filter(
         (book) =>
             book.bookshelf_id === null || !shelfIds.has(book.bookshelf_id),
     );
 
-    return unshelved.length > 0
-        ? [...sections, unshelvedSection(unshelved)]
-        : sections;
+    return [traySection(trayBooks), ...shelfSections];
 }

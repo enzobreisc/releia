@@ -56,14 +56,12 @@ export default function Library({
     const [loggingBookId, setLoggingBookId] = useState<number | null>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const searchDebouncer = useDebouncer(SEARCH_DELAY_MS);
-    const editing = useBookcaseEditing(books);
+    const editing = useBookcaseEditing();
     const isShelfView = view === 'shelf';
     const total = shelves[0]?.count ?? 0;
     const loggingReading = in_progress.find(
         (reading) => reading.book_id === loggingBookId,
     );
-    const isFiltered =
-        filters.q !== '' || filters.genre !== '' || filters.shelf !== null;
     const bookCount = plural(total, 'livro', 'livros');
 
     function apply(changes: Partial<LibraryFilters>) {
@@ -137,10 +135,7 @@ export default function Library({
                             />
                         )}
                         {isShelfView && shelfMode === 'own' && (
-                            <BookcaseActions
-                                editing={editing}
-                                hasShelves={bookcase.length > 0}
-                            />
+                            <BookcaseActions editing={editing} />
                         )}
                         <Link href={addBook.url()} className={buttonClass()}>
                             <PlusIcon /> {t('Adicionar livro')}
@@ -167,7 +162,6 @@ export default function Library({
                     mode={shelfMode}
                     books={books}
                     bookcase={bookcase}
-                    isFiltered={isFiltered}
                     editing={editing}
                     onLogReading={setLoggingBookId}
                 />

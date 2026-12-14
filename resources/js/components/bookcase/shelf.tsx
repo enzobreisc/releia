@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { DragEvent, ReactNode } from 'react';
 import { Spine } from '@/components/bookcase/spine';
 import { ShelfWall } from '@/components/bookcase/shelf-wall';
 import { useTranslation } from '@/hooks/use-translation';
@@ -13,6 +13,56 @@ export type ShelfDrag = {
     onEnd: () => void;
     onDrop: (beforeBookId: number | null) => void;
 };
+
+/** Makes a whole box accept drops, so a book dropped on empty space goes to its end. */
+export function useShelfDrop(drag: ShelfDrag | undefined) {
+    const [isOver, setIsOver] = useState(false);
+
+    return {
+        isOver,
+        dropZoneProps: {
+            onDragOver(event: DragEvent<HTMLElement>) {
+                if (drag?.isDragging) {
+                    event.preventDefault();
+                    setIsOver(true);
+                }
+            },
+            onDragLeave: () => setIsOver(false),
+            onDrop(event: DragEvent<HTMLElement>) {
+                event.preventDefault();
+                setIsOver(false);
+                drag?.onDrop(null);
+            },
+        },
+    };
+}
+
+export function ShelfSpine({
+    book,
+    scale,
+    drag,
+    onTogglePosture,
+}: {
+    book: SpineBook;
+    scale: number;
+    drag?: ShelfDrag;
+    onTogglePosture?: (book: SpineBook) => void;
+}) {
+    return (
+        <Spine
+            book={book}
+            scale={scale}
+            drag={
+                drag && {
+                    onStart: () => drag.onStart(book.id),
+                    onEnd: drag.onEnd,
+                    onDropBefore: () => drag.onDrop(book.id),
+                }
+            }
+            onTogglePosture={onTogglePosture && (() => onTogglePosture(book))}
+        />
+    );
+}
 
 export function Shelf({
     section,
@@ -32,43 +82,12 @@ export function Shelf({
     actions?: ReactNode;
 }) {
     const { t, plural, translateText } = useTranslation();
-    const [isOver, setIsOver] = useState(false);
-
-    function renderSpine(book: SpineBook) {
-        return (
-            <Spine
-                key={book.id}
-                book={book}
-                scale={scale}
-                drag={
-                    drag && {
-                        onStart: () => drag.onStart(book.id),
-                        onEnd: drag.onEnd,
-                        onDropBefore: () => drag.onDrop(book.id),
-                    }
-                }
-                onTogglePosture={
-                    onTogglePosture && (() => onTogglePosture(book))
-                }
-            />
-        );
-    }
+    const { isOver, dropZoneProps } = useShelfDrop(drag);
 
     return (
         <section
             aria-label={section.name ?? t('Estante')}
-            onDragOver={(event) => {
-                if (drag?.isDragging) {
-                    event.preventDefault();
-                    setIsOver(true);
-                }
-            }}
-            onDragLeave={() => setIsOver(false)}
-            onDrop={(event) => {
-                event.preventDefault();
-                setIsOver(false);
-                drag?.onDrop(null);
-            }}
+            {...dropZoneProps}
             className={cn(
                 'flex flex-col gap-3 rounded-sm',
                 isOver && 'inset-ring-primary',
@@ -91,7 +110,15 @@ export function Shelf({
                 books={section.books}
                 width={width}
                 scale={scale}
-                renderBook={renderSpine}
+                renderBook={(book) => (
+                    <ShelfSpine
+                        key={book.id}
+                        book={book}
+                        scale={scale}
+                        drag={drag}
+                        onTogglePosture={onTogglePosture}
+                    />
+                )}
                 emptyLabel={drag ? t('Arraste livros para cá') : t('(vazio)')}
             />
         </section>

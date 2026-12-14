@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Shelf } from '@/components/bookcase/shelf';
+import type { ShelfDrag } from '@/components/bookcase/shelf';
+import { ShelfTray } from '@/components/bookcase/shelf-tray';
 import { useElementWidth } from '@/hooks/use-element-width';
 import type { ShelfSection } from '@/lib/shelf/sections';
 import type { SpineBook } from '@/types';
@@ -43,27 +45,42 @@ export function Bookcase({
         setDragging(null);
     }
 
+    function dragFor(section: ShelfSection): ShelfDrag | undefined {
+        if (!onMove) {
+            return undefined;
+        }
+
+        return {
+            isDragging: dragging !== null,
+            onStart: setDragging,
+            onEnd: () => setDragging(null),
+            onDrop: (beforeBookId) => drop(section, beforeBookId),
+        };
+    }
+
     return (
         <div ref={ref} className="flex flex-col gap-5">
-            {sections.map((section) => (
-                <Shelf
-                    key={section.key}
-                    section={section}
-                    width={width}
-                    scale={scale}
-                    drag={
-                        onMove && {
-                            isDragging: dragging !== null,
-                            onStart: setDragging,
-                            onEnd: () => setDragging(null),
-                            onDrop: (beforeBookId) =>
-                                drop(section, beforeBookId),
-                        }
-                    }
-                    onTogglePosture={onTogglePosture}
-                    actions={renderActions?.(section)}
-                />
-            ))}
+            {sections.map((section) =>
+                section.isTray ? (
+                    <ShelfTray
+                        key={section.key}
+                        section={section}
+                        scale={scale}
+                        drag={dragFor(section)}
+                        onTogglePosture={onTogglePosture}
+                    />
+                ) : (
+                    <Shelf
+                        key={section.key}
+                        section={section}
+                        width={width}
+                        scale={scale}
+                        drag={dragFor(section)}
+                        onTogglePosture={onTogglePosture}
+                        actions={renderActions?.(section)}
+                    />
+                ),
+            )}
         </div>
     );
 }
