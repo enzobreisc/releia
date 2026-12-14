@@ -28,7 +28,7 @@
 
 - Os fluxos principais funcionam: biblioteca e estantes, adicionar livros, sessões de leitura, anotações, estatísticas, linha do tempo, fila, lista de compras e sugestões. As sugestões de exemplo já vêm prontas.
 - Sua biblioteca fica no armazenamento local deste navegador e nunca é enviada a um servidor; "Restaurar dados" traz a biblioteca de exemplo de volta. As buscas de livros ainda vão do navegador para a Open Library e a BrasilAPI.
-- Algumas coisas só funcionam no app: a janela da barra de menu, o registro pelo celular via Tailscale, as buscas no Google Books e a consulta de preços.
+- Algumas coisas só funcionam no app: a janela da barra de menu, o registro pelo celular via Tailscale, as buscas no Google Books, a consulta de preços e o escaneamento de lombadas.
 - Como funciona: a demonstração reaproveita as páginas React de `resources/js`. Os presenters do Laravel foram portados para TypeScript (`demo/src/presenters`) e conferidos contra páginas de referência exportadas do app em PHP, e os fluxos do usuário (adicionar, ler, comprar, desfazer) são reproduzidos a partir de cenários gravados no app. Detalhes em [demo/README.md](demo/README.md) (em inglês).
 
 ## Funcionalidades
@@ -37,6 +37,7 @@
 - **Registre sessões de leitura** na página inicial: arraste a barra ou digite a página em que você está, use +10, +25 ou +50 para avançar e clique em "Terminei" para concluir. Clique em "Iniciar sessão" para cronometrar a leitura. Uma janela na barra de menu, aberta com um atalho global (`⌘⇧L`, por padrão), registra a sessão sem sair do que você está fazendo.
 - **Registre pelo celular**: o mesmo registro rápido é instalado na tela de início como web app e fala com o Mac pelo [Tailscale](https://tailscale.com), usando o mesmo banco. Ele registra a página em que você está, com cronômetro opcional, e um widget na tela de bloqueio conta a sessão em andamento ([configuração](docs/mobile-quick-log.md)).
 - **Biblioteca** em grade de capas ou numa estante de prateleiras nomeadas: a estante começa com cinco prateleiras vazias, onde você cria, renomeia e remove prateleiras e arrasta cada livro para onde quiser, em qualquer ordem; livros sem prateleira ficam na bandeja "Sem prateleira". As lombadas partem da capa real da edição, com um visual por editora.
+- **Escaneamento de lombadas**: a partir de uma foto da prateleira (fotos HEIC do iPhone são convertidas automaticamente com a ferramenta `sips` do macOS), você marca os quatro cantos de uma lombada com uma lupa, e o app corrige a perspectiva e ajusta o resultado ao formato de lombada da estante. "Salvar e escanear o próximo" percorre todos os livros sem foto, e um livro deitado gira a mesma foto em 90 graus.
 - **Página do livro** com todas as leituras, suas sessões, notas em Markdown e uma resenha por leitura; releituras são registradas separadamente.
 - **Estatísticas**: livros e páginas por mês, ritmo, previsão da meta anual, gêneros e autores mais lidos e um calendário de leitura.
 - **Wrapped**: um resumo do ano que pode ser exportado como quatro imagens.

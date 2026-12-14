@@ -28,7 +28,7 @@
 
 - The main flows work: library and shelves, adding books, reading sessions, notes, stats, timeline, queue, shopping list and suggestions. The sample suggestions come ready-made.
 - Your library stays in your browser's local storage and is never sent to a server; "Restore data" brings the sample library back. Book searches still go from the browser to Open Library and BrasilAPI.
-- Some things only work in the app: the menu bar window, the phone quick log over Tailscale, Google Books lookups and price lookups.
+- Some things only work in the app: the menu bar window, the phone quick log over Tailscale, Google Books lookups, price lookups and spine scanning.
 - How it works: the demo reuses the React pages from `resources/js`. The Laravel presenters are ported to TypeScript (`demo/src/presenters`) and checked against golden pages exported from the PHP app, and the user flows (add, read, shop, undo) are replayed from scenarios recorded from the app. Details in [demo/README.md](demo/README.md).
 
 ## Features
@@ -37,6 +37,7 @@
 - **Log reading sessions** on the home page: drag the bar or type the page you are on, use +10, +25 or +50 to jump ahead, and press "I'm done" to finish. Press "Start session" to time the reading. A menu bar window, opened by a global shortcut (`⌘⇧L` by default), logs a session without leaving what you are doing.
 - **Log from your phone**: the same quick log installs on the home screen as a web app and talks to the Mac over [Tailscale](https://tailscale.com), sharing its database. It records the page you are on, optionally timed with a stopwatch, and a lock screen widget counts the current session ([setup](docs/mobile-quick-log.md)).
 - **Library** as a cover grid or a bookcase of named shelves: the bookcase starts with five empty shelves, where you create, rename and remove shelves and drag each book wherever you like, in any order; books without a shelf wait in a "No shelf" tray. Spines are drawn from the real edition's cover with a look per publisher.
+- **Spine scanning** from a photo of the shelf (iPhone HEIC photos are converted automatically with the macOS `sips` tool): mark the four corners of a spine with a magnifier loupe, and the app flattens the perspective and fits the result to the bookcase's spine shape. "Save and scan the next" walks through every book without a photo, and a lying book turns the same photo 90 degrees.
 - **Book page** with every reading, its sessions, Markdown notes and a review per reading; rereads are tracked separately.
 - **Statistics**: books and pages per month, pace, yearly goal forecast, top genres and authors, and a reading calendar heat map.
 - **Wrapped**: a yearly summary that can be exported as four images.
