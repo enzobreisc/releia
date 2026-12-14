@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Book;
+use App\Models\Bookshelf;
 use App\Services\ShelfOrder;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -53,7 +54,7 @@ test('a dropped book lands exactly where it was dropped', function () {
     shelvedBook('C', 'Caio Costa');
     $d = shelvedBook('D', 'Dani Dias');
 
-    $this->patch(route('books.move', $a), ['before_book_id' => $d->id])->assertRedirect();
+    $this->patch(route('books.move', $a), ['before_book_id' => $d->id, 'bookshelf_id' => null])->assertRedirect();
 
     expect(shelfTitles())->toBe(['B', 'C', 'A', 'D']);
 });
@@ -63,7 +64,7 @@ test('a book dropped without a target goes to the end', function () {
     shelvedBook('B', 'Beto Barros');
     shelvedBook('C', 'Caio Costa');
 
-    $this->patch(route('books.move', $a), ['before_book_id' => null])->assertRedirect();
+    $this->patch(route('books.move', $a), ['before_book_id' => null, 'bookshelf_id' => null])->assertRedirect();
 
     expect(shelfTitles())->toBe(['B', 'C', 'A']);
 });
@@ -73,7 +74,7 @@ test('a book added after a move sorts next to its neighbours and leaves the othe
     shelvedBook('C', 'Caio Costa');
     $d = shelvedBook('D', 'Dani Dias');
 
-    $this->patch(route('books.move', $a), ['before_book_id' => $d->id]);
+    $this->patch(route('books.move', $a), ['before_book_id' => $d->id, 'bookshelf_id' => null]);
     expect(shelfTitles())->toBe(['C', 'A', 'D']);
 
     shelvedBook('B', 'Beto Barros');
@@ -88,8 +89,8 @@ test('moving a book keeps the hand-made order of the others', function () {
     $d = shelvedBook('D', 'Dani Dias');
     $e = shelvedBook('E', 'Edu Egito');
 
-    $this->patch(route('books.move', $e), ['before_book_id' => $a->id]);
-    $this->patch(route('books.move', $d), ['before_book_id' => $b->id]);
+    $this->patch(route('books.move', $e), ['before_book_id' => $a->id, 'bookshelf_id' => null]);
+    $this->patch(route('books.move', $d), ['before_book_id' => $b->id, 'bookshelf_id' => null]);
 
     expect(shelfTitles())->toBe(['E', 'A', 'D', 'B', 'C']);
 });
@@ -99,7 +100,7 @@ test('dropping before a visible book in a filtered library lands in the full ord
     shelvedBook('R1', 'Beto Barros', ['genre' => 'Romance']);
     $mysteryTarget = shelvedBook('M2', 'Caio Costa', ['genre' => 'Mistério']);
 
-    $this->patch(route('books.move', $mystery), ['before_book_id' => $mysteryTarget->id]);
+    $this->patch(route('books.move', $mystery), ['before_book_id' => $mysteryTarget->id, 'bookshelf_id' => null]);
 
     expect(shelfTitles())->toBe(['R1', 'M1', 'M2']);
 
@@ -113,7 +114,7 @@ test('moving a book leaves updated_at alone, since it versions the cover url', f
     $b = shelvedBook('B', 'Beto Barros');
     $this->travelTo('2026-02-01 10:00:00');
 
-    $this->patch(route('books.move', $a), ['before_book_id' => null]);
+    $this->patch(route('books.move', $a), ['before_book_id' => null, 'bookshelf_id' => null]);
 
     expect($a->refresh()->updated_at?->toDateString())->toBe('2026-01-01')
         ->and($b->refresh()->updated_at?->toDateString())->toBe('2026-01-01');
@@ -123,7 +124,7 @@ test('dropping a book on itself changes nothing', function () {
     $a = shelvedBook('A', 'Ana Alves');
     shelvedBook('B', 'Beto Barros');
 
-    $this->patch(route('books.move', $a), ['before_book_id' => $a->id])->assertRedirect();
+    $this->patch(route('books.move', $a), ['before_book_id' => $a->id, 'bookshelf_id' => null])->assertRedirect();
 
     expect($a->refresh()->shelf_position)->toBeNull();
 });
@@ -137,4 +138,32 @@ test('the library sends each book its rank, surname and publisher', function () 
             && collect($books)->firstWhere('title', 'A')['author_surname'] === 'Alves'
             && collect($books)->firstWhere('title', 'A')['publisher_key'] === 'edipro'
             && collect($books)->firstWhere('title', 'B')['publisher_key'] === 'editora 34'));
+});
+
+test('a book dropped before a book on another shelf lands before it and takes that shelf', function () {
+    $a = shelvedBook('A', 'Ana Alves');
+    $b = shelvedBook('B', 'Beto Barros');
+    $c = shelvedBook('C', 'Caio Costa');
+    $first = Bookshelf::query()->where('position', 0)->value('id');
+    $second = Bookshelf::query()->where('position', 1)->value('id');
+    $this->patch(route('books.move', $b), ['before_book_id' => null, 'bookshelf_id' => $first]);
+    $this->patch(route('books.move', $c), ['before_book_id' => null, 'bookshelf_id' => $second]);
+
+    $this->patch(route('books.move', $a), ['before_book_id' => $c->id, 'bookshelf_id' => $second])->assertRedirect();
+
+    expect(shelfTitles())->toBe(['B', 'A', 'C'])
+        ->and($a->refresh()->bookshelf_id)->toBe($second);
+});
+
+test('a book dropped on a shelf without a target goes to the end of that shelf', function () {
+    $a = shelvedBook('A', 'Ana Alves');
+    $b = shelvedBook('B', 'Beto Barros');
+    $c = shelvedBook('C', 'Caio Costa');
+    $shelf = Bookshelf::query()->where('position', 0)->value('id');
+    $this->patch(route('books.move', $b), ['before_book_id' => null, 'bookshelf_id' => $shelf]);
+    $this->patch(route('books.move', $c), ['before_book_id' => null, 'bookshelf_id' => $shelf]);
+
+    $this->patch(route('books.move', $a), ['before_book_id' => null, 'bookshelf_id' => $shelf])->assertRedirect();
+
+    expect(shelfTitles())->toBe(['B', 'C', 'A']);
 });

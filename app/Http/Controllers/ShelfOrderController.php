@@ -13,12 +13,10 @@ class ShelfOrderController extends Controller
     public function move(MoveBookRequest $request, Book $book, ShelfOrder $shelfOrder, Bookcase $bookcase): RedirectResponse
     {
         $beforeBookId = $request->validated('before_book_id');
+        $bookshelfId = $request->validated('bookshelf_id');
 
         $shelfOrder->move($book, $beforeBookId === null ? null : (int) $beforeBookId);
-
-        if ($request->has('bookshelf_id')) {
-            $bookcase->placeOn($book, $request->integer('bookshelf_id') ?: null);
-        }
+        $bookcase->placeOn($book, $bookshelfId === null ? null : (int) $bookshelfId);
 
         return back();
     }

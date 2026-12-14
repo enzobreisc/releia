@@ -47,18 +47,16 @@ class LibraryController extends Controller
         $positions = QueueItem::query()->pluck('position', 'book_id')->map(fn ($position) => (int) $position)->all();
 
         $ranks = array_flip($shelfOrder->ids());
-        $shelfIds = $bookcase->shelfIds($books);
 
         return Inertia::render('library', [
             'books' => $books->map(fn (Book $book) => [
                 ...BookPresenter::library($book, $positions[$book->id] ?? null),
                 'shelf_rank' => $ranks[$book->id],
-                'bookshelf_id' => $shelfIds[$book->id],
+                'bookshelf_id' => $book->bookshelf_id,
             ]),
             'bookcase' => $bookcase->shelves()->map(fn (Bookshelf $shelf) => [
                 'id' => $shelf->id,
                 'name' => $shelf->name,
-                'is_catch_all' => $shelf->is_catch_all,
             ]),
             'shelves' => $this->shelves(),
             'in_progress' => $dashboard->homeReadings(),

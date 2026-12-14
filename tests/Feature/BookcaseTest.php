@@ -2,8 +2,12 @@
 
 use App\Models\Book;
 use App\Models\Bookshelf;
-use App\Services\Bookcase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
+
+const FREE_SHELVES_MIGRATION = 'migrations/2026_12_13_100000_make_bookshelves_free.php';
+const SEEDED_SHELF_NAMES = ['Prateleira 1', 'Prateleira 2', 'Prateleira 3', 'Prateleira 4', 'Prateleira 5'];
 
 /**
  * @param  array<string, mixed>  $attributes
@@ -13,204 +17,157 @@ function bookcaseBook(string $title, string $author, array $attributes = []): Bo
     return Book::factory()->withAuthors([$author])->create(['title' => $title, ...$attributes]);
 }
 
+function shelfAt(int $position): Bookshelf
+{
+    return Bookshelf::query()->where('position', $position)->firstOrFail();
+}
+
+function placeOnShelf(Book $book, ?Bookshelf $shelf): void
+{
+    test()->patch(route('books.move', $book), ['before_book_id' => null, 'bookshelf_id' => $shelf?->id])->assertRedirect();
+}
+
 /**
- * @return array<string, list<string>> shelf name => titles on it
+ * @return array<string, list<string>> shelf name => titles on it, in shelf order
  */
 function shelfContents(): array
 {
-    $books = Book::query()->with('authors')->get();
-    $shelfIds = app(Bookcase::class)->shelfIds($books);
     $contents = [];
 
-    foreach (app(Bookcase::class)->shelves() as $shelf) {
-        $contents[$shelf->name] = $books
-            ->filter(fn (Book $book) => $shelfIds[$book->id] === $shelf->id)
-            ->pluck('title')->sort()->values()->all();
+    foreach (Bookshelf::query()->orderBy('position')->get() as $shelf) {
+        $contents[$shelf->name] = Book::query()->where('bookshelf_id', $shelf->id)->pluck('title')->sort()->values()->all();
     }
 
     return $contents;
 }
 
-/**
- * @param  list<string>  $groupKeys
- */
-function organizeBy(string $grouping, array $groupKeys): void
-{
-    test()->post(route('bookcase.organize'), [
-        'grouping' => $grouping,
-        'shelves' => array_map(fn (string $key) => ['name' => ucfirst($key), 'group_keys' => [$key]], $groupKeys),
-        'catch_all_name' => 'Outros',
-    ])->assertRedirect(route('library.index'));
-}
-
-test('the setup page offers every grouping with its groups, largest first', function () {
-    bookcaseBook('A', 'Ana Alves', ['publisher' => 'Editora Rocco', 'genre' => 'Romance', 'series' => null]);
-    bookcaseBook('B', 'Beto Barros', ['publisher' => 'ROCCO', 'genre' => 'Romance', 'series' => 'Duna']);
-    bookcaseBook('C', 'Caio Costa', ['publisher' => 'Aleph', 'genre' => 'Ficção', 'series' => null]);
-
-    $this->get(route('bookcase.setup'))->assertInertia(fn (Assert $page) => $page
-        ->component('bookcase-setup')
-        ->where('has_shelves', false)
-        ->where('groupings.0.value', 'publisher')
-        ->where('groupings.0.groups', [
-            ['key' => 'rocco', 'label' => 'Editora Rocco', 'count' => 2],
-            ['key' => 'aleph', 'label' => 'Aleph', 'count' => 1],
-        ])
-        ->where('groupings.3.groups', [['key' => 'duna', 'label' => 'Duna', 'count' => 1]])
-        ->where('books.0.group_keys', ['publisher' => 'rocco', 'author' => 'ana alves', 'genre' => 'romance', 'series' => null]));
+test('a new bookcase starts with five empty shelves in order', function () {
+    expect(Bookshelf::query()->orderBy('position')->pluck('name')->all())->toBe(SEEDED_SHELF_NAMES)
+        ->and(Bookshelf::query()->orderBy('position')->pluck('position')->all())->toBe([0, 1, 2, 3, 4])
+        ->and(Book::query()->whereNotNull('bookshelf_id')->count())->toBe(0);
 });
 
-test('the setup page sends each book with its spine color so the preview is colored', function () {
-    bookcaseBook('A', 'Ana Alves', ['spine_color' => '#c82828']);
-    bookcaseBook('B', 'Beto Barros', ['spine_color' => null]);
+test('the migration unshelves every book and replaces the grouped shelves with five empty ones', function () {
+    $book = bookcaseBook('A', 'Ana Alves');
+    $migration = require database_path(FREE_SHELVES_MIGRATION);
+    $migration->down();
+    DB::table('bookshelves')->insert([
+        'name' => 'Rocco', 'position' => 0, 'grouping' => 'publisher', 'group_keys' => json_encode(['rocco']),
+        'is_catch_all' => false, 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    DB::table('books')->where('id', $book->id)->update([
+        'bookshelf_id' => DB::table('bookshelves')->value('id'), 'shelf_position' => 3,
+    ]);
 
-    $this->get(route('bookcase.setup'))->assertInertia(fn (Assert $page) => $page
-        ->where('books.0.spine_color', '#c82828')
-        ->where('books.1.spine_color', null));
+    $migration->up();
+
+    expect(Bookshelf::query()->orderBy('position')->pluck('name')->all())->toBe(SEEDED_SHELF_NAMES)
+        ->and(array_intersect(['grouping', 'group_keys', 'is_catch_all'], Schema::getColumnListing('bookshelves')))->toBe([])
+        ->and($book->refresh()->bookshelf_id)->toBeNull()
+        ->and($book->shelf_position)->toBeNull();
 });
 
-test('organizing builds one shelf per chosen group and a catch-all for the rest', function () {
-    bookcaseBook('A', 'Ana Alves', ['publisher' => 'Rocco']);
-    bookcaseBook('B', 'Beto Barros', ['publisher' => 'Editora Rocco']);
-    bookcaseBook('C', 'Caio Costa', ['publisher' => 'Aleph']);
-    bookcaseBook('D', 'Dani Dias', ['publisher' => 'Vozes']);
+test('rolling the migration back restores the grouping columns', function () {
+    $migration = require database_path(FREE_SHELVES_MIGRATION);
 
-    organizeBy('publisher', ['aleph', 'rocco', 'unknown']);
+    $migration->down();
 
-    expect(shelfContents())->toBe(['Aleph' => ['C'], 'Rocco' => ['A', 'B'], 'Outros' => ['D']]);
+    expect(Schema::getColumnListing('bookshelves'))->toContain('grouping', 'group_keys', 'is_catch_all');
 });
 
-test('a book added later joins the shelf of its group', function () {
-    bookcaseBook('A', 'Ana Alves', ['publisher' => 'Rocco']);
-    organizeBy('publisher', ['rocco']);
+test('a book added later is on no shelf', function () {
+    $book = bookcaseBook('A', 'Ana Alves');
 
-    bookcaseBook('B', 'Beto Barros', ['publisher' => 'ROCCO']);
-    bookcaseBook('C', 'Caio Costa', ['publisher' => 'Aleph']);
-
-    expect(shelfContents())->toBe(['Rocco' => ['A', 'B'], 'Outros' => ['C']]);
+    expect($book->fresh()->bookshelf_id)->toBeNull();
 });
 
-test('organizing again discards the previous shelves and hand-made order', function () {
-    $a = bookcaseBook('A', 'Ana Alves', ['genre' => 'Romance']);
-    bookcaseBook('B', 'Beto Barros', ['genre' => 'Ficção']);
-    organizeBy('genre', ['romance']);
-    $this->patch(route('books.move', $a), ['before_book_id' => null, 'bookshelf_id' => Bookshelf::query()->where('is_catch_all', true)->value('id')]);
+test('a book dropped on an empty shelf stands on it', function () {
+    $a = bookcaseBook('A', 'Ana Alves');
 
-    organizeBy('author', ['beto barros']);
+    placeOnShelf($a, shelfAt(1));
 
-    expect(shelfContents())->toBe(['Beto barros' => ['B'], 'Outros' => ['A']])
-        ->and(Book::query()->whereNotNull('shelf_position')->count())->toBe(0);
+    expect($a->refresh()->bookshelf_id)->toBe(shelfAt(1)->id);
 });
 
-test('a book dropped on another shelf stays there', function () {
-    $a = bookcaseBook('A', 'Ana Alves', ['publisher' => 'Rocco']);
-    bookcaseBook('B', 'Beto Barros', ['publisher' => 'Aleph']);
-    organizeBy('publisher', ['aleph', 'rocco']);
-    $aleph = Bookshelf::query()->where('name', 'Aleph')->firstOrFail();
+test('a book moved to no shelf goes back to no shelf and is not deleted', function () {
+    $a = bookcaseBook('A', 'Ana Alves');
+    placeOnShelf($a, shelfAt(0));
 
-    $this->patch(route('books.move', $a), ['before_book_id' => null, 'bookshelf_id' => $aleph->id])->assertRedirect();
+    placeOnShelf($a, null);
 
-    expect(shelfContents())->toBe(['Aleph' => ['A', 'B'], 'Rocco' => [], 'Outros' => []]);
+    expect($a->refresh()->bookshelf_id)->toBeNull()
+        ->and(Book::query()->whereKey($a->id)->exists())->toBeTrue();
 });
 
-test('moving a book within its shelf keeps it following its group', function () {
-    $a = bookcaseBook('A', 'Ana Alves', ['publisher' => 'Rocco']);
-    organizeBy('publisher', ['rocco']);
+test('a book moved between shelves leaves the others alone', function () {
+    $a = bookcaseBook('A', 'Ana Alves');
+    bookcaseBook('B', 'Beto Barros');
+    placeOnShelf($a, shelfAt(0));
+    $b = Book::query()->where('title', 'B')->firstOrFail();
+    placeOnShelf($b, shelfAt(0));
 
-    $this->patch(route('books.move', $a), ['before_book_id' => null]);
+    placeOnShelf($a, shelfAt(1));
 
-    expect($a->refresh()->bookshelf_id)->toBeNull();
+    expect(shelfContents())->toBe([
+        'Prateleira 1' => ['B'],
+        'Prateleira 2' => ['A'],
+        'Prateleira 3' => [],
+        'Prateleira 4' => [],
+        'Prateleira 5' => [],
+    ]);
 });
 
 test('a shelf can be added, renamed and removed by hand', function () {
-    $a = bookcaseBook('A', 'Ana Alves', ['publisher' => 'Rocco']);
-    organizeBy('publisher', ['rocco']);
-
     $this->post(route('bookshelves.store'), ['name' => '  Favoritos '])->assertRedirect();
     $favorites = Bookshelf::query()->where('name', 'Favoritos')->firstOrFail();
-    $this->patch(route('books.move', $a), ['before_book_id' => null, 'bookshelf_id' => $favorites->id]);
-    $this->patch(route('bookshelves.update', $favorites), ['name' => 'Preferidos'])->assertRedirect();
+    expect($favorites->position)->toBe(5);
 
-    expect(shelfContents())->toBe(['Rocco' => [], 'Outros' => [], 'Preferidos' => ['A']]);
+    $this->patch(route('bookshelves.update', $favorites), ['name' => 'Preferidos'])->assertRedirect();
+    expect($favorites->refresh()->name)->toBe('Preferidos');
 
     $this->delete(route('bookshelves.destroy', $favorites))->assertRedirect();
-
-    expect(shelfContents())->toBe(['Rocco' => ['A'], 'Outros' => []]);
+    expect(Bookshelf::query()->whereKey($favorites->id)->exists())->toBeFalse();
 });
 
-test('the catch-all shelf cannot be removed', function () {
-    organizeBy('publisher', []);
+test('removing a shelf keeps its books and leaves them on no shelf', function () {
+    $a = bookcaseBook('A', 'Ana Alves');
+    placeOnShelf($a, shelfAt(0));
 
-    $this->delete(route('bookshelves.destroy', Bookshelf::query()->firstOrFail()))->assertStatus(422);
+    $this->delete(route('bookshelves.destroy', shelfAt(0)))->assertRedirect();
 
-    expect(Bookshelf::query()->count())->toBe(1);
-});
-
-test('rearranging the bookcase leaves updated_at alone, since it versions the cover url', function () {
-    $this->travelTo('2026-01-01 10:00:00');
-    $a = bookcaseBook('A', 'Ana Alves', ['publisher' => 'Rocco']);
-    $this->travelTo('2026-02-01 10:00:00');
-
-    organizeBy('publisher', ['rocco']);
-    $this->patch(route('books.move', $a), ['before_book_id' => null, 'bookshelf_id' => Bookshelf::query()->where('is_catch_all', true)->value('id')]);
-
-    expect($a->refresh()->updated_at?->toDateString())->toBe('2026-01-01');
+    expect($a->refresh()->bookshelf_id)->toBeNull()
+        ->and(Bookshelf::query()->count())->toBe(4);
 });
 
 test('a shelf needs a name', function () {
     $this->post(route('bookshelves.store'), ['name' => ''])->assertSessionHasErrors('name');
 });
 
-test('the library sends the shelves and each book its shelf', function () {
-    bookcaseBook('A', 'Ana Alves', ['publisher' => 'Rocco']);
-    organizeBy('publisher', ['rocco']);
-    $rocco = Bookshelf::query()->where('name', 'Rocco')->firstOrFail();
+test('a move must say which shelf the book goes to, and the shelf must exist', function () {
+    $a = bookcaseBook('A', 'Ana Alves');
+
+    $this->patch(route('books.move', $a), ['before_book_id' => null])->assertSessionHasErrors('bookshelf_id');
+    $this->patch(route('books.move', $a), ['before_book_id' => null, 'bookshelf_id' => 999])->assertSessionHasErrors('bookshelf_id');
+});
+
+test('the library sends the shelves by position and each book its shelf', function () {
+    $a = bookcaseBook('A', 'Ana Alves');
+    placeOnShelf($a, shelfAt(1));
 
     $this->get(route('library.index'))->assertInertia(fn (Assert $page) => $page
-        ->where('bookcase.0', ['id' => $rocco->id, 'name' => 'Rocco', 'is_catch_all' => false])
-        ->where('bookcase.1.is_catch_all', true)
-        ->where('books.0.bookshelf_id', $rocco->id));
+        ->has('bookcase', 5)
+        ->where('bookcase.0', ['id' => shelfAt(0)->id, 'name' => 'Prateleira 1'])
+        ->where('books.0.bookshelf_id', shelfAt(1)->id));
 });
 
-test('the setup can put several groups on one shelf', function () {
-    bookcaseBook('A', 'Ana Alves', ['publisher' => 'Penguin']);
-    bookcaseBook('B', 'Beto Barros', ['publisher' => 'Companhia das Letras']);
-    bookcaseBook('C', 'Caio Costa', ['publisher' => 'Aleph']);
+test('moving a book leaves updated_at alone, since it versions the cover url', function () {
+    $this->travelTo('2026-01-01 10:00:00');
+    $a = bookcaseBook('A', 'Ana Alves', []);
+    $this->travelTo('2026-02-01 10:00:00');
 
-    $this->post(route('bookcase.organize'), [
-        'grouping' => 'publisher',
-        'shelves' => [['name' => 'Penguin + Companhia', 'group_keys' => ['penguin-companhia', 'companhia das letras']]],
-        'catch_all_name' => 'Outros',
-    ])->assertRedirect();
+    placeOnShelf($a, shelfAt(0));
 
-    expect(shelfContents())->toBe(['Penguin + Companhia' => ['A', 'B'], 'Outros' => ['C']]);
-});
-
-test('merging a shelf into another moves its groups and hand-placed books', function () {
-    bookcaseBook('A', 'Ana Alves', ['publisher' => 'Rocco']);
-    bookcaseBook('B', 'Beto Barros', ['publisher' => 'Aleph']);
-    $c = bookcaseBook('C', 'Caio Costa', ['publisher' => 'Vozes']);
-    organizeBy('publisher', ['aleph', 'rocco']);
-    $aleph = Bookshelf::query()->where('name', 'Aleph')->firstOrFail();
-    $rocco = Bookshelf::query()->where('name', 'Rocco')->firstOrFail();
-    $this->patch(route('books.move', $c), ['before_book_id' => null, 'bookshelf_id' => $aleph->id]);
-
-    $this->post(route('bookshelves.merge', $rocco), ['absorbed_id' => $aleph->id])->assertRedirect();
-    bookcaseBook('D', 'Dani Dias', ['publisher' => 'Aleph']);
-
-    expect(shelfContents())->toBe(['Rocco' => ['A', 'B', 'C', 'D'], 'Outros' => []]);
-});
-
-test('the catch-all shelf cannot be merged, nor a shelf with itself', function () {
-    bookcaseBook('A', 'Ana Alves', ['publisher' => 'Rocco']);
-    organizeBy('publisher', ['rocco']);
-    $rocco = Bookshelf::query()->where('name', 'Rocco')->firstOrFail();
-    $catchAll = Bookshelf::query()->where('is_catch_all', true)->firstOrFail();
-
-    $this->post(route('bookshelves.merge', $rocco), ['absorbed_id' => $catchAll->id])->assertStatus(422);
-    $this->post(route('bookshelves.merge', $rocco), ['absorbed_id' => $rocco->id])->assertSessionHasErrors('absorbed_id');
-
-    expect(Bookshelf::query()->count())->toBe(2);
+    expect($a->refresh()->updated_at?->toDateString())->toBe('2026-01-01');
 });
 
 test('a book stands on the shelf until it is laid down', function () {

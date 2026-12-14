@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\MergeBookshelfRequest;
 use App\Http\Requests\SaveBookshelfRequest;
 use App\Models\Bookshelf;
 use App\Services\Bookcase;
@@ -25,22 +24,8 @@ class BookshelfController extends Controller
         return back();
     }
 
-    public function merge(MergeBookshelfRequest $request, Bookshelf $bookshelf, Bookcase $bookcase): RedirectResponse
-    {
-        $absorbed = Bookshelf::query()->findOrFail($request->integer('absorbed_id'));
-        abort_if($bookshelf->is_catch_all || $absorbed->is_catch_all, 422);
-
-        $bookcase->merge($bookshelf, $absorbed);
-
-        Toast::success(__('Prateleiras unidas'), $bookshelf->name);
-
-        return back();
-    }
-
     public function destroy(Bookshelf $bookshelf, Bookcase $bookcase): RedirectResponse
     {
-        abort_if($bookshelf->is_catch_all, 422);
-
         $bookcase->removeShelf($bookshelf);
 
         Toast::success(__('Prateleira apagada'), $bookshelf->name);
