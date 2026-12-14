@@ -11,12 +11,11 @@ import type { SpinePhoto } from '@/hooks/use-spine-preview';
 import { useTranslation } from '@/hooks/use-translation';
 import {
     cropSpineImage,
-    isCropFarFromSpine,
+    frameOf,
     SPINE_IMAGE_TYPE,
-    UPRIGHT,
-    WHOLE_PHOTO,
 } from '@/lib/spine-scan/crop';
 import { convertHeicPhoto, isHeicPhoto } from '@/lib/spine-scan/heic';
+import { INITIAL_FRAMING, standingRatio } from '@/lib/spine-scan/framing';
 import { store } from '@/routes/spines';
 import type { SpineBook } from '@/types';
 
@@ -38,7 +37,8 @@ export function SpineScanDialog({
     const [isSaving, setIsSaving] = useState(false);
     const [isConverting, setIsConverting] = useState(false);
     const pickAbort = useRef<AbortController | null>(null);
-    const previewUrl = useSpinePreview(photo);
+    const ratio = standingRatio(book);
+    const previewUrl = useSpinePreview(photo, ratio);
 
     useEffect(() => () => pickAbort.current?.abort(), []);
 
@@ -58,10 +58,7 @@ export function SpineScanDialog({
             const image = await createImageBitmap(source);
 
             if (!controller.signal.aborted) {
-                setPhoto({
-                    image,
-                    crop: { transform: UPRIGHT, rect: WHOLE_PHOTO },
-                });
+                setPhoto({ image, framing: INITIAL_FRAMING });
             }
         } catch {
             if (!controller.signal.aborted) {
@@ -85,7 +82,11 @@ export function SpineScanDialog({
         let blob: Blob;
 
         try {
-            blob = await cropSpineImage(photo.image, photo.crop);
+            blob = await cropSpineImage(
+                photo.image,
+                frameOf(photo.image, ratio),
+                photo.framing,
+            );
         } catch {
             setIsSaving(false);
             setSaveError(t('Não foi possível ler esta foto.'));
@@ -123,8 +124,6 @@ export function SpineScanDialog({
     }
 
     const hasNext = queue?.hasNext ?? false;
-    const isFarFromSpine =
-        photo !== null && isCropFarFromSpine(photo.crop, photo.image, book);
 
     return (
         <Dialog
@@ -188,23 +187,16 @@ export function SpineScanDialog({
             ) : (
                 <>
                     <p className="text-caption text-secondary">
-                        {t('Arraste os cantos para enquadrar só a lombada.')}
+                        {t(
+                            'Arraste a foto e use o zoom para enquadrar a lombada.',
+                        )}
                     </p>
                     <CropEditor
                         image={photo.image}
-                        crop={photo.crop}
-                        onChange={(crop) => setPhoto({ ...photo, crop })}
+                        framing={photo.framing}
+                        ratio={ratio}
+                        onChange={(framing) => setPhoto({ ...photo, framing })}
                     />
-                    {isFarFromSpine && (
-                        <p
-                            role="status"
-                            className="text-warning text-caption font-semibold"
-                        >
-                            {t(
-                                'Proporção diferente da lombada deste livro: confira o enquadramento.',
-                            )}
-                        </p>
-                    )}
                     <SpinePreview book={book} spineUrl={previewUrl} />
                     {saveError !== null && (
                         <p

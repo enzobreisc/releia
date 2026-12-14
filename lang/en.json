@@ -1061,17 +1061,17 @@
     "Girar 90°": "Rotate 90°",
     "Inclinação fina": "Fine tilt",
     "Área da lombada": "Spine area",
-    "Arraste os cantos para enquadrar só a lombada.": "Drag the corners to frame only the spine.",
-    "Proporção diferente da lombada deste livro: confira o enquadramento.": "This photo’s proportion differs from the book’s spine: check the framing.",
     "Não foi possível salvar a lombada.": "The spine could not be saved.",
     "Como aparece na estante": "How it looks on the shelf",
-    "Em pé": "Standing",
-    "Deitado": "Lying down",
     "Salvar e fechar": "Save and close",
     "Salvar e escanear o próximo": "Save and scan the next",
     ":position de :total": ":position of :total",
     "Convertendo a foto…": "Converting the photo…",
     "Fotos do iPhone (HEIC) são convertidas automaticamente.": "iPhone photos (HEIC) are converted automatically.",
     "Use uma foto em HEIC ou HEIF.": "Use a HEIC or HEIF photo.",
-    "A foto precisa ter no máximo 20 MB.": "The photo must be at most 20 MB."
+    "A foto precisa ter no máximo 20 MB.": "The photo must be at most 20 MB.",
+    "Arraste a foto e use o zoom para enquadrar a lombada.": "Drag the photo and use the zoom to frame the spine.",
+    "Zoom": "Zoom",
+    "Aproximar": "Zoom in",
+    "Afastar": "Zoom out"
 }

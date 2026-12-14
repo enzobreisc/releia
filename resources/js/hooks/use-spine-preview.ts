@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useObjectUrl } from '@/hooks/use-object-url';
-import { cropSpineImage } from '@/lib/spine-scan/crop';
-import type { SpineCrop, SpineImage } from '@/lib/spine-scan/crop';
+import { cropSpineImage, frameOf } from '@/lib/spine-scan/crop';
+import type { SpineImage } from '@/lib/spine-scan/crop';
+import type { SpineFraming } from '@/lib/spine-scan/framing';
 
-const PREVIEW_DELAY_MS = 250;
+export type SpinePhoto = { image: SpineImage; framing: SpineFraming };
 
-export type SpinePhoto = { image: SpineImage; crop: SpineCrop };
-
-/** Encodes the crop as the stored WebP, after a pause so dragging does not re-encode on every frame. */
-export function useSpinePreview(photo: SpinePhoto | null): string | null {
+/** Encodes the framing as the stored WebP at most once per animation frame, so panning and zooming update the preview live. */
+export function useSpinePreview(
+    photo: SpinePhoto | null,
+    ratio: number,
+): string | null {
     const [blob, setBlob] = useState<Blob | null>(null);
 
     useEffect(() => {
@@ -19,17 +21,21 @@ export function useSpinePreview(photo: SpinePhoto | null): string | null {
         }
 
         let isActive = true;
-        const timer = setTimeout(() => {
-            cropSpineImage(photo.image, photo.crop)
+        const frame = requestAnimationFrame(() => {
+            cropSpineImage(
+                photo.image,
+                frameOf(photo.image, ratio),
+                photo.framing,
+            )
                 .then((encoded) => isActive && setBlob(encoded))
                 .catch(() => undefined);
-        }, PREVIEW_DELAY_MS);
+        });
 
         return () => {
             isActive = false;
-            clearTimeout(timer);
+            cancelAnimationFrame(frame);
         };
-    }, [photo]);
+    }, [photo, ratio]);
 
     return useObjectUrl(blob);
 }
