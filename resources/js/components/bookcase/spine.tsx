@@ -100,8 +100,18 @@ function SpineLabel({ book, lying }: { book: SpineBook; lying: boolean }) {
     );
 }
 
-/** The photo is stored upright; a lying spine turns it so it reads along the book. */
-function SpinePhoto({ url, lying }: { url: string; lying: boolean }) {
+/** The photo is stored upright; a lying spine turns it counter-clockwise so the head of the book is on the left. */
+function SpinePhoto({
+    url,
+    lying,
+    width,
+    height,
+}: {
+    url: string;
+    lying: boolean;
+    width: number;
+    height: number;
+}) {
     return (
         <img
             src={url}
@@ -110,9 +120,10 @@ function SpinePhoto({ url, lying }: { url: string; lying: boolean }) {
             className={cn(
                 'pointer-events-none absolute object-cover',
                 lying
-                    ? 'top-1/2 left-1/2 h-[100cqw] w-[100cqh] max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90'
+                    ? 'top-1/2 left-1/2 max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90'
                     : 'inset-0 size-full',
             )}
+            style={lying ? { width: height, height: width } : undefined}
         />
     );
 }
@@ -121,10 +132,14 @@ function SpineSurface({
     book,
     lying,
     isSelected,
+    width,
+    height,
 }: {
     book: SpineBook;
     lying: boolean;
     isSelected: boolean;
+    width: number;
+    height: number;
 }): ReactNode {
     if (isSelected) {
         return null;
@@ -133,7 +148,12 @@ function SpineSurface({
     return (
         <>
             {book.spine_url !== null && (
-                <SpinePhoto url={book.spine_url} lying={lying} />
+                <SpinePhoto
+                    url={book.spine_url}
+                    lying={lying}
+                    width={width}
+                    height={height}
+                />
             )}
             <span
                 aria-hidden
@@ -196,7 +216,7 @@ export function Spine({
         draggable: drag !== undefined,
         style: surfaceStyle,
         className: cn(
-            '@container relative isolate flex size-full items-stretch overflow-hidden rounded-tile transition-transform duration-150 motion-reduce:transition-none',
+            'relative isolate flex size-full items-stretch overflow-hidden rounded-tile transition-transform duration-150 motion-reduce:transition-none',
             !isSelected &&
                 'hover:-translate-y-1.5 focus-visible:-translate-y-1.5',
             isDropTarget && 'outline-2 outline-offset-1 outline-accent',
@@ -218,7 +238,13 @@ export function Spine({
         },
     };
     const contents = (
-        <SpineSurface book={book} lying={lying} isSelected={isSelected} />
+        <SpineSurface
+            book={book}
+            lying={lying}
+            isSelected={isSelected}
+            width={width}
+            height={height}
+        />
     );
 
     return (
