@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CropEditor } from '@/components/spine-scan/crop-editor';
 import { SpinePhotoPicker } from '@/components/spine-scan/spine-photo-picker';
 import { SpinePreview } from '@/components/spine-scan/spine-preview';
@@ -16,6 +16,7 @@ import {
     UPRIGHT,
     WHOLE_PHOTO,
 } from '@/lib/spine-scan/crop';
+import { convertHeicPhoto, isHeicPhoto } from '@/lib/spine-scan/heic';
 import { store } from '@/routes/spines';
 import type { SpineBook } from '@/types';
 
@@ -35,19 +36,41 @@ export function SpineScanDialog({
     const [pickError, setPickError] = useState<string | null>(null);
     const [saveError, setSaveError] = useState<string | null>(null);
     const [isSaving, setIsSaving] = useState(false);
+    const [isConverting, setIsConverting] = useState(false);
+    const pickAbort = useRef<AbortController | null>(null);
     const previewUrl = useSpinePreview(photo);
 
-    async function pickPhoto(file: File) {
-        try {
-            const image = await createImageBitmap(file);
+    useEffect(() => () => pickAbort.current?.abort(), []);
 
-            setPhoto({
-                image,
-                crop: { transform: UPRIGHT, rect: WHOLE_PHOTO },
-            });
-            setPickError(null);
+    async function pickPhoto(file: File) {
+        const controller = new AbortController();
+        const needsConversion = isHeicPhoto(file);
+
+        pickAbort.current?.abort();
+        pickAbort.current = controller;
+        setPickError(null);
+        setIsConverting(needsConversion);
+
+        try {
+            const source = needsConversion
+                ? await convertHeicPhoto(file, controller.signal)
+                : file;
+            const image = await createImageBitmap(source);
+
+            if (!controller.signal.aborted) {
+                setPhoto({
+                    image,
+                    crop: { transform: UPRIGHT, rect: WHOLE_PHOTO },
+                });
+            }
         } catch {
-            setPickError(t('Não foi possível ler esta foto.'));
+            if (!controller.signal.aborted) {
+                setPickError(t('Não foi possível ler esta foto.'));
+            }
+        } finally {
+            if (!controller.signal.aborted) {
+                setIsConverting(false);
+            }
         }
     }
 
@@ -157,7 +180,11 @@ export function SpineScanDialog({
             )}
             <p className="text-body font-semibold">{book.title}</p>
             {photo === null ? (
-                <SpinePhotoPicker onPick={pickPhoto} error={pickError} />
+                <SpinePhotoPicker
+                    onPick={pickPhoto}
+                    isConverting={isConverting}
+                    error={pickError}
+                />
             ) : (
                 <>
                     <p className="text-caption text-secondary">

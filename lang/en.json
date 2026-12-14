@@ -1049,7 +1049,8 @@
     "Soltar aqui para tirar da prateleira": "Drop here to take it off the shelf",
     "Crie prateleiras e arraste os livros para elas.": "Create shelves and drag books onto them.",
     "Escolha uma foto da lombada.": "Choose a spine photo.",
-    "Use uma foto em JPG, PNG ou WebP.": "Use a photo in JPG, PNG or WebP.",
+    "Use uma foto em JPG, PNG ou WebP.": "Use a JPG, PNG or WebP photo.",
+    "Use uma foto em JPG, PNG, WebP ou HEIC.": "Use a photo in JPG, PNG, WebP or HEIC.",
     "A foto precisa ter no máximo 3 MB.": "The photo must be at most 3 MB.",
     "Não foi possível ler esta foto.": "That photo could not be read.",
     "Escanear lombada": "Scan spine",
@@ -1069,5 +1070,8 @@
     "Salvar e fechar": "Save and close",
     "Salvar e escanear o próximo": "Save and scan the next",
     ":position de :total": ":position of :total",
-    "Fotos do iPhone: escolha \"Mais compatível\" ao fotografar ou exporte como JPG.": "iPhone photos: pick \"Most Compatible\" when shooting or export as JPG."
+    "Convertendo a foto…": "Converting the photo…",
+    "Fotos do iPhone (HEIC) são convertidas automaticamente.": "iPhone photos (HEIC) are converted automatically.",
+    "Use uma foto em HEIC ou HEIF.": "Use a HEIC or HEIF photo.",
+    "A foto precisa ter no máximo 20 MB.": "The photo must be at most 20 MB."
 }

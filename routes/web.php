@@ -23,6 +23,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShelfOrderController;
 use App\Http\Controllers\ShoppingController;
 use App\Http\Controllers\ShoppingCoverController;
+use App\Http\Controllers\SpinePhotoConversionController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\SuggestionController;
 use App\Http\Controllers\SuggestionRequestController;
@@ -48,6 +49,7 @@ Route::get('/library/{book}/cover', BookCoverController::class)->whereNumber('bo
 Route::post('/books/{book}/spine', [BookSpineController::class, 'store'])->whereNumber('book')->name('spines.store');
 Route::get('/books/{book}/spine', [BookSpineController::class, 'show'])->whereNumber('book')->name('spines.show');
 Route::delete('/books/{book}/spine', [BookSpineController::class, 'destroy'])->whereNumber('book')->name('spines.destroy');
+Route::post('/spine-photo/convert', SpinePhotoConversionController::class)->name('spines.convert');
 Route::post('/library/{book}/start', [ReadingController::class, 'start'])->whereNumber('book')->name('books.start');
 Route::post('/library/{book}/reread', [ReadingController::class, 'reread'])->whereNumber('book')->name('books.reread');
 

@@ -7,6 +7,8 @@ use App\Native\ShowQuickLogWindow;
 use App\Services\Ai\OllamaRequestInterpreter;
 use App\Services\Ai\RequestInterpreter;
 use App\Services\BookLookup\OpenLibraryAvailability;
+use App\Services\HeicConverter;
+use App\Services\SipsHeicConverter;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(OpenLibraryAvailability::class);
+        $this->app->bind(HeicConverter::class, SipsHeicConverter::class);
         $this->app->bind(RequestInterpreter::class, fn (): RequestInterpreter => new OllamaRequestInterpreter(
             config('services.ollama.url'),
             config('services.ollama.chat_model'),

@@ -2,12 +2,18 @@ export const JSON_HEADERS = { Accept: 'application/json' };
 
 const XSRF_COOKIE = 'XSRF-TOKEN';
 
-/** Laravel expects the XSRF cookie echoed back in a header on JSON requests made with fetch. */
-export function jsonPostHeaders(): HeadersInit {
+/** Laravel expects the XSRF cookie echoed back in a header on requests made with fetch. */
+export function xsrfHeaders(): Record<string, string> {
     return {
         ...JSON_HEADERS,
-        'Content-Type': 'application/json',
         'X-XSRF-TOKEN': xsrfToken(),
+    };
+}
+
+export function jsonPostHeaders(): HeadersInit {
+    return {
+        ...xsrfHeaders(),
+        'Content-Type': 'application/json',
     };
 }
 

@@ -4,13 +4,16 @@ import { Button } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
-export const SPINE_PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp';
+export const SPINE_PHOTO_ACCEPT =
+    'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif';
 
 export function SpinePhotoPicker({
     onPick,
+    isConverting,
     error,
 }: {
     onPick: (file: File) => void;
+    isConverting: boolean;
     error: string | null;
 }) {
     const { t } = useTranslation();
@@ -20,7 +23,7 @@ export function SpinePhotoPicker({
     function pickFirst(files: FileList | null | undefined) {
         const file = files?.[0];
 
-        if (file !== undefined) {
+        if (file !== undefined && !isConverting) {
             onPick(file);
         }
     }
@@ -53,17 +56,25 @@ export function SpinePhotoPicker({
                 <Button
                     variant="secondary"
                     onClick={() => inputRef.current?.click()}
+                    disabled={isConverting}
                 >
                     {t('Escolher foto')}
                 </Button>
-                <p className="text-caption text-muted">
-                    {t('Use uma foto em JPG, PNG ou WebP.')}
-                </p>
+                {isConverting ? (
+                    <p role="status" className="text-caption text-muted">
+                        {t('Convertendo a foto…')}
+                    </p>
+                ) : (
+                    <p className="text-caption text-muted">
+                        {t('Use uma foto em JPG, PNG, WebP ou HEIC.')}
+                    </p>
+                )}
                 <input
                     ref={inputRef}
                     type="file"
                     accept={SPINE_PHOTO_ACCEPT}
                     className="sr-only"
+                    disabled={isConverting}
                     onChange={(event) => {
                         pickFirst(event.target.files);
                         event.target.value = '';
@@ -79,9 +90,7 @@ export function SpinePhotoPicker({
                 </p>
             )}
             <p className="text-caption text-muted">
-                {t(
-                    'Fotos do iPhone: escolha "Mais compatível" ao fotografar ou exporte como JPG.',
-                )}
+                {t('Fotos do iPhone (HEIC) são convertidas automaticamente.')}
             </p>
         </div>
     );
