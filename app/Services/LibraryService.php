@@ -14,6 +14,7 @@ class LibraryService
 {
     public function __construct(
         private readonly CoverStore $covers,
+        private readonly SpineStore $spines,
         private readonly ReadingService $readings,
     ) {}
 
@@ -120,6 +121,7 @@ class LibraryService
     public function remove(Book $book): void
     {
         $this->covers->delete($book);
+        $this->spines->delete($book);
         $book->delete();
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\BookCoverController;
 use App\Http\Controllers\BookPostureController;
 use App\Http\Controllers\BookshelfController;
+use App\Http\Controllers\BookSpineController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\GoogleBooksKeyController;
 use App\Http\Controllers\HomeController;
@@ -44,6 +45,9 @@ Route::patch('/library/{book}/reading', [ReadingController::class, 'update'])->w
 Route::patch('/library/{book}/position', [ShelfOrderController::class, 'move'])->whereNumber('book')->name('books.move');
 Route::patch('/library/{book}/posture', [BookPostureController::class, 'update'])->whereNumber('book')->name('books.posture');
 Route::get('/library/{book}/cover', BookCoverController::class)->whereNumber('book')->name('books.cover');
+Route::post('/books/{book}/spine', [BookSpineController::class, 'store'])->whereNumber('book')->name('spines.store');
+Route::get('/books/{book}/spine', [BookSpineController::class, 'show'])->whereNumber('book')->name('spines.show');
+Route::delete('/books/{book}/spine', [BookSpineController::class, 'destroy'])->whereNumber('book')->name('spines.destroy');
 Route::post('/library/{book}/start', [ReadingController::class, 'start'])->whereNumber('book')->name('books.start');
 Route::post('/library/{book}/reread', [ReadingController::class, 'reread'])->whereNumber('book')->name('books.reread');
 

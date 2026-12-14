@@ -196,6 +196,20 @@ test('detalhe mostra o livro e a capa é servida do disco local', function () {
     $this->get(route('books.cover', $book))->assertOk();
 });
 
+test('detalhe expõe a URL da lombada só quando há foto', function () {
+    $book = Book::factory()->create();
+
+    $this->get(route('books.show', $book))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('book.spine_url', null));
+
+    $book->update(['spine_path' => "spines/{$book->id}.webp", 'spine_version' => 3]);
+
+    $this->get(route('books.show', $book))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('book.spine_url', route('spines.show', $book, absolute: false).'?v=3'));
+});
+
 test('remover apaga o livro, as leituras e a capa', function () {
     $book = Book::factory()->onShelf(ReadingStatus::Read)->create(['cover_path' => 'covers/1.jpg']);
     Storage::disk('local')->put('covers/1.jpg', 'imagem');

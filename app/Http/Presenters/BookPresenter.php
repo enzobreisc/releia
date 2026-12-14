@@ -45,6 +45,7 @@ final class BookPresenter
             'pages' => $book->pages,
             'is_lying_down' => $book->is_lying_down,
             'spine_color' => $book->spine_color,
+            'spine_url' => self::spineUrl($book),
         ];
     }
 
@@ -113,6 +114,7 @@ final class BookPresenter
             'series_position' => $book->series_position,
             'description' => $book->description,
             'cover_url' => self::coverUrl($book),
+            'spine_url' => self::spineUrl($book),
             'reading' => $reading === null ? null : [
                 'id' => $reading->id,
                 'status' => $reading->status->value,
@@ -158,5 +160,12 @@ final class BookPresenter
         return $book->cover_path === null
             ? null
             : route('books.cover', ['book' => $book, 'v' => $book->updated_at?->timestamp], absolute: false);
+    }
+
+    public static function spineUrl(Book $book): ?string
+    {
+        return $book->spine_path === null
+            ? null
+            : route('spines.show', $book, absolute: false).'?v='.$book->spine_version;
     }
 }
