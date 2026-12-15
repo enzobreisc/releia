@@ -25,7 +25,7 @@ export function PinnedCover({
                 <BookCover
                     src={book.cover_url}
                     title={book.title}
-                    className="w-16"
+                    className="w-24"
                 />
             </Link>
             {organizing && (

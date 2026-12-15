@@ -3,6 +3,7 @@
 use App\Enums\ReadingStatus;
 use App\Models\Book;
 use App\Models\Reading;
+use App\Services\GoalService;
 use App\Services\ProfileService;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -77,4 +78,18 @@ test('o perfil não envia atividade recente', function () {
 
     $this->get(route('profile.show'))
         ->assertInertia(fn (Assert $page) => $page->missing('activity'));
+});
+
+test('perfil informa a meta anual só para o ano corrente', function () {
+    app(GoalService::class)->save(12, null);
+    Reading::factory()->for(Book::factory())->create([
+        'status' => ReadingStatus::Read,
+        'finished_at' => '2025-03-01',
+    ]);
+
+    $this->get(route('profile.show'))
+        ->assertInertia(fn (Assert $page) => $page->where('year_goal', 12));
+
+    $this->get(route('profile.show', ['year' => 2025]))
+        ->assertInertia(fn (Assert $page) => $page->where('year_goal', null));
 });

@@ -23,6 +23,7 @@ type ProfileProps = {
     years: number[];
     year: number;
     year_books: SpineBook[];
+    year_goal: number | null;
     calendar: CalendarDay[];
     year_summary: YearSummary;
 };
@@ -37,6 +38,7 @@ export default function Profile({
     years,
     year,
     year_books,
+    year_goal,
     calendar,
     year_summary,
 }: ProfileProps) {
@@ -59,6 +61,7 @@ export default function Profile({
                 years={years}
                 year={year}
                 books={year_books}
+                goal={year_goal}
                 calendar={calendar}
                 summary={year_summary}
             />

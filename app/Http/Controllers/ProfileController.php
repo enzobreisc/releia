@@ -6,6 +6,7 @@ use App\Http\Presenters\BookPresenter;
 use App\Http\Requests\PinBookRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Models\Book;
+use App\Services\GoalService;
 use App\Services\ProfileService;
 use App\Services\StatsService;
 use App\Services\UndoService;
@@ -21,6 +22,7 @@ class ProfileController extends Controller
     public function __construct(
         private readonly ProfileService $profile,
         private readonly StatsService $stats,
+        private readonly GoalService $goals,
     ) {}
 
     public function show(Request $request): Response
@@ -50,6 +52,7 @@ class ProfileController extends Controller
             'years' => $years,
             'year_books' => $this->profile->finishedIn($year)
                 ->map(fn (Book $book) => [...BookPresenter::spine($book), 'is_lying_down' => false]),
+            'year_goal' => $year === now()->year ? $this->goals->yearly() : null,
             'calendar' => $this->stats->heatmap($yearPeriod),
             'year_summary' => [
                 'reading_days' => $this->stats->indicators($yearPeriod)['reading_days'],

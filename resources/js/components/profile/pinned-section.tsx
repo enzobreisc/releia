@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { Button, Field, Select } from '@/components/form';
+import { Field, Select } from '@/components/form';
 import { SectionGroup } from '@/components/section-group';
 import { useTranslation } from '@/hooks/use-translation';
 import { store as pinBook } from '@/routes/profile/pins';
@@ -48,12 +48,17 @@ export function PinnedSection({
                         organizing={organizing}
                     />
                 ))}
+                {!organizing &&
+                    canPin &&
+                    Array.from({ length: limit - pinned.length }, (_, slot) => (
+                        <EmptyPinSlot
+                            key={slot}
+                            onClick={() => setOrganizing(true)}
+                        />
+                    ))}
                 {organizing && canPin && <PinPicker options={options} />}
             </div>
 
-            {isEmpty && !organizing && canPin && (
-                <EmptyPinned onStart={() => setOrganizing(true)} />
-            )}
             {isEmpty && !canPin && (
                 <p className="text-body text-muted">
                     {t(
@@ -68,18 +73,18 @@ export function PinnedSection({
     );
 }
 
-function EmptyPinned({ onStart }: { onStart: () => void }) {
+function EmptyPinSlot({ onClick }: { onClick: () => void }) {
     const { t } = useTranslation();
 
     return (
-        <div className="flex flex-col items-start gap-3">
-            <p className="text-body text-muted">
-                {t('Nenhum livro fixado ainda.')}
-            </p>
-            <Button variant="secondary" onClick={onStart}>
-                {t('Fixar livros')}
-            </Button>
-        </div>
+        <button
+            type="button"
+            aria-label={t('Fixar livros')}
+            onClick={onClick}
+            className="flex aspect-[2/3] w-24 items-center justify-center rounded-cover border border-dashed border-muted text-title text-muted hover:border-primary hover:text-link"
+        >
+            +
+        </button>
     );
 }
 
