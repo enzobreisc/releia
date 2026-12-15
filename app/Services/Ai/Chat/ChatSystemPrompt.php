@@ -26,6 +26,22 @@ final class ChatSystemPrompt
 
     private const SAY_RULE = '- Quando um resultado trouxer o campo say, inclua essa frase na resposta (no idioma da resposta), sem acrescentar nada que afirme que algo foi gravado. Se o resultado também trouxer livros, liste-os antes da frase. O campo note é só uma instrução para você: nunca o repita ao usuário.';
 
+    private const COMPARE_BOOKS_RULE = '- Para comparar dois livros da biblioteca lado a lado, chame compare_books com os dois títulos; as diferenças já vêm calculadas.';
+
+    private const READING_TIMELINE_RULE = '- Para saber o que o usuário leu, começou ou abandonou em um mês ou ano, com totais, chame reading_timeline; para listar os livros de um mês com filtros, use search_library.';
+
+    private const LIBRARY_GAPS_RULE = '- Para apontar lacunas da biblioteca (autores com um só livro, gêneros pouco representados, "quero ler" parados), chame library_gaps.';
+
+    private const RELATED_TO_RULE = '- Para livros da biblioteca parecidos com um livro dado (mesmo autor, gênero ou editora), chame related_to; para livros que o usuário não tem, use find_books.';
+
+    private const RATE_BOOK_RULE = '- Para avaliar um livro lido ou abandonado com uma nota de 1 a 5, chame propose_action com kind rate_book, o título e rating.';
+
+    private const CHANGE_STATUS_RULE = '- Para mudar o status de leitura de um livro para lendo, lido ou abandonado, chame propose_action com kind change_status, o título e status.';
+
+    private const ADD_NOTE_RULE = '- Para anotar algo sobre um livro, chame propose_action com kind add_note, o título e note (texto da nota).';
+
+    private const SET_GOAL_RULE = '- Para definir ou ajustar a meta de leitura, chame propose_action com kind set_goal e yearly_goal (livros por ano) e/ou daily_goal (páginas por dia).';
+
     private const RULES = [
         'Regras:',
         '- Use as ferramentas para consultar os dados e afirme somente o que elas retornaram. Nunca responda fatos sobre livros, autores ou preços de memória.',
@@ -40,6 +56,14 @@ final class ChatSystemPrompt
         self::PROPOSE_ACTION_RULE,
         self::SAVE_SUGGESTION_RULE,
         self::SAY_RULE,
+        self::COMPARE_BOOKS_RULE,
+        self::READING_TIMELINE_RULE,
+        self::LIBRARY_GAPS_RULE,
+        self::RELATED_TO_RULE,
+        self::RATE_BOOK_RULE,
+        self::CHANGE_STATUS_RULE,
+        self::ADD_NOTE_RULE,
+        self::SET_GOAL_RULE,
     ];
 
     public static function for(CarbonInterface $today, ?Locale $locale = null): ChatMessage

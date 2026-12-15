@@ -106,6 +106,10 @@ final class ChatPresenter
             'lookup_price' => __('Consultou o preço'),
             'lookup_author' => __('Consultou o autor'),
             'propose_action' => __('Preparou uma proposta'),
+            'compare_books' => __('Comparou livros'),
+            'reading_timeline' => __('Consultou a linha do tempo'),
+            'library_gaps' => __('Procurou lacunas na biblioteca'),
+            'related_to' => __('Buscou livros parecidos'),
             default => __('Consultou os dados'),
         };
     }
@@ -122,6 +126,10 @@ final class ChatPresenter
             'lookup_price' => __('Consultando o preço'),
             'lookup_author' => __('Consultando o autor'),
             'propose_action' => __('Preparando uma proposta'),
+            'compare_books' => __('Comparando livros'),
+            'reading_timeline' => __('Consultando a linha do tempo'),
+            'library_gaps' => __('Procurando lacunas na biblioteca'),
+            'related_to' => __('Buscando livros parecidos'),
             default => __('Consultando os dados'),
         };
     }

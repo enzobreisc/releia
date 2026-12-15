@@ -6,13 +6,17 @@ use App\Events\QuickLogShortcutPressed;
 use App\Native\ShowQuickLogWindow;
 use App\Services\Ai\Chat\ChatModel;
 use App\Services\Ai\Chat\OllamaChatModel;
+use App\Services\Ai\Chat\Tools\CompareBooksTool;
 use App\Services\Ai\Chat\Tools\FindBooksTool;
 use App\Services\Ai\Chat\Tools\GetQueueTool;
 use App\Services\Ai\Chat\Tools\GetShoppingListTool;
+use App\Services\Ai\Chat\Tools\LibraryGapsTool;
 use App\Services\Ai\Chat\Tools\LookupAuthorTool;
 use App\Services\Ai\Chat\Tools\LookupPriceTool;
 use App\Services\Ai\Chat\Tools\ProposeActionTool;
 use App\Services\Ai\Chat\Tools\ReadingStatsTool;
+use App\Services\Ai\Chat\Tools\ReadingTimelineTool;
+use App\Services\Ai\Chat\Tools\RelatedToTool;
 use App\Services\Ai\Chat\Tools\SearchLibraryTool;
 use App\Services\Ai\Chat\Tools\SearchNotesTool;
 use App\Services\Ai\Chat\Tools\ToolRegistry;
@@ -47,6 +51,10 @@ class AppServiceProvider extends ServiceProvider
             app(LookupPriceTool::class),
             app(LookupAuthorTool::class),
             app(ProposeActionTool::class),
+            app(CompareBooksTool::class),
+            app(ReadingTimelineTool::class),
+            app(LibraryGapsTool::class),
+            app(RelatedToTool::class),
         ]));
     }
 
