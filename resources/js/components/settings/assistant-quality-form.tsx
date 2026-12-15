@@ -1,8 +1,6 @@
-import { useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
-import { Button, Field, Select } from '@/components/form';
+import type { InertiaFormProps } from '@inertiajs/react';
+import { Field, Select } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
-import { update } from '@/routes/settings/assistant-quality';
 import { AssistantAvailabilityNotice } from './assistant-availability-notice';
 import type {
     AssistantModelAvailability,
@@ -10,26 +8,21 @@ import type {
 } from './types';
 
 export function AssistantQualityForm({
+    form,
     quality,
     availability,
 }: {
+    form: InertiaFormProps<{ quality: string }>;
     quality: AssistantQualitySettings;
     availability?: AssistantModelAvailability;
 }) {
     const { t } = useTranslation();
-    const form = useForm({ quality: quality.value });
     const selected = quality.options.find(
         (option) => option.value === form.data.quality,
     );
 
-    const save = (event: FormEvent) => {
-        event.preventDefault();
-
-        form.put(update.url(), { preserveScroll: true });
-    };
-
     return (
-        <form onSubmit={save} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
             <Field label={t('Qualidade')} error={form.errors.quality}>
                 <Select
                     name="quality"
@@ -58,16 +51,6 @@ export function AssistantQualityForm({
                 model={quality.model}
                 command={quality.pull_command}
             />
-
-            <div className="flex gap-2">
-                <Button
-                    type="submit"
-                    variant="secondary"
-                    disabled={form.processing}
-                >
-                    {t('Salvar')}
-                </Button>
-            </div>
-        </form>
+        </div>
     );
 }
