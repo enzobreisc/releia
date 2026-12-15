@@ -14,6 +14,7 @@ import {
 } from '../domain/profile-reads';
 import type { ReadModel } from '../domain/read-model';
 import { bookOf } from '../domain/books';
+import { goalsOf } from '../domain/goals';
 import { heatmap, indicators, streaks } from '../domain/stats';
 import { concludedReadings } from '../domain/stats-books';
 import {
@@ -40,6 +41,7 @@ type ProfileProps = {
     years: number[];
     year: number;
     year_books: SpineBook[];
+    year_goal: number | null;
     calendar: CalendarDay[];
     year_summary: YearSummary;
 };
@@ -113,6 +115,7 @@ export function profileProps(
         years,
         year,
         year_books: yearBooks(model, period),
+        year_goal: year === yearOf(model.today) ? goalsOf(model).yearly : null,
         calendar: heatmap(model, period),
         year_summary: {
             reading_days: indicators(model, period).reading_days,
