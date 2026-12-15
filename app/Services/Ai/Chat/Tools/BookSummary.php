@@ -18,6 +18,7 @@ final class BookSummary
         $reading = $book->currentReading;
 
         $summary = [
+            'id' => $book->id,
             'title' => $book->title,
             'authors' => $book->authors->pluck('name')->values()->all(),
             'pages' => $book->pages,

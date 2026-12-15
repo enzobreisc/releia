@@ -26,6 +26,7 @@ export function Thread({
                         key={index}
                         text={message.text}
                         tools={message.tools}
+                        books={message.books}
                         proposals={message.proposals}
                     />
                 ),

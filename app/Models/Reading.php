@@ -35,6 +35,10 @@ use Illuminate\Support\Facades\DB;
 #[Fillable(['status', 'started_at', 'finished_at', 'current_page', 'rating', 'review', 'abandon_reason'])]
 class Reading extends Model
 {
+    public const MIN_RATING = 1;
+
+    public const MAX_RATING = 5;
+
     /** @use HasFactory<ReadingFactory> */
     use HasFactory;
 

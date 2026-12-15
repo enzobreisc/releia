@@ -27,6 +27,10 @@ const KIND_LABELS: Record<ProposalKind, string> = {
     add_to_shopping: 'Adicionar à lista de compras',
     mark_want_to_read: 'Marcar como quero ler',
     save_suggestion: 'Salvar como sugestão',
+    rate_book: 'Avaliar livro',
+    change_status: 'Mudar o status de leitura',
+    add_note: 'Adicionar nota',
+    set_goal: 'Definir meta de leitura',
 };
 
 function toolLabelOf(locale: Locale, toolName: string): string {
@@ -78,7 +82,10 @@ function proposalCardOf(
         kind: proposal.kind,
         status: proposal.status,
         label: translateText(locale, KIND_LABELS[proposal.kind]),
-        title: proposal.title,
+        title:
+            proposal.kind === 'set_goal'
+                ? translateText(locale, 'Meta de leitura')
+                : proposal.title,
         author: proposal.author,
         detail: detailOf(locale, proposal, queueEnd),
     };
@@ -132,6 +139,7 @@ export function chatMessagesOf(
             tools: [
                 ...new Set(toolNames.map((name) => toolLabelOf(locale, name))),
             ],
+            books: [],
             proposals: placed.map((proposal) =>
                 proposalCardOf(locale, proposal, queueEnd),
             ),

@@ -26,4 +26,8 @@ test('the newer tools show their own labels', function (string $tool, string $do
     'lookup_price' => ['lookup_price', 'Consultou o preço', 'Consultando o preço'],
     'lookup_author' => ['lookup_author', 'Consultou o autor', 'Consultando o autor'],
     'propose_action' => ['propose_action', 'Preparou uma proposta', 'Preparando uma proposta'],
+    'compare_books' => ['compare_books', 'Comparou livros', 'Comparando livros'],
+    'reading_timeline' => ['reading_timeline', 'Consultou a linha do tempo', 'Consultando a linha do tempo'],
+    'library_gaps' => ['library_gaps', 'Procurou lacunas na biblioteca', 'Procurando lacunas na biblioteca'],
+    'related_to' => ['related_to', 'Buscou livros parecidos', 'Buscando livros parecidos'],
 ]);

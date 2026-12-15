@@ -5,18 +5,18 @@ namespace App\Services\Ai\Chat\Tools;
 use App\Enums\ProposalKind;
 use App\Enums\ReadingStatus;
 use App\Enums\RecommendationStatus;
-use App\Models\Author;
+use App\Http\Requests\InputLimits;
 use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatEntry;
 use App\Models\ChatProposal;
+use App\Models\Reading;
 use App\Models\Recommendation;
 use App\Services\Ai\Chat\ChatTurnContext;
 use App\Services\Ai\Chat\ToolDefinition;
 use App\Services\BookLookup\BookCandidate;
 use App\Services\ChatProposalService;
 use App\Services\Recommendation\CandidateRecords;
-use Closure;
 
 final class ProposeActionTool implements ChatTool
 {
@@ -45,6 +45,7 @@ final class ProposeActionTool implements ChatTool
         private readonly ChatProposalService $proposals,
         private readonly FoundBooks $foundBooks,
         private readonly CandidateRecords $records,
+        private readonly LibraryBookMatcher $matcher,
     ) {}
 
     public function definition(): ToolDefinition
@@ -52,19 +53,58 @@ final class ProposeActionTool implements ChatTool
         return new ToolDefinition(
             name: 'propose_action',
             description: 'Propõe uma ação para o usuário confirmar: colocar um livro na fila, adicionar um livro à lista de compras, '.
-                'marcar um livro como "quero ler" ou salvar nas sugestões um livro novo achado com find_books. '.
+                'marcar um livro como "quero ler", salvar nas sugestões um livro novo achado com find_books, '.
+                'avaliar um livro lido ou abandonado, mudar o status de leitura de um livro, '.
+                'anotar um trecho, reflexão ou citação de um livro ou definir a meta de leitura. '.
                 'Nada é gravado até o usuário confirmar. Use somente quando o usuário pedir essa ação.',
             properties: [
                 'kind' => [
                     'type' => 'string',
                     'enum' => ProposalKind::values(),
                     'description' => 'add_to_queue para colocar na fila, add_to_shopping para a lista de compras, mark_want_to_read para marcar como quero ler, '.
-                        'save_suggestion para salvar nas sugestões um livro novo achado com find_books.',
+                        'save_suggestion para salvar nas sugestões um livro novo achado com find_books, '.
+                        'rate_book para avaliar o livro, change_status para mudar o status de leitura, '.
+                        'add_note para anotar sobre o livro, set_goal para definir a meta de leitura.',
                 ],
-                'title' => ['type' => 'string', 'description' => 'Título do livro, como o usuário disse.'],
+                'title' => ['type' => 'string', 'description' => 'Título do livro, como o usuário disse. Só para ações sobre um livro, não para set_goal.'],
                 'author' => ['type' => 'string', 'description' => 'Parte do nome do autor, para diferenciar livros com o mesmo título.'],
+                'rating' => [
+                    'type' => 'integer',
+                    'minimum' => Reading::MIN_RATING,
+                    'maximum' => Reading::MAX_RATING,
+                    'description' => 'Só use se o usuário pediu para avaliar o livro. Nota de 1 a 5.',
+                ],
+                'status' => [
+                    'type' => 'string',
+                    'enum' => ProposalPayload::changeableStatusValues(),
+                    'description' => 'Só use se o usuário pediu para mudar o status de leitura. reading para lendo, read para lido, abandoned para abandonado.',
+                ],
+                'note' => ['type' => 'string', 'description' => 'Só use se o usuário pediu para anotar sobre o livro. Texto da nota, como o usuário disse.'],
+                'note_kind' => [
+                    'type' => 'string',
+                    'enum' => ProposalPayload::noteKindValues(),
+                    'description' => 'Só use se o usuário disse o tipo da nota. excerpt para trecho, reflection para reflexão, quote para citação.',
+                ],
+                'page' => [
+                    'type' => 'integer',
+                    'minimum' => InputLimits::NOTE_PAGE_MIN,
+                    'maximum' => InputLimits::NOTE_PAGE_MAX,
+                    'description' => 'Só use se o usuário citou a página da nota.',
+                ],
+                'yearly_goal' => [
+                    'type' => 'integer',
+                    'minimum' => InputLimits::YEARLY_GOAL_MIN,
+                    'maximum' => InputLimits::YEARLY_GOAL_MAX,
+                    'description' => 'Só use se o usuário pediu a meta de livros por ano. Número de livros no ano.',
+                ],
+                'daily_goal' => [
+                    'type' => 'integer',
+                    'minimum' => InputLimits::DAILY_GOAL_MIN,
+                    'maximum' => InputLimits::DAILY_GOAL_MAX,
+                    'description' => 'Só use se o usuário pediu a meta de páginas por dia. Número de páginas por dia.',
+                ],
             ],
-            required: ['kind', 'title'],
+            required: ['kind'],
         );
     }
 
@@ -82,7 +122,15 @@ final class ProposeActionTool implements ChatTool
             return $this->reply(self::STATUS_INVALID, 'Diga qual livro e qual ação.');
         }
 
-        if ($action->kind === ProposalKind::AddToShopping) {
+        $payload = ProposalPayload::fromArguments($action->kind, $arguments);
+
+        if ($payload === null) {
+            return $this->reply(self::STATUS_INVALID, ProposalPayload::invalidSentence($action->kind));
+        }
+
+        $action = $action->withPayload($payload);
+
+        if (in_array($action->kind, [ProposalKind::AddToShopping, ProposalKind::SetGoal], true)) {
             return $this->propose($conversation, $action, null);
         }
 
@@ -90,7 +138,7 @@ final class ProposeActionTool implements ChatTool
             return $this->saveSuggestion($conversation, $action);
         }
 
-        $match = $this->matchFor($action);
+        $match = $this->matcher->match($action->title, $action->author);
 
         if ($match->kind === TitleMatchKind::None) {
             return $this->reply(self::STATUS_NOT_FOUND, 'Não achei "'.$action->title.'" na biblioteca.');
@@ -176,9 +224,23 @@ final class ProposeActionTool implements ChatTool
             return null;
         }
 
-        return $readingStatus === ReadingStatus::Reading
-            ? $this->reply(self::STATUS_NOT_APPLICABLE, 'Você já está lendo "'.$book->title.'". Não há o que propor.')
-            : $this->reply(self::STATUS_NOT_APPLICABLE, 'Você já leu "'.$book->title.'". Não proponho marcar como quero ler.');
+        return $this->reply(self::STATUS_NOT_APPLICABLE, $this->refusalSentence($action->kind, $book, $readingStatus));
+    }
+
+    private function refusalSentence(ProposalKind $kind, Book $book, ?ReadingStatus $readingStatus): string
+    {
+        return match ($kind) {
+            ProposalKind::MarkWantToRead => $readingStatus === ReadingStatus::Reading
+                ? 'Você já está lendo "'.$book->title.'". Não há o que propor.'
+                : 'Você já leu "'.$book->title.'". Não proponho marcar como quero ler.',
+            ProposalKind::RateBook => 'Só dá para avaliar um livro lido ou abandonado.',
+            ProposalKind::ChangeStatus => 'Você já leu "'.$book->title.'". Não mudo o status de um livro lido.',
+            ProposalKind::AddToQueue,
+            ProposalKind::AddToShopping,
+            ProposalKind::SaveSuggestion,
+            ProposalKind::AddNote,
+            ProposalKind::SetGoal => 'Não há o que propor.',
+        };
     }
 
     /** @return array<string, mixed> */
@@ -186,12 +248,18 @@ final class ProposeActionTool implements ChatTool
     {
         $title = $book instanceof Book ? $book->title : $action->title;
 
-        if ($this->proposals->doneResult($action->kind, $title, $book) !== null) {
+        if ($this->proposals->doneResult($action->kind, $title, $book, $action->payload) !== null) {
             return $this->reply(self::STATUS_ALREADY_EXISTS, $this->doneSentence($action->kind, $title));
         }
 
-        if ($this->proposals->hasPendingProposal($conversation, $action->kind, $title)) {
-            return $this->reply(self::STATUS_ALREADY_EXISTS, 'Já propus isso. Aguardando a confirmação.');
+        $pending = $this->proposals->pendingProposal($conversation, $action->kind, $title);
+
+        if ($pending instanceof ChatProposal) {
+            if (($pending->payload ?? []) === $action->payload) {
+                return $this->reply(self::STATUS_ALREADY_EXISTS, 'Já propus isso. Aguardando a confirmação.');
+            }
+
+            $this->proposals->discard($pending);
         }
 
         ChatProposal::create([
@@ -201,36 +269,10 @@ final class ProposeActionTool implements ChatTool
             'book_id' => $book?->id,
             'title' => $title,
             'author' => $book === null ? $action->author : $this->authorsOf($book),
+            'payload' => $action->payload === [] ? null : $action->payload,
         ]);
 
         return $this->reply(self::STATUS_PROPOSED, self::PROPOSED_SAY, self::PROPOSED_NOTE);
-    }
-
-    /** @return TitleMatch<Book> */
-    private function matchFor(ProposedAction $action): TitleMatch
-    {
-        $books = Book::query()
-            ->with('authors')
-            ->whereIn('id', TextMatch::bookIdsWithTitle($action->title))
-            ->orderBy('title')
-            ->get();
-
-        return TitleMatcher::match(
-            $action->title,
-            $books,
-            fn (Book $book): string => $book->title,
-            $this->authorFilter($action->author),
-        );
-    }
-
-    /** @return Closure(Book): bool|null */
-    private function authorFilter(?string $author): ?Closure
-    {
-        if ($author === null) {
-            return null;
-        }
-
-        return fn (Book $book): bool => $book->authors->contains(fn (Author $bookAuthor): bool => TextMatch::authorMatches($bookAuthor->name, $author));
     }
 
     /**
@@ -253,6 +295,10 @@ final class ProposeActionTool implements ChatTool
             ProposalKind::AddToShopping => '"'.$title.'" já está na lista de compras. Nada a propor.',
             ProposalKind::MarkWantToRead => '"'.$title.'" já está como quero ler. Nada a propor.',
             ProposalKind::SaveSuggestion => '"'.$title.'" já está nas sugestões. Nada a propor.',
+            ProposalKind::RateBook => '"'.$title.'" já tem essa nota. Nada a propor.',
+            ProposalKind::ChangeStatus => '"'.$title.'" já está com esse status. Nada a propor.',
+            ProposalKind::AddNote => '"'.$title.'" já tem essa nota. Nada a propor.',
+            ProposalKind::SetGoal => 'Essa meta já está definida. Nada a propor.',
         };
     }
 

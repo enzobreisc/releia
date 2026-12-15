@@ -120,3 +120,45 @@ test('the system prompt sends open recommendation requests to recommend_books an
     expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
         ->toContain('chame recommend_books e liste os livros na ordem recebida, cada um com sua razão.');
 });
+
+test('the system prompt sends side-by-side comparisons of two books to compare_books', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame compare_books com os dois títulos');
+});
+
+test('the system prompt sends reading timelines by month or year to reading_timeline and monthly lists to search_library', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame reading_timeline')
+        ->toContain('para listar os livros de um mês com filtros, use search_library.');
+});
+
+test('the system prompt sends library gaps to library_gaps', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame library_gaps.');
+});
+
+test('the system prompt sends books similar to a given book to related_to and books the user lacks to find_books', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame related_to')
+        ->toContain('para livros que o usuário não tem, use find_books.');
+});
+
+test('the system prompt sends a book rating to propose_action with kind rate_book', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame propose_action com kind rate_book, o título e rating.');
+});
+
+test('the system prompt sends a reading status change to propose_action with kind change_status', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame propose_action com kind change_status, o título e status.');
+});
+
+test('the system prompt sends a book note to propose_action with kind add_note', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame propose_action com kind add_note, o título e note (texto da nota).');
+});
+
+test('the system prompt sends a reading goal to propose_action with kind set_goal', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame propose_action com kind set_goal e yearly_goal (livros por ano) e/ou daily_goal (páginas por dia).');
+});

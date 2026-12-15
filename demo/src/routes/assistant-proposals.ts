@@ -1,4 +1,5 @@
 import { translateText, type Locale } from '@/lib/i18n';
+import type { ProposalKind } from '@/types';
 import {
     confirmQueueProposal,
     discardProposal,
@@ -41,18 +42,26 @@ function pendingQueueProposalsOf(
     );
 }
 
-/** AssistantProposalController::confirmedTitle: one queue proposal gets its own notice. */
+const SINGLE_CONFIRMED_TITLES: Partial<Record<ProposalKind, string>> = {
+    add_to_queue: 'Adicionado à fila.',
+    rate_book: 'Nota salva.',
+    change_status: 'Status atualizado.',
+    add_note: 'Nota adicionada.',
+    set_goal: 'Meta atualizada.',
+};
+
+/** AssistantProposalController::confirmedTitle: a single proposal gets its own notice. */
 function confirmedTitleOf(
     locale: Locale,
     confirmed: ChatProposalRow[],
 ): string {
     const [only] = confirmed;
+    const title =
+        confirmed.length === 1 && only
+            ? SINGLE_CONFIRMED_TITLES[only.kind]
+            : undefined;
 
-    if (confirmed.length === 1 && only?.kind === 'add_to_queue') {
-        return translateText(locale, 'Adicionado à fila.');
-    }
-
-    return translateText(locale, 'Propostas confirmadas.');
+    return translateText(locale, title ?? 'Propostas confirmadas.');
 }
 
 function confirmAll(

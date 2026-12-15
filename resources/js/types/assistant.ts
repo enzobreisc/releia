@@ -4,7 +4,11 @@ export type ProposalKind =
     | 'add_to_queue'
     | 'add_to_shopping'
     | 'mark_want_to_read'
-    | 'save_suggestion';
+    | 'save_suggestion'
+    | 'rate_book'
+    | 'change_status'
+    | 'add_note'
+    | 'set_goal';
 
 export type ProposalStatus = 'pending' | 'confirmed' | 'discarded';
 
@@ -16,6 +20,15 @@ export type AssistantProposal = {
     title: string;
     author: string | null;
     detail: string | null;
+};
+
+export type AssistantBook = {
+    id: number;
+    title: string;
+    authors: string;
+    cover_url: string | null;
+    status: string | null;
+    status_label: string | null;
 };
 
 export type ProposalActions = {
@@ -34,6 +47,7 @@ export type ChatMessage =
           role: 'assistant';
           text: string;
           tools: string[];
+          books: AssistantBook[];
           proposals: AssistantProposal[];
       };
 

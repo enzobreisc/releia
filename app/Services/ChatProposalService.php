@@ -12,6 +12,7 @@ use App\Models\ChatConversation;
 use App\Models\ChatProposal;
 use App\Models\QueueItem;
 use App\Models\ShoppingItem;
+use App\Services\Ai\Chat\Tools\ProposalPayload;
 use App\Services\BookLookup\BookCandidate;
 use App\Services\Recommendation\CandidateRecords;
 use App\Services\Recommendation\PendingRecommendations;
@@ -34,6 +35,8 @@ class ChatProposalService
         private readonly PendingRecommendations $suggestions,
         private readonly CandidateRecords $records,
         private readonly CoverStore $covers,
+        private readonly NoteService $notes,
+        private readonly GoalService $goals,
     ) {}
 
     /** @return bool whether this call ended the proposal Confirmed */
@@ -102,19 +105,24 @@ class ChatProposalService
     /**
      * The result the action would leave if it is already done, so nothing is written twice.
      *
+     * @param  array<string, mixed>  $payload
      * @return array<string, mixed>|null
      */
-    public function doneResult(ProposalKind $kind, string $title, ?Book $book): ?array
+    public function doneResult(ProposalKind $kind, string $title, ?Book $book, array $payload = []): ?array
     {
         return match ($kind) {
             ProposalKind::AddToQueue => $book === null ? null : $this->queuedResult($book),
             ProposalKind::AddToShopping => $this->unboughtShoppingResult($title),
             ProposalKind::MarkWantToRead => $book?->currentReading?->status === ReadingStatus::WantToRead ? [] : null,
             ProposalKind::SaveSuggestion => null,
+            ProposalKind::RateBook => $this->ratedResult($book, $payload),
+            ProposalKind::ChangeStatus => $this->statusDoneResult($book, $payload),
+            ProposalKind::AddNote => null,
+            ProposalKind::SetGoal => $this->goalDoneResult($payload),
         };
     }
 
-    public function hasPendingProposal(ChatConversation $conversation, ProposalKind $kind, string $title): bool
+    public function pendingProposal(ChatConversation $conversation, ProposalKind $kind, string $title): ?ChatProposal
     {
         $key = Book::normalizeSearch($title);
 
@@ -122,21 +130,30 @@ class ChatProposalService
             ->where('chat_conversation_id', $conversation->id)
             ->where('kind', $kind)
             ->where('status', ProposalStatus::Pending)
-            ->get(['title'])
-            ->contains(fn (ChatProposal $proposal): bool => Book::normalizeSearch($proposal->title) === $key);
+            ->get()
+            ->first(fn (ChatProposal $proposal): bool => Book::normalizeSearch($proposal->title) === $key);
+    }
+
+    public function hasPendingProposal(ChatConversation $conversation, ProposalKind $kind, string $title): bool
+    {
+        return $this->pendingProposal($conversation, $kind, $title) instanceof ChatProposal;
     }
 
     /** @return array{ProposalStatus, array<string, mixed>} */
     private function outcomeOf(ChatProposal $proposal): array
     {
-        $done = $this->doneResult($proposal->kind, $proposal->title, $proposal->book);
+        if (! ProposalPayload::isValid($proposal->kind, $proposal->payload ?? [])) {
+            return $this->noLongerApplicable();
+        }
+
+        $done = $this->doneResult($proposal->kind, $proposal->title, $proposal->book, $proposal->payload ?? []);
 
         if ($done !== null) {
             return [ProposalStatus::Confirmed, $done];
         }
 
         if (! $this->isApplicable($proposal)) {
-            return [ProposalStatus::Discarded, ['reason' => self::REASON_NO_LONGER_APPLICABLE]];
+            return $this->noLongerApplicable();
         }
 
         $result = $this->perform($proposal);
@@ -148,13 +165,21 @@ class ChatProposalService
         return [ProposalStatus::Confirmed, $result];
     }
 
+    /** @return array{ProposalStatus, array<string, mixed>} */
+    private function noLongerApplicable(): array
+    {
+        return [ProposalStatus::Discarded, ['reason' => self::REASON_NO_LONGER_APPLICABLE]];
+    }
+
+    /** A proposal whose book is gone is left to perform, which reports it as missing. */
     private function isApplicable(ChatProposal $proposal): bool
     {
         if ($proposal->kind === ProposalKind::SaveSuggestion) {
             return ! $this->records->isInLibrary($this->candidateOf($proposal));
         }
 
-        return $proposal->kind->isApplicableTo($proposal->book?->currentReading?->status);
+        return $proposal->book === null
+            || $proposal->kind->isApplicableTo($proposal->book->currentReading?->status);
     }
 
     /** @return array<string, mixed>|null the result, or null when the proposal can no longer be applied */
@@ -165,6 +190,10 @@ class ChatProposalService
             ProposalKind::AddToShopping => $this->addToShopping($proposal),
             ProposalKind::MarkWantToRead => $this->markWantToRead($proposal->book),
             ProposalKind::SaveSuggestion => $this->saveSuggestion($proposal),
+            ProposalKind::RateBook => $this->rateBook($proposal),
+            ProposalKind::ChangeStatus => $this->changeStatus($proposal),
+            ProposalKind::AddNote => $this->addNote($proposal),
+            ProposalKind::SetGoal => $this->setGoal($proposal->payload ?? []),
         };
     }
 
@@ -235,6 +264,102 @@ class ChatProposalService
         $this->readings->changeStatus($this->readings->readingFor($book), ReadingStatus::WantToRead);
 
         return [];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function rateBook(ChatProposal $proposal): ?array
+    {
+        $reading = $proposal->book?->currentReading;
+
+        if ($reading === null) {
+            return null;
+        }
+
+        $rating = (int) ($proposal->payload['rating'] ?? 0);
+        $reading->update(['rating' => $rating]);
+
+        return ['rating' => $rating];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function changeStatus(ChatProposal $proposal): ?array
+    {
+        if ($proposal->book === null) {
+            return null;
+        }
+
+        $status = ReadingStatus::from((string) ($proposal->payload['status'] ?? ''));
+        $this->readings->changeStatus($this->readings->readingFor($proposal->book), $status);
+
+        return ['status' => $status->value];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function addNote(ChatProposal $proposal): ?array
+    {
+        if ($proposal->book === null) {
+            return null;
+        }
+
+        $payload = $proposal->payload ?? [];
+        $note = $this->notes->create([
+            'book_id' => $proposal->book->id,
+            'kind' => (string) $payload['note_kind'],
+            'body_md' => (string) $payload['body'],
+            'page' => $payload['page'] ?? null,
+        ]);
+
+        return ['note_id' => $note->id];
+    }
+
+    /**
+     * A goal the user did not give keeps its current value.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array{yearly: ?int, daily: ?int}
+     */
+    private function setGoal(array $payload): array
+    {
+        $yearly = isset($payload['yearly']) ? (int) $payload['yearly'] : $this->goals->yearly();
+        $daily = isset($payload['daily']) ? (int) $payload['daily'] : $this->goals->daily();
+
+        $this->goals->save($yearly, $daily);
+
+        return ['yearly' => $yearly, 'daily' => $daily];
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>|null
+     */
+    private function goalDoneResult(array $payload): ?array
+    {
+        $yearlyUnchanged = ! isset($payload['yearly']) || $payload['yearly'] === $this->goals->yearly();
+        $dailyUnchanged = ! isset($payload['daily']) || $payload['daily'] === $this->goals->daily();
+
+        return $yearlyUnchanged && $dailyUnchanged ? [] : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>|null
+     */
+    private function ratedResult(?Book $book, array $payload): ?array
+    {
+        $currentRating = $book?->currentReading?->rating;
+
+        return $currentRating !== null && $currentRating === ($payload['rating'] ?? null) ? [] : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>|null
+     */
+    private function statusDoneResult(?Book $book, array $payload): ?array
+    {
+        $currentStatus = $book?->currentReading?->status;
+
+        return $currentStatus !== null && $currentStatus->value === ($payload['status'] ?? null) ? [] : null;
     }
 
     /** @return array<string, mixed>|null */

@@ -60,6 +60,10 @@ class AssistantProposalController extends Controller
             ProposalKind::AddToShopping => __('Adicionado às compras.'),
             ProposalKind::MarkWantToRead => __('Marcado como quero ler.'),
             ProposalKind::SaveSuggestion => __('Salvo nas sugestões.'),
+            ProposalKind::RateBook => __('Nota salva.'),
+            ProposalKind::ChangeStatus => __('Status atualizado.'),
+            ProposalKind::AddNote => __('Nota adicionada.'),
+            ProposalKind::SetGoal => __('Meta atualizada.'),
             default => __('Propostas confirmadas.'),
         };
     }
