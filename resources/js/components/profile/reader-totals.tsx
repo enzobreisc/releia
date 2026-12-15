@@ -17,7 +17,7 @@ export function ReaderTotals({ totals }: { totals: ProfileTotals }) {
             {figures.map((figure) => (
                 <div key={figure.label} className="flex flex-col gap-2">
                     <dt className="section-label">{figure.label}</dt>
-                    <dd className="font-display text-hero leading-none font-extrabold tabular-nums max-md:text-title">
+                    <dd className="font-display text-display leading-none font-extrabold whitespace-nowrap tabular-nums max-md:text-title xl:text-hero">
                         {figure.value}
                     </dd>
                 </div>

@@ -10,12 +10,14 @@ export function YearSection({
     years,
     year,
     books,
+    goal,
     calendar,
     summary,
 }: {
     years: number[];
     year: number;
     books: SpineBook[];
+    goal: number | null;
     calendar: CalendarDay[];
     summary: YearSummary;
 }) {
@@ -26,7 +28,7 @@ export function YearSection({
             label={t('Meu ano')}
             action={<YearSelector years={years} year={year} />}
         >
-            <YearShelf books={books} year={year} />
+            <YearShelf books={books} year={year} goal={goal} />
             <ReadingCalendar days={calendar} year={year} summary={summary} />
         </SectionGroup>
     );
