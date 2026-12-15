@@ -1109,5 +1109,16 @@
     "Confirmado: :label, :title.": "Confirmed: :label, :title.",
     "Confirmado: :label, :title (:detail).": "Confirmed: :label, :title (:detail).",
     "Descartado: :title": "Discarded: :title",
-    "Pedir ao assistente": "Ask the assistant"
+    "Pedir ao assistente": "Ask the assistant",
+    "Qualidade do Assistente": "Assistant quality",
+    "Qualidade": "Quality",
+    "Padrão": "Standard",
+    "Alta": "High",
+    "Rápido e leve.": "Fast and light.",
+    "Respostas melhores, usa mais memória e é mais lento.": "Better answers, uses more memory and is slower.",
+    "Qualidade do Assistente salva": "Assistant quality saved",
+    "Escolha uma qualidade.": "Choose a quality.",
+    "Escolha uma qualidade da lista.": "Choose a quality from the list.",
+    "O modelo :model não está instalado. Rode no terminal:": "The model :model is not installed. Run this in the terminal:",
+    "Não consegui falar com o Ollama. Abra o Ollama e tente de novo.": "I could not reach Ollama. Open Ollama and try again."
 }
