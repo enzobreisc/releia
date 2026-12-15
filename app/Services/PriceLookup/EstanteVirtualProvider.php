@@ -9,20 +9,46 @@ use Illuminate\Support\Facades\Log;
 /**
  * Lowest price of an edition at Estante Virtual (new and used). There is no API: it reads
  * the state the search page embeds in its HTML, so it stops working if the site changes.
- * In that case it returns null and the price stays manual.
  */
 class EstanteVirtualProvider
 {
+    private const SEARCH_URL = 'https://www.estantevirtual.com.br/busca';
+
     private const STATE_MARKER = 'window.__INITIAL_STATE__=';
 
-    /** Price in cents, or null when the edition is not for sale or the page layout changed. */
+    /** The catalogue entry of the edition; the other entries are seller listings, often for other books. */
+    private const CATALOGUE_CODE_SUFFIX = '-BK';
+
+    /** Price in cents, or null when the edition is not for sale or the site could not be consulted. */
     public function lowestPriceCents(string $isbn13): ?int
+    {
+        return $this->lookupPrice($isbn13)->cents;
+    }
+
+    public function lookupPrice(string $isbn13): PriceLookupResult
+    {
+        $html = $this->searchPage($isbn13);
+
+        if ($html === null) {
+            return PriceLookupResult::unavailable();
+        }
+
+        $products = $this->productsFrom($html);
+
+        if ($products === null) {
+            return PriceLookupResult::unavailable();
+        }
+
+        return $this->cataloguePrice($products);
+    }
+
+    private function searchPage(string $isbn13): ?string
     {
         try {
             $response = Http::timeout(15)
                 ->withUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36')
                 ->withHeaders(['Accept-Language' => 'pt-BR,pt;q=0.9'])
-                ->get('https://www.estantevirtual.com.br/busca', ['q' => $isbn13]);
+                ->get(self::SEARCH_URL, ['q' => $isbn13]);
         } catch (ConnectionException $e) {
             Log::warning('Estante Virtual indisponível', ['error' => $e->getMessage()]);
 
@@ -35,10 +61,11 @@ class EstanteVirtualProvider
             return null;
         }
 
-        return $this->priceFrom($response->body());
+        return $response->body();
     }
 
-    private function priceFrom(string $html): ?int
+    /** @return array<mixed>|null */
+    private function productsFrom(string $html): ?array
     {
         $start = strpos($html, self::STATE_MARKER);
 
@@ -64,21 +91,25 @@ class EstanteVirtualProvider
             return null;
         }
 
-        // The "-BK" entry is the catalogue book with the lowest offer price; the others are
-        // seller listings, often for other books.
+        return $products;
+    }
+
+    /** @param array<mixed> $products */
+    private function cataloguePrice(array $products): PriceLookupResult
+    {
         foreach ($products as $product) {
-            if (! is_array($product) || ! str_ends_with((string) ($product['code'] ?? ''), '-BK')) {
+            if (! is_array($product) || ! str_ends_with((string) ($product['code'] ?? ''), self::CATALOGUE_CODE_SUFFIX)) {
                 continue;
             }
 
             $cents = $product['salePrice'] ?? null;
 
             if (is_int($cents) && $cents > 0) {
-                return $cents;
+                return PriceLookupResult::found($cents);
             }
         }
 
-        return null;
+        return PriceLookupResult::noListing();
     }
 
     /**

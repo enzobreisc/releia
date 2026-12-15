@@ -1,6 +1,7 @@
 <?php
 
 use App\Providers\NativeAppServiceProvider;
+use App\Services\Ai\Chat\ChatTimeBudget;
 
 return [
     /**
@@ -177,7 +178,8 @@ return [
         'default' => [
             'queues' => ['default'],
             'memory_limit' => 128,
-            'timeout' => 60,
+            // Must outlast the assistant job timeout, or the worker kills a turn mid-answer.
+            'timeout' => ChatTimeBudget::WORKER_SECONDS,
             'sleep' => 3,
         ],
     ],

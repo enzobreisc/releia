@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Services\Ai\Chat;
+
+use App\Services\Ai\Chat\Tools\ToolRegistry;
+use Illuminate\Support\Carbon;
+
+final class ChatAgent
+{
+    private const MAX_ROUNDS = 5;
+
+    public function __construct(
+        private ChatModel $model,
+        private ToolRegistry $tools,
+        private ConversationWindow $window,
+        private int $maxSeconds = ChatTimeBudget::AGENT_SECONDS,
+    ) {}
+
+    /** @param list<ChatMessage> $history the conversation so far WITHOUT the system message, ending with the new user message */
+    public function reply(array $history, AgentProgress $progress = new NullAgentProgress): AgentResult
+    {
+        $deadline = microtime(true) + $this->maxSeconds;
+        $definitions = $this->tools->definitions();
+        $produced = [];
+
+        try {
+            for ($round = 0; $round < self::MAX_ROUNDS; $round++) {
+                if (microtime(true) >= $deadline) {
+                    return $this->resultOf(AgentOutcome::TimedOut, $produced);
+                }
+
+                $reply = $this->model->reply($this->conversationFor($history, $produced), $definitions);
+
+                if (! $reply->hasToolCalls()) {
+                    return $this->answer($reply, $produced);
+                }
+
+                if ($this->repeatsEarlierCalls($reply->toolCalls, $produced)) {
+                    return $this->resultOf(AgentOutcome::NoAnswer, $produced);
+                }
+
+                $produced = $this->runCalls($reply, $produced, $progress);
+            }
+        } catch (ChatModelUnavailable $exception) {
+            return $this->resultOf(AgentOutcome::ModelUnavailable, $produced, $exception->availability);
+        } catch (ChatModelTimedOut) {
+            return $this->resultOf(AgentOutcome::TimedOut, $produced);
+        }
+
+        return $this->resultOf(AgentOutcome::NoAnswer, $produced);
+    }
+
+    /**
+     * @param  list<ChatMessage>  $history
+     * @param  list<ChatMessage>  $produced
+     * @return list<ChatMessage>
+     */
+    private function conversationFor(array $history, array $produced): array
+    {
+        return [ChatSystemPrompt::for(Carbon::now()), ...$this->window->fit([...$history, ...$produced])];
+    }
+
+    /** @param list<ChatMessage> $produced */
+    private function answer(ChatReply $reply, array $produced): AgentResult
+    {
+        $content = trim($reply->content);
+
+        if ($content === '') {
+            return $this->resultOf(AgentOutcome::NoAnswer, $produced);
+        }
+
+        return new AgentResult(
+            outcome: AgentOutcome::Answered,
+            answer: $content,
+            newMessages: [...$produced, ChatMessage::assistant($content)],
+            toolsUsed: $this->toolsUsedIn($produced),
+        );
+    }
+
+    /** @param list<ChatMessage> $produced */
+    private function resultOf(AgentOutcome $outcome, array $produced, ?ChatModelAvailability $availability = null): AgentResult
+    {
+        return new AgentResult(
+            outcome: $outcome,
+            newMessages: $produced,
+            toolsUsed: $this->toolsUsedIn($produced),
+            availability: $availability,
+        );
+    }
+
+    /**
+     * @param  list<ChatMessage>  $produced
+     * @return list<ChatMessage>
+     */
+    private function runCalls(ChatReply $reply, array $produced, AgentProgress $progress): array
+    {
+        $produced[] = $reply->toMessage();
+
+        foreach ($reply->toolCalls as $call) {
+            $progress->toolStarted($call);
+            $produced[] = ChatMessage::toolResult($call->name, $this->tools->execute($call));
+        }
+
+        return $produced;
+    }
+
+    /**
+     * Repeating a call is only a loop when every call of the round was already made; a partial repeat still runs.
+     *
+     * @param  list<ToolCall>  $calls
+     * @param  list<ChatMessage>  $produced
+     */
+    private function repeatsEarlierCalls(array $calls, array $produced): bool
+    {
+        $earlier = $this->signaturesIn($produced);
+
+        return array_all($calls, fn (ToolCall $call): bool => in_array($this->signatureOf($call), $earlier, true));
+    }
+
+    /**
+     * @param  list<ChatMessage>  $messages
+     * @return list<string>
+     */
+    private function signaturesIn(array $messages): array
+    {
+        $signatures = [];
+
+        foreach ($messages as $message) {
+            foreach ($message->toolCalls as $call) {
+                $signatures[] = $this->signatureOf($call);
+            }
+        }
+
+        return $signatures;
+    }
+
+    private function signatureOf(ToolCall $call): string
+    {
+        return json_encode([$call->name, $call->arguments], JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @param  list<ChatMessage>  $messages
+     * @return list<string>
+     */
+    private function toolsUsedIn(array $messages): array
+    {
+        $toolMessages = array_filter($messages, fn (ChatMessage $message): bool => $message->role === ChatRole::Tool);
+
+        return array_values(array_unique(array_map(
+            fn (ChatMessage $message): string => (string) $message->toolName,
+            $toolMessages,
+        )));
+    }
+}

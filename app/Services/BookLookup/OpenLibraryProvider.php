@@ -20,8 +20,10 @@ class OpenLibraryProvider implements MetadataProvider
 {
     private const SEARCH_FIELDS = 'key,title,subtitle,author_name,first_publish_year,isbn,number_of_pages_median,subject,cover_i,edition_count,want_to_read_count,ratings_count';
 
-    /** Suggestions only count works with a Portuguese edition; `sort` brings the most loved first. */
-    private const SUGGESTION_LANGUAGE = 'por';
+    /** Only works with a Portuguese edition count; `sort` brings the most loved first. */
+    private const PORTUGUESE_LANGUAGE = 'por';
+
+    private const SEARCH_WORKS_LIMIT = 40;
 
     private const EDITIONS_PER_PAGE = 200;
 
@@ -284,7 +286,22 @@ class OpenLibraryProvider implements MetadataProvider
      */
     public function searchByAuthor(string $author, int $page = 1): array
     {
-        return $this->searchDocs(['author' => $author, 'language' => self::SUGGESTION_LANGUAGE, 'sort' => 'want_to_read', 'page' => $page], 20);
+        return $this->searchDocs(['author' => $author, 'language' => self::PORTUGUESE_LANGUAGE, 'sort' => 'want_to_read', 'page' => $page], 20);
+    }
+
+    /**
+     * Works by author and/or free text, most loved first, with Portuguese editions only.
+     *
+     * @return list<BookCandidate>
+     */
+    public function searchWorks(?string $author, ?string $query): array
+    {
+        return $this->searchDocs(array_filter([
+            'author' => $author,
+            'q' => $query,
+            'language' => self::PORTUGUESE_LANGUAGE,
+            'sort' => 'want_to_read',
+        ]), self::SEARCH_WORKS_LIMIT);
     }
 
     /**
@@ -370,6 +387,79 @@ class OpenLibraryProvider implements MetadataProvider
      */
     public function authorKeysByName(string $name): array
     {
+        return array_column($this->unambiguousAuthors($name), 'key');
+    }
+
+    /** Facts of the author record that {@see authorKeysByName()} would pick, or null when that pick is in doubt. */
+    public function authorFacts(string $name): ?AuthorFacts
+    {
+        $author = $this->unambiguousAuthors($name)[0] ?? null;
+
+        if ($author === null) {
+            return null;
+        }
+
+        return new AuthorFacts(
+            birthYear: BookCandidate::yearFrom($author['birth_date'] ?? null),
+            deathYear: BookCandidate::yearFrom($author['death_date'] ?? null),
+            topWork: BookCandidate::nonEmptyString($author['top_work'] ?? null),
+            workCount: BookCandidate::positiveInt($author['work_count'] ?? null),
+        );
+    }
+
+    /**
+     * Facts of the author behind stored keys, from the record with most works: Open Library often
+     * holds the same author under several keys, and the main record is the one with the most works.
+     *
+     * @param  list<string>  $keys
+     */
+    public function authorFactsByKeys(array $keys): ?AuthorFacts
+    {
+        $facts = array_values(array_filter(array_map($this->authorFactsForKey(...), $keys)));
+
+        if ($facts === []) {
+            return null;
+        }
+
+        usort($facts, fn (AuthorFacts $a, AuthorFacts $b) => ($b->workCount ?? 0) <=> ($a->workCount ?? 0));
+
+        return $facts[0];
+    }
+
+    private function authorFactsForKey(string $key): ?AuthorFacts
+    {
+        if (preg_match('/^OL\d+A$/', $key) !== 1) {
+            return null;
+        }
+
+        $author = $this->get("/authors/{$key}.json", []);
+
+        if ($author === []) {
+            return null;
+        }
+
+        $works = $this->get('/search.json', [
+            'q' => "author_key:{$key}",
+            'fields' => 'title',
+            'sort' => 'want_to_read',
+            'limit' => 1,
+        ]);
+
+        return new AuthorFacts(
+            birthYear: BookCandidate::yearFrom($author['birth_date'] ?? null),
+            deathYear: BookCandidate::yearFrom($author['death_date'] ?? null),
+            topWork: BookCandidate::nonEmptyString($works['docs'][0]['title'] ?? null),
+            workCount: BookCandidate::positiveInt($works['numFound'] ?? null),
+        );
+    }
+
+    /**
+     * Records with the name, most works first; none when a look-alike namesake is as prominent.
+     *
+     * @return list<array<mixed>>
+     */
+    private function unambiguousAuthors(string $name): array
+    {
         $docs = $this->get('/search/authors.json', ['q' => $name, 'limit' => 10])['docs'] ?? [];
 
         $matches = array_values(array_filter(
@@ -383,7 +473,7 @@ class OpenLibraryProvider implements MetadataProvider
             return [];
         }
 
-        return array_column($matches, 'key');
+        return $matches;
     }
 
     /**

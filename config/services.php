@@ -42,7 +42,7 @@ return [
 
     'ollama' => [
         'url' => env('OLLAMA_URL', 'http://localhost:11434'),
-        'chat_model' => env('OLLAMA_CHAT_MODEL', 'qwen3:4b'),
+        'chat_model' => env('OLLAMA_CHAT_MODEL', 'qwen3:4b-instruct-2507-q4_K_M'),
         'timeout' => (int) env('OLLAMA_CHAT_TIMEOUT', 60),
     ],
 

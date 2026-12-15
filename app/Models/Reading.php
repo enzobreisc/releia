@@ -104,6 +104,18 @@ class Reading extends Model
     }
 
     /**
+     * @return Builder<Reading>
+     */
+    public static function currentFinishedAtOfBook(): Builder
+    {
+        return Reading::query()
+            ->select('finished_at')
+            ->whereColumn('readings.book_id', 'books.id')
+            ->latest('id')
+            ->limit(1);
+    }
+
+    /**
      * @return Collection<string, int>
      */
     public static function countByCurrentStatus(): Collection

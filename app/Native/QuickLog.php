@@ -3,8 +3,8 @@
 namespace App\Native;
 
 use App\Events\QuickLogShortcutPressed;
-use App\Http\Middleware\SetLocale;
 use App\Models\Setting;
+use App\Services\LocaleService;
 use Native\Desktop\Facades\GlobalShortcut;
 use Native\Desktop\Facades\MenuBar;
 use Throwable;
@@ -41,7 +41,7 @@ final class QuickLog
     private static function tooltip(): string
     {
         try {
-            $locale = SetLocale::current()->value;
+            $locale = app(LocaleService::class)->stored()->value;
         } catch (Throwable) {
             $locale = config('app.locale');
         }

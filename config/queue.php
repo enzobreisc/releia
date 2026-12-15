@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\Ai\Chat\ChatTimeBudget;
+
 return [
 
     /*
@@ -40,7 +42,8 @@ return [
             'connection' => env('DB_QUEUE_CONNECTION'),
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => env('DB_QUEUE', 'default'),
-            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 90),
+            // Above the worker timeout, so a job still running is not handed to a second worker.
+            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', ChatTimeBudget::RETRY_AFTER_SECONDS),
             'after_commit' => false,
         ],
 

@@ -3,6 +3,8 @@
 namespace App\Services\BookLookup;
 
 use App\Enums\BookSource;
+use App\Support\BookIdentity;
+use App\Support\Isbn;
 use Illuminate\Support\Str;
 
 /**
@@ -69,6 +71,17 @@ final readonly class BookCandidate
     public function isComplete(): bool
     {
         return $this->pages !== null && $this->coverUrl !== null && $this->description !== null && $this->genre !== null;
+    }
+
+    /** A Brazilian edition, so it can be bought here, and a title that is not just an author's name. */
+    public function isUsable(): bool
+    {
+        if ($this->isbn13 === null || ! Isbn::isBrazilian($this->isbn13)) {
+            return false;
+        }
+
+        return BookIdentity::normalizeTitle($this->title) !== ''
+            && ! BookIdentity::isAuthorName($this->title, $this->authors);
     }
 
     /**

@@ -83,6 +83,16 @@ function ratedBook(string $title, string $author, int $rating, ?string $genre = 
 }
 
 /**
+ * @param  list<array<string, mixed>>  $products
+ */
+function estanteVirtualPage(array $products): string
+{
+    $state = json_encode(['Newsletter' => [], 'SearchPage' => ['parentSkus' => $products]]);
+
+    return "<html><script>window.__INITIAL_STATE__={$state};window.__OTHER__={\"x\":1};</script></html>";
+}
+
+/**
  * A PNG cover whose left strip (6% of the width, as the spine sees it) has one color and the rest another.
  *
  * @param  array{int, int, int}  $strip
