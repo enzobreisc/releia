@@ -27,13 +27,15 @@ final class SearchLibraryTool implements ChatTool
 
     private const SORT_PAGES = 'pages';
 
+    private const SORT_PAGES_ASCENDING = 'pages_asc';
+
     private const SORT_RATING = 'rating';
 
     private const SORT_TITLE = 'title';
 
     private const SORT_FINISHED_AT = 'finished_at';
 
-    private const SORTS = [self::SORT_PAGES, self::SORT_RATING, self::SORT_TITLE, self::SORT_FINISHED_AT];
+    private const SORTS = [self::SORT_PAGES, self::SORT_PAGES_ASCENDING, self::SORT_RATING, self::SORT_TITLE, self::SORT_FINISHED_AT];
 
     public function definition(): ToolDefinition
     {
@@ -57,7 +59,7 @@ final class SearchLibraryTool implements ChatTool
                 'sort' => [
                     'type' => 'string',
                     'enum' => self::SORTS,
-                    'description' => 'Só use se o usuário pediu uma ordenação. Páginas, nota e data de término do maior para o menor; título em ordem alfabética.',
+                    'description' => 'Só use se o usuário pediu uma ordenação. pages, rating e finished_at do maior para o menor; pages_asc do menor para o maior (o livro mais curto); title em ordem alfabética.',
                 ],
                 'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => self::MAX_LIMIT, 'description' => 'Só use se o usuário pediu uma quantidade de livros. Padrão 30, máximo 50.'],
             ],
@@ -209,6 +211,7 @@ final class SearchLibraryTool implements ChatTool
     {
         $sorted = match ($sort) {
             self::SORT_PAGES => $books->orderByDesc('books.pages'),
+            self::SORT_PAGES_ASCENDING => $books->orderBy('books.pages'),
             self::SORT_RATING => $books->addSelect(['current_rating' => Reading::currentRatingOfBook()])->orderByDesc('current_rating'),
             self::SORT_FINISHED_AT => $books->addSelect(['current_finished_at' => Reading::currentFinishedAtOfBook()])->orderByDesc('current_finished_at'),
             default => $books->orderBy('books.title'),

@@ -16,7 +16,8 @@ final class ChatSystemPrompt
     private const SCOPE = 'Você ajuda com livros, autores, preços, a biblioteca, as leituras, as notas, a fila e as compras do usuário. '.
         'Toda pergunta que cite um livro ou um autor está no escopo e deve ser respondida com uma ferramenta. '.
         'Nunca recuse antes de chamar uma ferramenta. '.
-        'Só para assuntos sem relação com livros, autores, preços ou leitura, responda exatamente: "{off_topic}"';
+        'Perguntas de conhecimento geral (geografia, ciência, história, receitas, notícias, programação) não são sobre livros: não as responda, mesmo que você saiba a resposta. '.
+        'Para elas, responda exatamente: "{off_topic}"';
 
     private const PROPOSE_ACTION_RULE = '- Para colocar um livro na fila, adicioná-lo à lista de compras ou marcá-lo como quero ler, chame propose_action; ela só cria uma proposta que o usuário confirma pela tela. Nunca tente checar duplicatas por conta própria.';
 
@@ -27,6 +28,8 @@ final class ChatSystemPrompt
     private const RECOMMEND_RULE = '- Para recomendar livros novos ao usuário sem ele citar autor ou assunto, chame recommend_books e liste os livros na ordem recebida, cada um com sua razão.';
 
     private const PORTUGUESE_RULE = '- Em português, escreva corretamente: trate o usuário por "você", com o verbo na terceira pessoa. Use o passado para livros terminados ou abandonados ("você abandonou", "você leu") e o presente para livros em andamento ("você está lendo"). Nunca diga "você abandona" para um livro abandonado.';
+
+    private const DURATION_RULE = '- Para saber quanto tempo o usuário levou para ler um livro, ou qual foi o livro mais curto ou mais longo, use search_library: days_to_finish traz os dias, e sort pages_asc ordena do mais curto para o mais longo.';
 
     private const SAY_RULE = '- Quando um resultado trouxer o campo say, inclua essa frase na resposta (no idioma da resposta), sem acrescentar nada que afirme que algo foi gravado. Se o resultado também trouxer livros, liste-os antes da frase. O campo note é só uma instrução para você: nunca o repita ao usuário.';
 
@@ -61,6 +64,7 @@ final class ChatSystemPrompt
         self::SAVE_SUGGESTION_RULE,
         self::TASTE_RULE,
         self::RECOMMEND_RULE,
+        self::DURATION_RULE,
         self::SAY_RULE,
         self::COMPARE_BOOKS_RULE,
         self::READING_TIMELINE_RULE,
