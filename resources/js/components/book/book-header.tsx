@@ -2,9 +2,11 @@ import { Link } from '@inertiajs/react';
 import { BookCover } from '@/components/book-cover';
 import { BookPanel } from '@/components/book/panel/book-panel';
 import { FIRST_READING_NUMBER } from '@/components/book/constants';
+import { ReadStats } from '@/components/book/read-stats';
 import { StatusActions } from '@/components/book/status-actions';
 import { Chip } from '@/components/form';
 import { DisplayTitle } from '@/components/page-header';
+import { StarRating } from '@/components/star-rating';
 import type { Status } from '@/components/status';
 import type { DialogState } from '@/hooks/use-book-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
@@ -42,6 +44,7 @@ export function BookHeader({
     const number = current?.number ?? FIRST_READING_NUMBER;
     // A planned book's panel is a short card, so its actions column can take the width the queue button needs.
     const isPlanned = status === 'want_to_read';
+    const finished = status === 'read' ? current : null;
 
     return (
         <header className="flex flex-wrap items-start gap-12">
@@ -49,7 +52,7 @@ export function BookHeader({
                 src={book.cover_url}
                 title={book.title}
                 author={book.authors}
-                className="w-60 shadow-hero"
+                className="w-48 shadow-hero"
             />
             <div
                 className={cn(
@@ -73,7 +76,16 @@ export function BookHeader({
                     </Chip>
                 )}
                 <div className="flex flex-col gap-2.5">
-                    <DisplayTitle>{book.title}</DisplayTitle>
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                        <DisplayTitle>{book.title}</DisplayTitle>
+                        {finished && (
+                            <StarRating
+                                value={finished.rating}
+                                onChange={actions.rate}
+                                size={22}
+                            />
+                        )}
+                    </div>
                     {book.subtitle && (
                         <p className="font-display text-title font-medium text-muted">
                             {book.subtitle}
@@ -106,25 +118,35 @@ export function BookHeader({
                     onOpenDialog={onOpenDialog}
                     onEdit={onEdit}
                 />
-            </div>
-            <div
-                className={cn(
-                    'flex min-w-0 flex-col',
-                    isPlanned ? 'flex-[1_1_240px]' : 'flex-[1_1_360px]',
+
+                {finished && (
+                    <ReadStats
+                        reading={finished}
+                        pages={book.pages}
+                        onEditDates={onEditDates}
+                    />
                 )}
-            >
-                <BookPanel
-                    book={book}
-                    status={status}
-                    progress={progress}
-                    current={current}
-                    previous={previous}
-                    number={number}
-                    queuePosition={queuePosition}
-                    onRate={actions.rate}
-                    onEditDates={onEditDates}
-                />
             </div>
+            {!finished && (
+                <div
+                    className={cn(
+                        'flex min-w-0 flex-col',
+                        isPlanned ? 'flex-[1_1_240px]' : 'flex-[1_1_360px]',
+                    )}
+                >
+                    <BookPanel
+                        book={book}
+                        status={status}
+                        progress={progress}
+                        current={current}
+                        previous={previous}
+                        number={number}
+                        queuePosition={queuePosition}
+                        onRate={actions.rate}
+                        onEditDates={onEditDates}
+                    />
+                </div>
+            )}
         </header>
     );
 }

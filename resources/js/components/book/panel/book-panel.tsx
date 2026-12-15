@@ -1,6 +1,5 @@
 import { AbandonedPanel } from '@/components/book/panel/abandoned-panel';
 import { PlannedPanel } from '@/components/book/panel/planned-panel';
-import { ReadPanel } from '@/components/book/panel/read-panel';
 import { ReadingPanel } from '@/components/book/panel/reading-panel';
 import type { Status } from '@/components/status';
 import type { BookDetail, ReadingHistory, ReadingProgress } from '@/types';
@@ -47,17 +46,6 @@ export function BookPanel({
                 progress={progress}
                 reading={current}
                 previous={previous}
-                onEditDates={onEditDates}
-            />
-        );
-    }
-
-    if (status === 'read') {
-        return (
-            <ReadPanel
-                reading={current}
-                pages={book.pages}
-                onRate={onRate}
                 onEditDates={onEditDates}
             />
         );
