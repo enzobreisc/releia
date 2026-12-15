@@ -12,12 +12,12 @@ export function AssistantFrame({
     children: ReactNode;
 }) {
     return (
-        <div className="flex flex-1 items-start gap-10">
+        <div className="flex flex-1 items-start">
             <ConversationsRail
                 conversations={conversations}
                 activeConversationId={activeConversationId}
             />
-            <div className="flex min-w-0 flex-1 flex-col self-stretch">
+            <div className="flex min-w-0 flex-1 flex-col self-stretch xl:border-l xl:border-border xl:pl-8">
                 {children}
             </div>
         </div>

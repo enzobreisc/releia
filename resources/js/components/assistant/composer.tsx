@@ -71,7 +71,7 @@ export function Composer({
                     type="submit"
                     size="lg"
                     disabled={isSendDisabled}
-                    className="whitespace-nowrap disabled:hover:bg-primary"
+                    className="whitespace-nowrap disabled:opacity-70 disabled:hover:bg-primary"
                 >
                     {t('Enviar')}
                 </Button>
