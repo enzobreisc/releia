@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Button, Field, Input } from '@/components/form';
 import type { BookSearch } from '@/hooks/use-add-book-search';
@@ -12,6 +13,9 @@ type SearchFormProps = {
 
 export function SearchForm({ search, firstChoice, onChoose }: SearchFormProps) {
     const { t } = useTranslation();
+    const [showPublisher, setShowPublisher] = useState(
+        search.publisherFilter !== '',
+    );
 
     function chooseOnRepeatedEnter(event: KeyboardEvent<HTMLInputElement>) {
         if (event.key !== 'Enter' || firstChoice === undefined) {
@@ -40,18 +44,28 @@ export function SearchForm({ search, firstChoice, onChoose }: SearchFormProps) {
                     value={search.term}
                     onChange={(event) => search.setTerm(event.target.value)}
                     onKeyDown={chooseOnRepeatedEnter}
+                    placeholder={t('Digite o título, o autor ou o ISBN')}
                 />
             </Field>
-            <Field label={t('Editora (opcional)')} className="flex-[1_1_150px]">
-                <Input
-                    type="search"
-                    value={search.publisherFilter}
-                    onChange={(event) =>
-                        search.setPublisherFilter(event.target.value)
-                    }
-                    placeholder={t('qualquer')}
-                />
-            </Field>
+            {showPublisher ? (
+                <Field
+                    label={t('Editora (opcional)')}
+                    className="flex-[1_1_150px]"
+                >
+                    <Input
+                        type="search"
+                        value={search.publisherFilter}
+                        onChange={(event) =>
+                            search.setPublisherFilter(event.target.value)
+                        }
+                        placeholder={t('qualquer')}
+                    />
+                </Field>
+            ) : (
+                <Button variant="text" onClick={() => setShowPublisher(true)}>
+                    {t('Filtrar por editora')}
+                </Button>
+            )}
             <Button type="submit" disabled={search.searching}>
                 {search.searching ? t('Buscando…') : t('Buscar')}
             </Button>

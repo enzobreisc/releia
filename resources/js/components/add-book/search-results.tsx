@@ -29,7 +29,11 @@ export function SearchResults({
     const { t, number } = useTranslation();
 
     if (query === '') {
-        return null;
+        return (
+            <p className="text-caption text-muted">
+                {t('Dica: o ISBN, na contracapa, acha a edição exata.')}
+            </p>
+        );
     }
 
     const count = results.length;

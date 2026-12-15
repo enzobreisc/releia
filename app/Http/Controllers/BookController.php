@@ -50,6 +50,7 @@ class BookController extends Controller
                 'items' => BookPresenter::candidates($this->lookup->editions($work, publisher: $publisher)),
             ],
             'preview' => fn () => $isbn === null ? null : $this->preview($isbn),
+            'recent' => fn () => $query === '' ? $this->library->recentlyAdded()->map(fn (Book $book) => BookPresenter::card($book))->all() : [],
             'statuses' => ReadingStatus::options(),
             'genres' => Genres::names(),
         ]);
