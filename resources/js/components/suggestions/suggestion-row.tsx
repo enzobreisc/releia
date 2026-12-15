@@ -47,21 +47,17 @@ export function SuggestionRow({
                     <p className="truncate text-caption font-medium text-muted">
                         {capitalized(suggestion.reason)}
                     </p>
-                    {suggestion.origin !== null && (
-                        <Chip className="self-start">
-                            {suggestion.origin === 'same_author'
-                                ? t('Mesmo autor')
-                                : t('Do assistente')}
-                        </Chip>
+                    {suggestion.origin === 'assistant' && (
+                        <Chip className="self-start">{t('Do assistente')}</Chip>
                     )}
+                    <SuggestionActions
+                        suggestion={suggestion}
+                        disabled={disabled}
+                        options={options}
+                        onChoose={choice.choose}
+                        onDismiss={onDismiss}
+                    />
                 </div>
-                <SuggestionActions
-                    suggestion={suggestion}
-                    disabled={disabled}
-                    options={options}
-                    onChoose={choice.choose}
-                    onDismiss={onDismiss}
-                />
             </div>
             {choice.choosing && (
                 <SuggestionEditions
