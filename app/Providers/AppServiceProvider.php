@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Events\QuickLogShortcutPressed;
 use App\Native\ShowQuickLogWindow;
-use App\Services\Ai\Chat\AssistantModelChoice;
 use App\Services\Ai\Chat\ChatModel;
 use App\Services\Ai\Chat\ChatModelLimits;
 use App\Services\Ai\Chat\ChatPromptSize;
@@ -44,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(HeicConverter::class, SipsHeicConverter::class);
         $this->app->bind(ChatModel::class, fn (): ChatModel => new OllamaChatModel(
             config('services.ollama.url'),
-            app(AssistantModelChoice::class)->modelName(),
+            config('services.ollama.chat_model'),
             config('services.ollama.timeout'),
             app(ChatModelLimits::class),
         ));

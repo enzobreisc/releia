@@ -1,11 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import type {
-    AssistantQualitySettings,
-    SettingsGoals,
-} from '@/components/settings/types';
+import type { SettingsGoals } from '@/components/settings/types';
 import { useSettingsForm } from '@/hooks/use-settings-form';
-import { update as updateQuality } from '@/routes/settings/assistant-quality';
 import { update as updateGoogleBooksKey } from '@/routes/settings/google-books-key';
 
 type SaveStep = {
@@ -13,35 +9,21 @@ type SaveStep = {
     submit: (onSaved: () => void) => void;
 };
 
-/** One save bar for three endpoints: the dirty forms are submitted one after another. */
+/** One save bar for two endpoints: the dirty forms are submitted one after another. */
 export function useSettingsPage({
     goals,
     locale,
-    quality,
 }: {
     goals: SettingsGoals;
     locale: string;
-    quality: AssistantQualitySettings;
 }) {
     const goalsEditor = useSettingsForm(goals, locale);
-    const qualityForm = useForm({ quality: quality.value });
     const keyForm = useForm({ google_books_key: '' });
 
     const steps: SaveStep[] = [
         {
             isDirty: goalsEditor.form.isDirty,
             submit: goalsEditor.save,
-        },
-        {
-            isDirty: qualityForm.isDirty,
-            submit: (onSaved) =>
-                qualityForm.put(updateQuality.url(), {
-                    preserveScroll: true,
-                    onSuccess: () => {
-                        qualityForm.setDefaults(qualityForm.data);
-                        onSaved();
-                    },
-                }),
         },
         {
             isDirty: keyForm.isDirty,
@@ -68,19 +50,14 @@ export function useSettingsPage({
 
     function discard() {
         goalsEditor.form.resetAndClearErrors();
-        qualityForm.resetAndClearErrors();
         keyForm.resetAndClearErrors();
     }
 
     return {
         goalsEditor,
-        qualityForm,
         keyForm,
         changeCount: pending.length,
-        isSaving:
-            goalsEditor.form.processing ||
-            qualityForm.processing ||
-            keyForm.processing,
+        isSaving: goalsEditor.form.processing || keyForm.processing,
         save,
         discard,
     };

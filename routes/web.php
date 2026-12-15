@@ -3,7 +3,6 @@
 use App\Http\Controllers\AmazonCoverController;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AssistantProposalController;
-use App\Http\Controllers\AssistantQualityController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\AuthorPhotoController;
 use App\Http\Controllers\BookController;
@@ -105,7 +104,6 @@ Route::post('/profile/pins', [ProfileController::class, 'pin'])->name('profile.p
 Route::delete('/profile/pins/{book}', [ProfileController::class, 'unpin'])->whereNumber('book')->name('profile.pins.destroy');
 Route::get('/settings', [SettingsController::class, 'show'])->name('settings.show');
 Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
-Route::put('/settings/assistant-quality', [AssistantQualityController::class, 'update'])->name('settings.assistant-quality.update');
 Route::put('/settings/google-books-key', [GoogleBooksKeyController::class, 'update'])->name('settings.google-books-key.update');
 Route::delete('/settings/google-books-key', [GoogleBooksKeyController::class, 'destroy'])->name('settings.google-books-key.destroy');
 Route::get('/timeline', [TimelineController::class, 'index'])->name('timeline.index');
