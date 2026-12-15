@@ -4,7 +4,7 @@ import { JSON_HEADERS } from '@/lib/http';
 import { turn as turnRoute } from '@/routes/assistant';
 import type { AssistantTurn } from '@/types';
 
-const POLL_INTERVAL_MS = 1000;
+const POLL_INTERVAL_MS = 400;
 
 const RELOADED_PROPS = ['messages', 'conversations', 'turn'];
 
@@ -43,13 +43,14 @@ export function useAssistantTurn(conversationId: number, turn: AssistantTurn) {
                     return;
                 }
 
-                setObservation({ base: latestTurn.current, next });
-
+                // The finished turn is not shown from here: the streamed text stays until the reload brings the message.
                 if (next.status !== 'running') {
                     router.reload({ only: RELOADED_PROPS });
 
                     return;
                 }
+
+                setObservation({ base: latestTurn.current, next });
             } catch {
                 if (!isActive) {
                     return;

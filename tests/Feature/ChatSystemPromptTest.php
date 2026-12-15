@@ -169,3 +169,9 @@ test('the system prompt sends a reading goal to propose_action with kind set_goa
     expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
         ->toContain('chame propose_action com kind set_goal e yearly_goal (livros por ano) e/ou daily_goal (páginas por dia).');
 });
+
+test('the system prompt answers who wrote a book from the library, never from a name of the model own', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame search_library com title X')
+        ->toContain('Nunca chame lookup_author com um nome que o usuário não citou');
+});

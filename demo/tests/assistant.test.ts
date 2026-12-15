@@ -185,6 +185,7 @@ describe('the assistant turn and conversation endpoints', () => {
             status: 'idle',
             text: null,
             steps: [],
+            partial: '',
             outcome: null,
             availability: null,
         });

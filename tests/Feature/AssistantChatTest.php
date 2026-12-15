@@ -102,7 +102,7 @@ test('the user message is stored before the model is asked, so a proposal made i
     {
         public function __construct(private readonly Closure $onReply) {}
 
-        public function reply(array $messages, array $tools = []): ChatReply
+        public function reply(array $messages, array $tools = [], ?Closure $onText = null): ChatReply
         {
             ($this->onReply)();
 

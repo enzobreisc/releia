@@ -31,6 +31,7 @@ final class AssistantTurnTracker
             'status' => self::STATUS_RUNNING,
             'text' => $text,
             'steps' => [],
+            'partial' => '',
             'started_at' => Carbon::now()->getTimestamp(),
         ]);
     }
@@ -45,7 +46,13 @@ final class AssistantTurnTracker
         $this->update($conversation, fn (array $record): array => [
             ...$record,
             'steps' => [...$record['steps'], $toolName],
+            'partial' => '',
         ]);
+    }
+
+    public function textStreamed(ChatConversation $conversation, string $text): void
+    {
+        $this->update($conversation, fn (array $record): array => [...$record, 'partial' => $text]);
     }
 
     public function finish(ChatConversation $conversation, AgentOutcome $outcome, ?ChatModelAvailability $availability = null): void
@@ -53,6 +60,7 @@ final class AssistantTurnTracker
         $this->update($conversation, fn (array $record): array => [
             ...$record,
             'status' => self::STATUS_DONE,
+            'partial' => '',
             'outcome' => $outcome->value,
             'availability' => $availability?->value,
         ]);
@@ -63,11 +71,12 @@ final class AssistantTurnTracker
         $this->update($conversation, fn (array $record): array => [
             ...$record,
             'status' => self::STATUS_DONE,
+            'partial' => '',
             'outcome' => self::OUTCOME_ERROR,
         ]);
     }
 
-    /** @return array{status: string, text: string|null, steps: list<string>, outcome: string|null, availability: string|null} */
+    /** @return array{status: string, text: string|null, steps: list<string>, partial: string, outcome: string|null, availability: string|null} */
     public function state(ChatConversation $conversation): array
     {
         $record = $this->cache->get($this->key($conversation));
@@ -77,6 +86,7 @@ final class AssistantTurnTracker
                 'status' => self::STATUS_IDLE,
                 'text' => null,
                 'steps' => [],
+                'partial' => '',
                 'outcome' => null,
                 'availability' => null,
             ];
@@ -90,6 +100,7 @@ final class AssistantTurnTracker
             'status' => $record['status'],
             'text' => $record['text'],
             'steps' => $record['steps'],
+            'partial' => $record['partial'] ?? '',
             'outcome' => $record['outcome'] ?? null,
             'availability' => $record['availability'] ?? null,
         ];

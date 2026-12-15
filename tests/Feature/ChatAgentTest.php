@@ -182,6 +182,14 @@ test('a model that times out gives timed out', function () {
     expect(chatAgentWith($model)->reply([ChatMessage::user('Oi')])->outcome)->toBe(AgentOutcome::TimedOut);
 });
 
+test('the text of the answer is passed to the progress as it is written', function () {
+    $progress = new RecordingAgentProgress;
+
+    chatAgentWith(new ScriptedChatModel([new ChatReply('Você tem 3 livros.')]))->reply([ChatMessage::user('Quantos?')], $progress);
+
+    expect($progress->streamedTexts)->toBe(['Você tem 3 livros.']);
+});
+
 test('a request the model fails is its own outcome and is reported', function () {
     Exceptions::fake();
     $model = new ScriptedChatModel([new ChatModelRequestFailed(400, 'exceeds the context size')]);

@@ -14,6 +14,7 @@ export const IDLE_TURN: AssistantTurn = {
     status: 'idle',
     text: null,
     steps: [],
+    partial: '',
     outcome: null,
     availability: null,
 };

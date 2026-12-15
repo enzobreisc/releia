@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai\Chat;
 
+use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -41,23 +42,25 @@ final readonly class OllamaChatModel implements ChatModel
         private ChatModelLimits $limits,
     ) {}
 
-    public function reply(array $messages, array $tools = []): ChatReply
+    public function reply(array $messages, array $tools = [], ?Closure $onText = null): ChatReply
     {
         $deadline = microtime(true) + $this->timeoutSeconds;
 
         try {
-            $response = $this->send($messages, $tools, self::TEMPERATURE, $this->timeoutSeconds);
+            $response = $this->send($messages, $tools, self::TEMPERATURE, $this->timeoutSeconds, $onText);
+            $streamed = OllamaStreamedReply::from($response->body());
 
-            if ($response->serverError() && $this->secondsLeftUntil($deadline) >= self::MIN_RETRY_SECONDS) {
-                $response = $this->send($messages, $tools, self::RETRY_TEMPERATURE, $this->secondsLeftUntil($deadline));
+            if ($this->failedToGenerate($response, $streamed) && $this->secondsLeftUntil($deadline) >= self::MIN_RETRY_SECONDS) {
+                $response = $this->send($messages, $tools, self::RETRY_TEMPERATURE, $this->secondsLeftUntil($deadline), $onText);
+                $streamed = OllamaStreamedReply::from($response->body());
             }
         } catch (ConnectionException $exception) {
             throw $this->failureOf($exception);
         }
 
-        $this->ensureAnswered($response);
+        $this->ensureAnswered($response, $streamed);
 
-        return $this->replyFrom($response->json('message'));
+        return $this->replyFrom($streamed);
     }
 
     /** Ollama answers 404 for a model that was never pulled, and refuses connections when it is not running. */
@@ -79,10 +82,17 @@ final readonly class OllamaChatModel implements ChatModel
     /**
      * @param  list<ChatMessage>  $messages
      * @param  list<ToolDefinition>  $tools
+     * @param  (Closure(string): void)|null  $onText
      */
-    private function send(array $messages, array $tools, float|int $temperature, int $timeoutSeconds): Response
+    private function send(array $messages, array $tools, float|int $temperature, int $timeoutSeconds, ?Closure $onText): Response
     {
-        return $this->client($timeoutSeconds)->post(self::CHAT_PATH, $this->payload($messages, $tools, $temperature));
+        $client = $this->client($timeoutSeconds);
+
+        if ($onText !== null) {
+            $client->sink(StreamedTextFilter::sink($onText));
+        }
+
+        return $client->post(self::CHAT_PATH, $this->payload($messages, $tools, $temperature));
     }
 
     /**
@@ -95,7 +105,7 @@ final readonly class OllamaChatModel implements ChatModel
         $payload = [
             'model' => $this->model,
             'messages' => array_map(fn (ChatMessage $message): array => $message->toArray(), $messages),
-            'stream' => false,
+            'stream' => true,
             'think' => false,
             'keep_alive' => self::KEEP_ALIVE,
             'options' => [
@@ -132,9 +142,14 @@ final readonly class OllamaChatModel implements ChatModel
         return str_contains($message, 'cURL error '.self::CURL_TIMEOUT.':') && str_contains($message, self::AFTER_CONNECT_TIMEOUT);
     }
 
-    private function ensureAnswered(Response $response): void
+    private function failedToGenerate(Response $response, OllamaStreamedReply $streamed): bool
     {
-        if ($response->successful()) {
+        return $response->serverError() || ($response->successful() && $streamed->error !== null);
+    }
+
+    private function ensureAnswered(Response $response, OllamaStreamedReply $streamed): void
+    {
+        if ($response->successful() && $streamed->error === null) {
             return;
         }
 
@@ -142,43 +157,26 @@ final readonly class OllamaChatModel implements ChatModel
             throw new ChatModelUnavailable(ChatModelAvailability::ModelMissing);
         }
 
-        throw new ChatModelRequestFailed($response->status(), $this->reasonOf($response));
-    }
-
-    private function reasonOf(Response $response): string
-    {
-        $error = $response->json('error');
-
-        return is_string($error) ? $error : 'no reason given';
+        throw new ChatModelRequestFailed($response->status(), $streamed->error ?? 'no reason given');
     }
 
     /**
      * Model output is untrusted: anything that does not have the expected shape is dropped.
      */
-    private function replyFrom(mixed $message): ChatReply
+    private function replyFrom(OllamaStreamedReply $reply): ChatReply
     {
-        if (! is_array($message)) {
-            return new ChatReply('');
-        }
-
         return new ChatReply(
-            content: $this->contentFrom($message['content'] ?? null),
-            toolCalls: $this->toolCallsFrom($message['tool_calls'] ?? null),
+            content: trim($reply->content),
+            toolCalls: $this->toolCallsFrom($reply->toolCalls),
         );
     }
 
-    private function contentFrom(mixed $content): string
+    /**
+     * @param  list<mixed>  $toolCalls
+     * @return list<ToolCall>
+     */
+    private function toolCallsFrom(array $toolCalls): array
     {
-        return is_string($content) ? trim($content) : '';
-    }
-
-    /** @return list<ToolCall> */
-    private function toolCallsFrom(mixed $toolCalls): array
-    {
-        if (! is_array($toolCalls)) {
-            return [];
-        }
-
         $calls = [];
 
         foreach ($toolCalls as $toolCall) {
