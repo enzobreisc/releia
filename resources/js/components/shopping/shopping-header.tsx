@@ -28,7 +28,7 @@ export function ShoppingHeader({
                         items: plural(totals.pending_count, 'item', 'itens'),
                     })}
                 </p>
-                <span className="font-display text-hero leading-none font-extrabold">
+                <span className="font-display text-display leading-none font-extrabold">
                     {formatBRL(totals.pending_cents)}
                 </span>
             </div>

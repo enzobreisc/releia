@@ -62,9 +62,10 @@ export function UpNextRow({
                     {item.authors || t('Autor desconhecido')}
                 </span>
             </span>
-            <span className="flex flex-col gap-0.5 text-caption text-muted">
-                <span>{queueVolume(item, translator)}</span>
-                {finish && <span>{finish}</span>}
+            <span className="text-caption text-muted">
+                {[queueVolume(item, translator), finish]
+                    .filter(Boolean)
+                    .join(' · ')}
             </span>
             <RemoveFromQueueButton queueItemId={queueItemId} />
         </li>

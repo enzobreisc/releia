@@ -26,18 +26,23 @@ export function SidebarReadingCard({
                 {reading.title}
             </span>
             <ProgressBar percent={reading.percent} className="h-1" />
-            <div className="flex items-center gap-1">
-                {reading.week.map((level, index) => (
-                    <span
-                        key={index}
-                        aria-label={t('nível :level', { level })}
-                        className={cn('size-3 rounded-tile', heatClass(level))}
-                    />
-                ))}
-                <span className="ml-1.5 text-label text-muted">
-                    {plural(reading.streak, 'dia', 'dias')}
-                </span>
-            </div>
+            {reading.streak > 0 && (
+                <div className="flex items-center gap-1">
+                    {reading.week.map((level, index) => (
+                        <span
+                            key={index}
+                            aria-label={t('nível :level', { level })}
+                            className={cn(
+                                'size-3 rounded-tile',
+                                heatClass(level),
+                            )}
+                        />
+                    ))}
+                    <span className="ml-1.5 text-label text-secondary">
+                        {plural(reading.streak, 'dia', 'dias')}
+                    </span>
+                </div>
+            )}
         </div>
     );
 

@@ -14,6 +14,7 @@ export function RemoveFromQueueButton({
         <Button
             variant="text"
             size="sm"
+            className="text-muted hover:text-text"
             onClick={() =>
                 router.delete(destroyQueueItem.url(queueItemId), {
                     preserveScroll: true,

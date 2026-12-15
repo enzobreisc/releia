@@ -75,7 +75,10 @@ export function ShoppingToolbar({
                 onChange={(store) => filterBy({ store: store || null })}
                 options={[
                     { value: '', label: t('Todos'), count: allCount },
-                    ...stores,
+                    ...stores.filter(
+                        (store) =>
+                            store.count > 0 || store.value === filters.store,
+                    ),
                 ]}
             />
             <div className="flex flex-wrap items-center gap-2.5">

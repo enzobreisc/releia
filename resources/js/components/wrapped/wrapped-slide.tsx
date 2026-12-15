@@ -46,7 +46,7 @@ export function WrappedSlide({
 }
 
 export function SlideLabel({ children }: { children: string }) {
-    return <p className="section-label opacity-75">{children}</p>;
+    return <p className="section-label">{children}</p>;
 }
 
 export function SlideFigure({

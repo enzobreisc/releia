@@ -53,7 +53,7 @@ export function ShoppingRow({
             <PriceEditor item={item} className="min-w-27.5" />
             <div className="flex items-center gap-1.5">
                 <Button
-                    variant="secondary"
+                    variant="text"
                     size="sm"
                     onClick={() =>
                         router.post(

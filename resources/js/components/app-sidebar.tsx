@@ -179,7 +179,7 @@ function SidebarLink({
                 <span
                     className={cn(
                         'ml-auto font-mono text-label font-normal',
-                        active ? 'text-muted' : 'text-faint',
+                        active ? 'text-secondary' : 'text-muted',
                     )}
                 >
                     {number(count)}

@@ -14,8 +14,8 @@ export function StatsSection({
     children: ReactNode;
 }) {
     return (
-        <section className="flex min-w-0 flex-col gap-6 border-t border-border py-8">
-            <div className="grid min-w-0 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-center md:gap-10">
+        <section className="flex min-w-0 flex-col gap-5 border-t border-border py-6">
+            <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] xl:items-center xl:gap-10">
                 <div className="flex min-w-0 flex-col gap-3">
                     <h2 className="section-label">{label}</h2>
                     <p className="font-display text-hero leading-none font-extrabold tabular-nums">
