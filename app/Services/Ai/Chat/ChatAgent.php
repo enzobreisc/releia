@@ -47,6 +47,10 @@ final class ChatAgent
             return $this->resultOf(AgentOutcome::ModelUnavailable, $produced, $exception->availability);
         } catch (ChatModelTimedOut) {
             return $this->resultOf(AgentOutcome::TimedOut, $produced);
+        } catch (ChatModelRequestFailed $exception) {
+            report($exception);
+
+            return $this->resultOf(AgentOutcome::RequestFailed, $produced);
         }
 
         return $this->resultOf(AgentOutcome::NoAnswer, $produced);

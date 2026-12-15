@@ -119,3 +119,31 @@ test('an empty period gives zero totals and empty lists', function () {
         'abandoned' => ['books' => 0, 'list' => []],
     ]);
 });
+
+test('a whole year counts the finished books by month and names the busiest months', function () {
+    foreach (['2025-01-10', '2025-03-02', '2025-03-20', '2025-05-05', '2025-05-28', '2025-07-01'] as $index => $date) {
+        timelineBook("Livro {$index}")->readings()->create(['status' => ReadingStatus::Read, 'finished_at' => $date]);
+    }
+
+    $finished = timelineResult(['year' => 2025])['finished'];
+
+    expect($finished['by_month'])->toBe([
+        ['month' => 1, 'books' => 1],
+        ['month' => 3, 'books' => 2],
+        ['month' => 5, 'books' => 2],
+        ['month' => 7, 'books' => 1],
+    ])->and($finished['busiest_months'])->toBe([
+        ['month' => 3, 'books' => 2],
+        ['month' => 5, 'books' => 2],
+    ]);
+});
+
+test('a single month has no monthly breakdown', function () {
+    timelineBook('Único')->readings()->create(['status' => ReadingStatus::Read, 'finished_at' => '2025-03-02']);
+
+    expect(timelineResult(['year' => 2025, 'month' => 3])['finished'])->not->toHaveKeys(['by_month', 'busiest_months']);
+});
+
+test('the year is required so the model never calls the tool without arguments', function () {
+    expect((new ReadingTimelineTool)->definition()->toArray()['function']['parameters']['required'])->toBe(['year']);
+});

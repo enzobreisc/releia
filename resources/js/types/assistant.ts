@@ -57,6 +57,7 @@ export type TurnOutcome =
     | 'answered'
     | 'no_answer'
     | 'timed_out'
+    | 'request_failed'
     | 'model_unavailable'
     | 'error';
 

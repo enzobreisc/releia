@@ -23,6 +23,8 @@ final class LookupAuthorTool implements ChatTool
 
     private const LOOKUP_HINT_NOTE = 'Se houver nomes em did_you_mean, tente um deles; senão diga que não há esse autor na biblioteca.';
 
+    private const BOOK_TITLE_ERROR = '"%s" é o título de um livro da biblioteca, não um autor. Não responda ainda: chame search_library com title para ver o autor e só então responda.';
+
     private const RESOLVED_GUIDANCE = ['note' => 'Use só estes dados.'];
 
     private const UNRESOLVED_GUIDANCE = ['say' => 'Não consegui identificar esse autor com certeza.', 'note' => self::NO_INVENTION_NOTE];
@@ -55,6 +57,10 @@ final class LookupAuthorTool implements ChatTool
 
         if ($name === null) {
             return ['error' => 'Informe o nome do autor.'];
+        }
+
+        if (TextMatch::authorIdsNamed($name) === [] && TextMatch::namesBookTitle($name)) {
+            return ['error' => sprintf(self::BOOK_TITLE_ERROR, $name)];
         }
 
         $facts = $this->factsFor($name);

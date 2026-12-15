@@ -7,6 +7,7 @@ use App\Native\ShowQuickLogWindow;
 use App\Services\Ai\Chat\AssistantModelChoice;
 use App\Services\Ai\Chat\ChatModel;
 use App\Services\Ai\Chat\ChatModelLimits;
+use App\Services\Ai\Chat\ChatPromptSize;
 use App\Services\Ai\Chat\ConversationWindow;
 use App\Services\Ai\Chat\OllamaChatModel;
 use App\Services\Ai\Chat\Tools\CompareBooksTool;
@@ -49,7 +50,7 @@ class AppServiceProvider extends ServiceProvider
         ));
         $this->app->bind(ChatModelLimits::class, fn (): ChatModelLimits => ChatModelLimits::fromConfig());
         $this->app->bind(ConversationWindow::class, fn (): ConversationWindow => new ConversationWindow(
-            app(ChatModelLimits::class)->historyCharacters(),
+            app(ChatModelLimits::class)->historyCharacters(app(ChatPromptSize::class)->characters()),
         ));
         $this->app->bind(ToolRegistry::class, fn (): ToolRegistry => new ToolRegistry([
             app(SearchLibraryTool::class),

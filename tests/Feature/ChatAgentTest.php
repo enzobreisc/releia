@@ -8,6 +8,7 @@ use App\Services\Ai\Chat\ChatAgent;
 use App\Services\Ai\Chat\ChatMessage;
 use App\Services\Ai\Chat\ChatModel;
 use App\Services\Ai\Chat\ChatModelAvailability;
+use App\Services\Ai\Chat\ChatModelRequestFailed;
 use App\Services\Ai\Chat\ChatModelTimedOut;
 use App\Services\Ai\Chat\ChatModelUnavailable;
 use App\Services\Ai\Chat\ChatReply;
@@ -179,6 +180,17 @@ test('a model that times out gives timed out', function () {
     $model = new ScriptedChatModel([new ChatModelTimedOut('O modelo demorou.')]);
 
     expect(chatAgentWith($model)->reply([ChatMessage::user('Oi')])->outcome)->toBe(AgentOutcome::TimedOut);
+});
+
+test('a request the model fails is its own outcome and is reported', function () {
+    Exceptions::fake();
+    $model = new ScriptedChatModel([new ChatModelRequestFailed(400, 'exceeds the context size')]);
+
+    $result = chatAgentWith($model)->reply([ChatMessage::user('Oi')]);
+
+    expect($result->outcome)->toBe(AgentOutcome::RequestFailed)
+        ->and($result->availability)->toBeNull();
+    Exceptions::assertReported(ChatModelRequestFailed::class);
 });
 
 test('a turn with no time left gives timed out without calling the model', function () {
