@@ -51,7 +51,7 @@ export function SuggestionList({
     options: RequestOptions;
 }) {
     return (
-        <div className="flex flex-col divide-y">
+        <div className="flex max-w-3xl flex-col divide-y">
             {entriesOf(suggestions, dismissals.dismissal).map(
                 ({ suggestion, index, isDismissed }) =>
                     isDismissed ? (

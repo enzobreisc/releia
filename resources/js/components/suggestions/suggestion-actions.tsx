@@ -33,9 +33,8 @@ export function SuggestionActions({
     }
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
             <Button
-                variant="secondary"
                 size="sm"
                 disabled={disabled}
                 onClick={() =>
