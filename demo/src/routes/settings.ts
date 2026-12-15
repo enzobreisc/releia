@@ -1,4 +1,8 @@
 import { translateText } from '@/lib/i18n';
+import {
+    readQualityInput,
+    saveAssistantQuality,
+} from '../domain/assistant-quality';
 import { readGoalInput, saveGoals } from '../domain/goals';
 import { createReadModel } from '../domain/read-model';
 import { forgetUndo } from '../domain/undo';
@@ -29,6 +33,26 @@ route('PUT', '/settings', ({ state, body, today }) =>
 
         return redirectBack({
             toast: successToast(translateText(locale, 'Ajustes salvos')),
+        });
+    }),
+);
+
+route('PUT', '/settings/assistant-quality', ({ state, body, today }) =>
+    formRefusable(() => {
+        const errors = new FormErrors(state.runtime.locale);
+        const quality = readQualityInput(body, errors);
+
+        errors.throwIfAny();
+
+        saveAssistantQuality(state, quality, today);
+
+        return redirectBack({
+            toast: successToast(
+                translateText(
+                    state.runtime.locale,
+                    'Qualidade do Assistente salva',
+                ),
+            ),
         });
     }),
 );
