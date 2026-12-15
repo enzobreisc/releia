@@ -35,6 +35,8 @@ class ChatProposalService
         private readonly PendingRecommendations $suggestions,
         private readonly CandidateRecords $records,
         private readonly CoverStore $covers,
+        private readonly NoteService $notes,
+        private readonly GoalService $goals,
     ) {}
 
     /** @return bool whether this call ended the proposal Confirmed */
@@ -115,6 +117,8 @@ class ChatProposalService
             ProposalKind::SaveSuggestion => null,
             ProposalKind::RateBook => $this->ratedResult($book, $payload),
             ProposalKind::ChangeStatus => $this->statusDoneResult($book, $payload),
+            ProposalKind::AddNote => null,
+            ProposalKind::SetGoal => $this->goalDoneResult($payload),
         };
     }
 
@@ -188,6 +192,8 @@ class ChatProposalService
             ProposalKind::SaveSuggestion => $this->saveSuggestion($proposal),
             ProposalKind::RateBook => $this->rateBook($proposal),
             ProposalKind::ChangeStatus => $this->changeStatus($proposal),
+            ProposalKind::AddNote => $this->addNote($proposal),
+            ProposalKind::SetGoal => $this->setGoal($proposal->payload ?? []),
         };
     }
 
@@ -286,6 +292,52 @@ class ChatProposalService
         $this->readings->changeStatus($this->readings->readingFor($proposal->book), $status);
 
         return ['status' => $status->value];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function addNote(ChatProposal $proposal): ?array
+    {
+        if ($proposal->book === null) {
+            return null;
+        }
+
+        $payload = $proposal->payload ?? [];
+        $note = $this->notes->create([
+            'book_id' => $proposal->book->id,
+            'kind' => (string) $payload['note_kind'],
+            'body_md' => (string) $payload['body'],
+            'page' => $payload['page'] ?? null,
+        ]);
+
+        return ['note_id' => $note->id];
+    }
+
+    /**
+     * A goal the user did not give keeps its current value.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array{yearly: ?int, daily: ?int}
+     */
+    private function setGoal(array $payload): array
+    {
+        $yearly = isset($payload['yearly']) ? (int) $payload['yearly'] : $this->goals->yearly();
+        $daily = isset($payload['daily']) ? (int) $payload['daily'] : $this->goals->daily();
+
+        $this->goals->save($yearly, $daily);
+
+        return ['yearly' => $yearly, 'daily' => $daily];
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>|null
+     */
+    private function goalDoneResult(array $payload): ?array
+    {
+        $yearlyUnchanged = ! isset($payload['yearly']) || $payload['yearly'] === $this->goals->yearly();
+        $dailyUnchanged = ! isset($payload['daily']) || $payload['daily'] === $this->goals->daily();
+
+        return $yearlyUnchanged && $dailyUnchanged ? [] : null;
     }
 
     /**

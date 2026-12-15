@@ -62,6 +62,8 @@ class AssistantProposalController extends Controller
             ProposalKind::SaveSuggestion => __('Salvo nas sugestões.'),
             ProposalKind::RateBook => __('Nota salva.'),
             ProposalKind::ChangeStatus => __('Status atualizado.'),
+            ProposalKind::AddNote => __('Nota adicionada.'),
+            ProposalKind::SetGoal => __('Meta atualizada.'),
             default => __('Propostas confirmadas.'),
         };
     }

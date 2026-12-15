@@ -19,13 +19,24 @@ final readonly class ProposedAction
     public static function fromArguments(ToolArguments $arguments): ?self
     {
         $kind = $arguments->oneOf('kind', ProposalKind::values());
-        $title = $arguments->text('title', self::MAX_TITLE_LENGTH);
 
-        if ($kind === null || $title === null) {
+        if ($kind === null) {
             return null;
         }
 
-        return new self(ProposalKind::from($kind), $title, $arguments->text('author'));
+        $proposalKind = ProposalKind::from($kind);
+
+        if ($proposalKind === ProposalKind::SetGoal) {
+            return new self($proposalKind, '', null);
+        }
+
+        $title = $arguments->text('title', self::MAX_TITLE_LENGTH);
+
+        if ($title === null) {
+            return null;
+        }
+
+        return new self($proposalKind, $title, $arguments->text('author'));
     }
 
     /** @param array<string, mixed> $payload */

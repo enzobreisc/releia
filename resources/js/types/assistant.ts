@@ -6,7 +6,9 @@ export type ProposalKind =
     | 'mark_want_to_read'
     | 'save_suggestion'
     | 'rate_book'
-    | 'change_status';
+    | 'change_status'
+    | 'add_note'
+    | 'set_goal';
 
 export type ProposalStatus = 'pending' | 'confirmed' | 'discarded';
 

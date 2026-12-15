@@ -10,6 +10,8 @@ enum ProposalKind: string
     case SaveSuggestion = 'save_suggestion';
     case RateBook = 'rate_book';
     case ChangeStatus = 'change_status';
+    case AddNote = 'add_note';
+    case SetGoal = 'set_goal';
 
     public function label(): string
     {
@@ -20,6 +22,8 @@ enum ProposalKind: string
             self::SaveSuggestion => __('Salvar como sugestão'),
             self::RateBook => __('Avaliar livro'),
             self::ChangeStatus => __('Mudar o status de leitura'),
+            self::AddNote => __('Adicionar nota'),
+            self::SetGoal => __('Definir meta de leitura'),
         };
     }
 
@@ -30,7 +34,7 @@ enum ProposalKind: string
     public function isApplicableTo(?ReadingStatus $readingStatus): bool
     {
         return match ($this) {
-            self::AddToQueue, self::AddToShopping, self::SaveSuggestion => true,
+            self::AddToQueue, self::AddToShopping, self::SaveSuggestion, self::AddNote, self::SetGoal => true,
             self::MarkWantToRead => ! in_array($readingStatus, [ReadingStatus::Reading, ReadingStatus::Read], true),
             self::RateBook => in_array($readingStatus, [ReadingStatus::Read, ReadingStatus::Abandoned], true),
             self::ChangeStatus => $readingStatus !== ReadingStatus::Read,

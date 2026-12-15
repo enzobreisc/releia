@@ -6,10 +6,12 @@ use App\Enums\ReadingStatus;
 use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatProposal;
+use App\Models\Note;
 use App\Models\QueueItem;
 use App\Models\Recommendation;
 use App\Models\ShoppingItem;
 use App\Services\Ai\Chat\ChatModel;
+use App\Services\GoalService;
 use Illuminate\Support\Carbon;
 use Tests\Support\ScriptedChatModel;
 
@@ -193,4 +195,34 @@ test('confirming a saved suggestion adds it to the suggestions and shows the sug
 
     expect(Recommendation::count())->toBe(1)
         ->and($proposal->refresh()->status)->toBe(ProposalStatus::Confirmed);
+});
+
+test('confirming a note shows the note toast', function () {
+    $book = Book::factory()->create(['title' => 'Categorias']);
+    $proposal = ChatProposal::create([
+        'chat_conversation_id' => ChatConversation::create(['title' => 'Nota'])->id,
+        'kind' => ProposalKind::AddNote,
+        'book_id' => $book->id,
+        'title' => $book->title,
+        'payload' => ['body' => 'Um trecho.', 'note_kind' => 'excerpt', 'page' => null],
+    ]);
+
+    $this->post(route('assistant.proposals.confirm'), ['ids' => [$proposal->id]])
+        ->assertSessionHas('toast.title', 'Nota adicionada.');
+
+    expect(Note::sole()->body_md)->toBe('Um trecho.');
+});
+
+test('confirming a goal shows the goal toast', function () {
+    $proposal = ChatProposal::create([
+        'chat_conversation_id' => ChatConversation::create(['title' => 'Meta'])->id,
+        'kind' => ProposalKind::SetGoal,
+        'title' => '',
+        'payload' => ['yearly' => 12],
+    ]);
+
+    $this->post(route('assistant.proposals.confirm'), ['ids' => [$proposal->id]])
+        ->assertSessionHas('toast.title', 'Meta atualizada.');
+
+    expect(app(GoalService::class)->yearly())->toBe(12);
 });

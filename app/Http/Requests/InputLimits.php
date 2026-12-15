@@ -16,6 +16,12 @@ final class InputLimits
 
     public const DAILY_GOAL_MAX = 2000;
 
+    public const NOTE_BODY_MAX = 20000;
+
+    public const NOTE_PAGE_MIN = 1;
+
+    public const NOTE_PAGE_MAX = 100000;
+
     public const API_KEY_MIN = 20;
 
     public const API_KEY_MAX = 200;

@@ -22,6 +22,12 @@ final readonly class ToolArguments
         return $trimmed === '' ? null : mb_substr($trimmed, 0, $maxLength);
     }
 
+    /** Tells a value the model left out from one it sent badly, which must be refused rather than dropped. */
+    public function has(string $key): bool
+    {
+        return ($this->values[$key] ?? null) !== null;
+    }
+
     /** A value sent for the key that is not text, so the tool can refuse it instead of dropping a filter. */
     public function isNotText(string $key): bool
     {

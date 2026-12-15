@@ -5,6 +5,7 @@ namespace App\Services\Ai\Chat\Tools;
 use App\Enums\ProposalKind;
 use App\Enums\ReadingStatus;
 use App\Enums\RecommendationStatus;
+use App\Http\Requests\InputLimits;
 use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatEntry;
@@ -53,7 +54,8 @@ final class ProposeActionTool implements ChatTool
             name: 'propose_action',
             description: 'Propõe uma ação para o usuário confirmar: colocar um livro na fila, adicionar um livro à lista de compras, '.
                 'marcar um livro como "quero ler", salvar nas sugestões um livro novo achado com find_books, '.
-                'avaliar um livro lido ou abandonado ou mudar o status de leitura de um livro. '.
+                'avaliar um livro lido ou abandonado, mudar o status de leitura de um livro, '.
+                'anotar um trecho, reflexão ou citação de um livro ou definir a meta de leitura. '.
                 'Nada é gravado até o usuário confirmar. Use somente quando o usuário pedir essa ação.',
             properties: [
                 'kind' => [
@@ -61,9 +63,10 @@ final class ProposeActionTool implements ChatTool
                     'enum' => ProposalKind::values(),
                     'description' => 'add_to_queue para colocar na fila, add_to_shopping para a lista de compras, mark_want_to_read para marcar como quero ler, '.
                         'save_suggestion para salvar nas sugestões um livro novo achado com find_books, '.
-                        'rate_book para avaliar o livro, change_status para mudar o status de leitura.',
+                        'rate_book para avaliar o livro, change_status para mudar o status de leitura, '.
+                        'add_note para anotar sobre o livro, set_goal para definir a meta de leitura.',
                 ],
-                'title' => ['type' => 'string', 'description' => 'Título do livro, como o usuário disse.'],
+                'title' => ['type' => 'string', 'description' => 'Título do livro, como o usuário disse. Só para ações sobre um livro, não para set_goal.'],
                 'author' => ['type' => 'string', 'description' => 'Parte do nome do autor, para diferenciar livros com o mesmo título.'],
                 'rating' => [
                     'type' => 'integer',
@@ -76,8 +79,32 @@ final class ProposeActionTool implements ChatTool
                     'enum' => ProposalPayload::changeableStatusValues(),
                     'description' => 'Só use se o usuário pediu para mudar o status de leitura. reading para lendo, read para lido, abandoned para abandonado.',
                 ],
+                'note' => ['type' => 'string', 'description' => 'Só use se o usuário pediu para anotar sobre o livro. Texto da nota, como o usuário disse.'],
+                'note_kind' => [
+                    'type' => 'string',
+                    'enum' => ProposalPayload::noteKindValues(),
+                    'description' => 'Só use se o usuário disse o tipo da nota. excerpt para trecho, reflection para reflexão, quote para citação.',
+                ],
+                'page' => [
+                    'type' => 'integer',
+                    'minimum' => InputLimits::NOTE_PAGE_MIN,
+                    'maximum' => InputLimits::NOTE_PAGE_MAX,
+                    'description' => 'Só use se o usuário citou a página da nota.',
+                ],
+                'yearly_goal' => [
+                    'type' => 'integer',
+                    'minimum' => InputLimits::YEARLY_GOAL_MIN,
+                    'maximum' => InputLimits::YEARLY_GOAL_MAX,
+                    'description' => 'Só use se o usuário pediu a meta de livros por ano. Número de livros no ano.',
+                ],
+                'daily_goal' => [
+                    'type' => 'integer',
+                    'minimum' => InputLimits::DAILY_GOAL_MIN,
+                    'maximum' => InputLimits::DAILY_GOAL_MAX,
+                    'description' => 'Só use se o usuário pediu a meta de páginas por dia. Número de páginas por dia.',
+                ],
             ],
-            required: ['kind', 'title'],
+            required: ['kind'],
         );
     }
 
@@ -103,7 +130,7 @@ final class ProposeActionTool implements ChatTool
 
         $action = $action->withPayload($payload);
 
-        if ($action->kind === ProposalKind::AddToShopping) {
+        if (in_array($action->kind, [ProposalKind::AddToShopping, ProposalKind::SetGoal], true)) {
             return $this->propose($conversation, $action, null);
         }
 
@@ -210,7 +237,9 @@ final class ProposeActionTool implements ChatTool
             ProposalKind::ChangeStatus => 'Você já leu "'.$book->title.'". Não mudo o status de um livro lido.',
             ProposalKind::AddToQueue,
             ProposalKind::AddToShopping,
-            ProposalKind::SaveSuggestion => 'Não há o que propor.',
+            ProposalKind::SaveSuggestion,
+            ProposalKind::AddNote,
+            ProposalKind::SetGoal => 'Não há o que propor.',
         };
     }
 
@@ -268,6 +297,8 @@ final class ProposeActionTool implements ChatTool
             ProposalKind::SaveSuggestion => '"'.$title.'" já está nas sugestões. Nada a propor.',
             ProposalKind::RateBook => '"'.$title.'" já tem essa nota. Nada a propor.',
             ProposalKind::ChangeStatus => '"'.$title.'" já está com esse status. Nada a propor.',
+            ProposalKind::AddNote => '"'.$title.'" já tem essa nota. Nada a propor.',
+            ProposalKind::SetGoal => 'Essa meta já está definida. Nada a propor.',
         };
     }
 

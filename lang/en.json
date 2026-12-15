@@ -1113,5 +1113,13 @@
     "Confirmado: :label, :title.": "Confirmed: :label, :title.",
     "Confirmado: :label, :title (:detail).": "Confirmed: :label, :title (:detail).",
     "Descartado: :title": "Discarded: :title",
-    "Pedir ao assistente": "Ask the assistant"
+    "Pedir ao assistente": "Ask the assistant",
+    "Adicionar nota": "Add note",
+    "Definir meta de leitura": "Set reading goal",
+    "Nota adicionada.": "Note added.",
+    "Meta atualizada.": "Goal updated.",
+    ":count livro por ano": ":count book per year",
+    ":count livros por ano": ":count books per year",
+    ":count página por dia": ":count page per day",
+    ":count páginas por dia": ":count pages per day"
 }

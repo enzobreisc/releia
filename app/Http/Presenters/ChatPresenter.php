@@ -15,12 +15,15 @@ use App\Support\DateLabel;
 use App\Support\Number;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 final class ChatPresenter
 {
     private const BOOK_TOOLS = ['search_library', 'compare_books', 'related_to'];
 
     private const MAX_BOOK_CARDS = 8;
+
+    private const MAX_NOTE_DETAIL_LENGTH = 80;
 
     private const BOOK_CARD_KEYS = ['id', 'title', 'authors', 'cover_url', 'status', 'status_label'];
 
@@ -237,10 +240,16 @@ final class ChatPresenter
             'kind' => $proposal->kind->value,
             'status' => $proposal->status->value,
             'label' => $proposal->kind->label(),
-            'title' => $proposal->title,
+            'title' => self::cardTitle($proposal),
             'author' => $proposal->author,
             'detail' => self::proposalDetail($proposal, $queueEnd),
         ];
+    }
+
+    /** A goal has no book, so its card is named after the kind. */
+    private static function cardTitle(ChatProposal $proposal): string
+    {
+        return $proposal->kind === ProposalKind::SetGoal ? __('Meta de leitura') : $proposal->title;
     }
 
     private static function proposalDetail(ChatProposal $proposal, int $queueEnd): ?string
@@ -249,6 +258,8 @@ final class ChatPresenter
             ProposalKind::AddToQueue => self::queueDetail($proposal, $queueEnd),
             ProposalKind::RateBook => self::ratingDetail($proposal),
             ProposalKind::ChangeStatus => self::statusDetail($proposal),
+            ProposalKind::AddNote => self::noteDetail($proposal),
+            ProposalKind::SetGoal => self::goalDetail($proposal),
             ProposalKind::AddToShopping,
             ProposalKind::MarkWantToRead,
             ProposalKind::SaveSuggestion => null,
@@ -284,6 +295,48 @@ final class ChatPresenter
         }
 
         return ReadingStatus::tryFrom($status)?->label();
+    }
+
+    private static function noteDetail(ChatProposal $proposal): ?string
+    {
+        $body = $proposal->payload['body'] ?? null;
+
+        if ($proposal->status === ProposalStatus::Discarded || ! is_string($body)) {
+            return null;
+        }
+
+        return Str::limit($body, self::MAX_NOTE_DETAIL_LENGTH);
+    }
+
+    private static function goalDetail(ChatProposal $proposal): ?string
+    {
+        $yearly = $proposal->payload['yearly'] ?? null;
+        $daily = $proposal->payload['daily'] ?? null;
+
+        if ($proposal->status === ProposalStatus::Discarded) {
+            return null;
+        }
+
+        $parts = [
+            is_int($yearly) ? self::yearlyGoalLabel($yearly) : null,
+            is_int($daily) ? self::dailyGoalLabel($daily) : null,
+        ];
+
+        return implode(', ', array_filter($parts)) ?: null;
+    }
+
+    private static function yearlyGoalLabel(int $books): string
+    {
+        $count = ['count' => Number::format($books)];
+
+        return $books === 1 ? __(':count livro por ano', $count) : __(':count livros por ano', $count);
+    }
+
+    private static function dailyGoalLabel(int $pages): string
+    {
+        $count = ['count' => Number::format($pages)];
+
+        return $pages === 1 ? __(':count página por dia', $count) : __(':count páginas por dia', $count);
     }
 
     private static function positionLabel(int $position): string
