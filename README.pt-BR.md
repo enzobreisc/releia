@@ -42,7 +42,7 @@
 - **Estatísticas**: livros e páginas por mês, ritmo, previsão da meta anual, gêneros e autores mais lidos e um calendário de leitura.
 - **Wrapped**: um resumo do ano que pode ser exportado como quatro imagens.
 - **Perfil e Ajustes**: o perfil é um retrato do leitor, com totais, livros fixados, as lombadas do ano e o calendário de leitura. Metas, idioma e a chave do Google Books ficam numa página de Ajustes.
-- **Fila, lista de compras e sugestões**: planeje a próxima leitura, acompanhe o menor preço de uma edição desejada no Estante Virtual e receba sugestões, cada uma com o motivo, a partir dos livros que você avaliou bem, dos que quer ler e da lista de compras, ou escreva um pedido com as suas palavras, como "mais do Dostoiévski, mas curto".
+- **Fila, lista de compras e sugestões**: planeje a próxima leitura, acompanhe o menor preço de uma edição desejada no Estante Virtual e receba sugestões, cada uma com o motivo, a partir dos livros que você avaliou bem, dos que quer ler e da lista de compras. Para pedir algo específico, como "mais do Dostoiévski, mas curto", peça ao Assistente.
 - **Autores e linha do tempo**: estatísticas de leitura por autor, com fotos da Open Library ou da Wikipedia, e uma linha do tempo das leituras por ano.
 - **Interface bilíngue** em português e inglês, incluindo datas, números e valores.
 - **Offline primeiro**: tudo fica num banco SQLite local e as capas são baixadas para o disco, então o app continua funcionando sem conexão.
@@ -63,7 +63,7 @@
 - **Um app Laravel entregue como app nativo.** O [NativePHP](https://nativephp.com) empacota o PHP e o app no Electron, então o mesmo código renderiza a interface em Inertia + React e controla a janela, o ícone da barra de menu e o atalho global ([`app/Native/QuickLog.php`](app/Native/QuickLog.php)).
 - **Uma tela, dois invólucros.** A página de registro rápido roda tanto na janela da barra de menu quanto como PWA instalável no celular: um agente `launchd` a serve pela tailnet usando o arquivo SQLite e o storage do app de desktop, e a página troca para controles do tamanho do toque quando não está dentro do app nativo.
 - **Busca de metadados atrás de um único contrato.** Cada fonte implementa [`MetadataProvider`](app/Services/BookLookup/MetadataProvider.php). O [`BookLookupService`](app/Services/BookLookupService.php) consulta a Open Library primeiro e usa a BrasilAPI e o Google Books para completar ou como reserva, com cache dos resultados; uma nova fonte é só uma classe. As edições das editoras que já estão na sua biblioteca aparecem e são sugeridas primeiro.
-- **Sugestões explicáveis.** O [`RecommendationService`](app/Services/RecommendationService.php) parte dos livros que você avaliou bem e do que você quer ler ou comprar, busca outras obras dos mesmos autores, lê mais páginas da Open Library até juntar vinte novas, mantém no máximo três obras do mesmo autor, a não ser que você tenha pedido por ele, traz de volta no máximo uma sugestão ignorada por busca e ordena os candidatos pela pontuação ([`ScoredRanker`](app/Services/Recommendation/ScoredRanker.php)). Cada sugestão traz o motivo, e as buscas têm limite de tempo e cache.
+- **Sugestões explicáveis.** O [`RecommendationService`](app/Services/RecommendationService.php) parte dos livros que você avaliou bem e do que você quer ler ou comprar, busca outras obras dos mesmos autores, lê mais páginas da Open Library até juntar vinte novas, mantém no máximo três obras do mesmo autor, traz de volta no máximo uma sugestão ignorada por busca e ordena os candidatos pela pontuação ([`ScoredRanker`](app/Services/Recommendation/ScoredRanker.php)). Cada sugestão traz o motivo, e as buscas têm limite de tempo e cache.
 - **Controllers enxutos, serviços ricos.** As regras de negócio ficam nos serviços, e os presenters definem as props que cada página Inertia recebe.
 - **Páginas enxutas, componentes pequenos.** Cada página React só compõe componentes que ficam numa pasta com o nome dela; o estado fica em hooks `use-*` e os helpers puros em `lib/`, então nenhuma página vira um arquivo de mil linhas.
 - **i18n com o texto original como chave.** Os textos são escritos em português e traduzidos em [`lang/en.json`](lang/en.json); o type check falha se faltar uma chave no React, e um teste falha se faltar uma chave no PHP.
@@ -97,9 +97,48 @@ Para registrar sessões pelo celular, siga [docs/mobile-quick-log.md](docs/mobil
 
 Sem chave, o Google Books divide uma cota diária entre todos e costuma recusar as consultas; a Open Library e a BrasilAPI continuam funcionando. Para usar a sua própria cota, crie uma [chave da Books API](https://developers.google.com/books/docs/v1/using#APIKey) e cole na página de Ajustes. Ela fica criptografada no banco local e nunca faz parte do app publicado. Em desenvolvimento, `GOOGLE_BOOKS_API_KEY` no `.env` também funciona.
 
-## Modelo local para pedidos (opcional)
+## Assistente (opcional)
 
-Para escrever um pedido como "mais do Dostoiévski, mas curto", rode o [Ollama](https://ollama.com) no seu Mac com o modelo `qwen3:4b`: `ollama pull qwen3:4b`, uma vez. O modelo só transforma a frase em autores, autores a evitar e limite de páginas; os livros continuam vindo da Open Library. Sem ele, as sugestões pendentes continuam funcionando e o campo de pedido diz o que falta.
+O Assistente é um chat sobre a sua biblioteca. Ele responde com base nos seus livros, notas, fila, lista de compras e estatísticas de leitura, e pode buscar livros que você não tem, autores e preços. O modelo roda no seu Mac pelo [Ollama](https://ollama.com). O único dado que sai da máquina são os termos de busca enviados à Open Library e o ISBN enviado ao Estante Virtual para consultar preços.
+
+Configuração:
+
+```bash
+brew install ollama
+brew services start ollama
+ollama pull qwen3:4b-instruct-2507-q4_K_M   # cerca de 2,5 GB em disco, cerca de 3 GB na memória
+```
+
+Os padrões são `OLLAMA_URL=http://localhost:11434`, `OLLAMA_CHAT_MODEL=qwen3:4b-instruct-2507-q4_K_M` e `OLLAMA_CHAT_TIMEOUT=60` (segundos por pedido ao modelo), e podem ser alterados no `.env`. Use um modelo instruct: modelos de raciocínio imprimem o raciocínio, o que atrapalha as chamadas de ferramentas.
+
+| Ferramenta          | O que faz                                                                                                       | Lê ou propõe                         |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `search_library`    | Encontra livros que você tem por autor, título, status, nota, páginas ou data de término                        | Lê a sua biblioteca                  |
+| `get_queue`         | Lista a fila de leitura na ordem, com o total de páginas                                                        | Lê a sua biblioteca                  |
+| `get_shopping_list` | Lista os livros desejados com preço estimado e loja; os já comprados ficam ocultos, a não ser que sejam pedidos | Lê a sua biblioteca                  |
+| `reading_stats`     | Totais, contagens por status, nota média, autores mais lidos e livros terminados em um ano                      | Lê a sua biblioteca                  |
+| `search_notes`      | Pesquisa as anotações por texto, livro, tag ou tipo                                                             | Lê a sua biblioteca                  |
+| `find_books`        | Pesquisa na Open Library livros que você não tem, por autor ou assunto                                          | Lê a Open Library                    |
+| `lookup_author`     | Fatos sobre um autor na Open Library e o que você tem dele                                                      | Lê a Open Library e a sua biblioteca |
+| `lookup_price`      | Menor preço atual de um livro no Estante Virtual                                                                | Lê o Estante Virtual                 |
+| `propose_action`    | Propõe colocar um livro na fila ou na lista de compras, ou marcá-lo como quero ler                              | Propõe                               |
+
+O Assistente nunca altera os seus dados sozinho. O `propose_action` mostra um cartão de proposta no chat, e o livro só é adicionado ou marcado depois que você confirma; você também pode descartar a proposta.
+
+Como funciona um turno:
+
+- Cada mensagem roda como tarefa em segundo plano, no worker de fila que o NativePHP inicia. O servidor PHP embutido atende uma requisição por vez, então a página consulta o andamento a cada segundo e mostra cada ferramenta enquanto ela roda.
+- Um turno não começa nova rodada depois de 45 segundos, e tem no máximo cinco rodadas de chamadas ao modelo e às ferramentas. Ao passar desse limite, a resposta informa que o tempo acabou.
+- Se o Ollama não estiver rodando ou o modelo não tiver sido baixado, a página avisa, e o resto do app continua funcionando.
+- As respostas saem no idioma da interface (português do Brasil ou inglês), conforme a configuração salva; o worker da fila aplica essa configuração antes de cada turno.
+- As conversas e suas propostas ficam no banco SQLite local. Cada resposta mostra as ferramentas que usou.
+
+Limitações:
+
+- Livros novos vêm de edições da Open Library em português com ISBN brasileiro, para que cada um possa ser consultado e comprado aqui. Por isso, uma busca por autor estrangeiro pode trazer poucos livros.
+- Os preços vêm do Estante Virtual, que não tem API e pode bloquear consultas automáticas. Quando isso acontece, o Assistente diz que não conseguiu consultar o preço, sem afirmar que o livro não está à venda.
+- Não há busca na web aberta: só as fontes acima.
+- Um modelo de 4B ainda comete erros. As respostas sobre a biblioteca vêm das ferramentas e mostram quais foram usadas; confira no app quando isso importar.
 
 ## Desenvolvimento
 
@@ -141,7 +180,7 @@ app/
   Models/               Book, Reading, ReadingSession, Note…
   Native/               janela da barra de menu e atalho global
   Services/             regras de domínio: busca, leituras, estatísticas, sugestões…
-    Ai/                 transforma um pedido escrito em filtros com um modelo local
+    Ai/                 o Assistente: chat, ferramentas e o modelo local
     BookLookup/         fontes de metadados (Open Library, Google Books, BrasilAPI)
     PriceLookup/        preços da lista de compras (Estante Virtual)
     Recommendation/     busca e ordenação das sugestões

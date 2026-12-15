@@ -42,7 +42,7 @@
 - **Statistics**: books and pages per month, pace, yearly goal forecast, top genres and authors, and a reading calendar heat map.
 - **Wrapped**: a yearly summary that can be exported as four images.
 - **Profile and Settings**: the profile is a portrait of the reader, with totals, pinned books, the year's spines and reading calendar. Goals, language and the Google Books key live on a Settings page.
-- **Queue, shopping list and suggestions**: plan what to read next, track the lowest price of a wanted edition on Estante Virtual, and get suggestions, each with its reason, from the books you rated highly, the ones you want to read and your shopping list, or write a request in your own words, such as "more Dostoevsky, but short".
+- **Queue, shopping list and suggestions**: plan what to read next, track the lowest price of a wanted edition on Estante Virtual, and get suggestions, each with its reason, from the books you rated highly, the ones you want to read and your shopping list. To ask for something specific, such as "more Dostoevsky, but short", ask the Assistant.
 - **Authors and timeline**: per-author reading stats with photos from Open Library or Wikipedia, and a timeline of readings by year.
 - **Bilingual interface** in Portuguese and English, including dates, numbers and money.
 - **Offline first**: everything lives in a local SQLite database and covers are downloaded to disk, so the app keeps working without a connection.
@@ -63,7 +63,7 @@
 - **A Laravel app shipped as a native desktop app.** [NativePHP](https://nativephp.com) bundles PHP and the app into Electron, so the same codebase renders an Inertia + React UI, owns the window, the menu bar icon and the global shortcut ([`app/Native/QuickLog.php`](app/Native/QuickLog.php)).
 - **One screen, two shells.** The quick log page runs both in the menu bar window and as an installable PWA on the phone: a `launchd` agent serves it over the tailnet against the desktop app's SQLite file and storage, and the page switches to touch-sized controls when it is not inside the native app.
 - **Metadata lookup behind a single contract.** Each source implements [`MetadataProvider`](app/Services/BookLookup/MetadataProvider.php). [`BookLookupService`](app/Services/BookLookupService.php) asks Open Library first and lets BrasilAPI and Google Books fill gaps or act as fallbacks, caching the results, so a new source is one class. Editions from the publishers already in your library are listed and suggested first.
-- **Explainable suggestions.** [`RecommendationService`](app/Services/RecommendationService.php) starts from your highly rated books and from what you want to read or buy, looks for other works by the same authors, reading further Open Library pages until it has twenty new ones, keeps at most three works by the same author unless you asked for that author, brings back at most one ignored suggestion per search, and ranks candidates by score ([`ScoredRanker`](app/Services/Recommendation/ScoredRanker.php)). Every suggestion carries the reason it was made, and searches are time-boxed and cached.
+- **Explainable suggestions.** [`RecommendationService`](app/Services/RecommendationService.php) starts from your highly rated books and from what you want to read or buy, looks for other works by the same authors, reading further Open Library pages until it has twenty new ones, keeps at most three works by the same author, brings back at most one ignored suggestion per search, and ranks candidates by score ([`ScoredRanker`](app/Services/Recommendation/ScoredRanker.php)). Every suggestion carries the reason it was made, and searches are time-boxed and cached.
 - **Thin controllers, rich services.** Business rules live in services, and presenters shape the props each Inertia page receives.
 - **Thin pages, small components.** Each React page only composes components that live in a folder named after it; state sits in `use-*` hooks and pure helpers in `lib/`, so no page is a thousand-line file.
 - **i18n where the key is the source text.** Strings are written in Portuguese and translated in [`lang/en.json`](lang/en.json); the type check fails on a missing React key and a feature test fails on a missing PHP key.
@@ -97,9 +97,48 @@ To log sessions from your phone, follow [docs/mobile-quick-log.md](docs/mobile-q
 
 Without a key, Google Books shares a daily quota among everyone and often refuses requests; Open Library and BrasilAPI keep working. To use your own quota, create a [Books API key](https://developers.google.com/books/docs/v1/using#APIKey) and paste it on the Settings page. It is stored encrypted in the local database and is never part of the published app. In development, `GOOGLE_BOOKS_API_KEY` in `.env` also works.
 
-## Local model for requests (optional)
+## Assistant (optional)
 
-To write a request such as "more Dostoevsky, but short", run [Ollama](https://ollama.com) on your Mac with the `qwen3:4b` model: `ollama pull qwen3:4b`, once. The model only turns the sentence into authors, authors to avoid and a page limit; the books still come from Open Library. Without it, the pending suggestions keep working and the request field says what is missing.
+The Assistant is a chat about your library. It answers from your books, notes, queue, shopping list and reading stats, and it can look up books you do not own, authors and prices. The model runs on your Mac through [Ollama](https://ollama.com). The only data that leaves the machine is the search terms sent to Open Library and the ISBN sent to Estante Virtual for prices.
+
+Setup:
+
+```bash
+brew install ollama
+brew services start ollama
+ollama pull qwen3:4b-instruct-2507-q4_K_M   # about 2.5 GB on disk, about 3 GB in memory
+```
+
+The defaults are `OLLAMA_URL=http://localhost:11434`, `OLLAMA_CHAT_MODEL=qwen3:4b-instruct-2507-q4_K_M` and `OLLAMA_CHAT_TIMEOUT=60` (seconds per model request), and they can be changed in `.env`. Use an instruct model: thinking-style models print their reasoning, which gets in the way of tool calls.
+
+| Tool                | What it does                                                                             | Reads or proposes                   |
+| ------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------- |
+| `search_library`    | Finds books you have by author, title, status, rating, pages or finish date              | Reads your library                  |
+| `get_queue`         | Lists the reading queue in order, with the total pages                                   | Reads your library                  |
+| `get_shopping_list` | Lists wanted books with estimated price and store; bought ones are hidden unless asked   | Reads your library                  |
+| `reading_stats`     | Totals, counts by status, average rating, most read authors and books finished in a year | Reads your library                  |
+| `search_notes`      | Searches your notes by text, book, tag or kind                                           | Reads your library                  |
+| `find_books`        | Searches Open Library for books you do not have, by author or subject                    | Reads Open Library                  |
+| `lookup_author`     | Facts about an author from Open Library, and what you have by them                       | Reads Open Library and your library |
+| `lookup_price`      | Lowest current price of a book at Estante Virtual                                        | Reads Estante Virtual               |
+| `propose_action`    | Proposes adding a book to the queue or shopping list, or marking it as want to read      | Proposes                            |
+
+The Assistant never changes your data on its own. `propose_action` shows a proposal card in the chat, and the book is added or marked only after you confirm it; you can also discard the proposal.
+
+How a turn runs:
+
+- Each message runs as a background job in the queue worker that NativePHP starts. The built-in PHP server handles one request at a time, so the page polls the progress every second and shows each tool as it runs.
+- A turn starts no new round after 45 seconds, and it gets at most five rounds of model and tool calls. Past that limit, the answer says the time ran out.
+- If Ollama is not running or the model was not pulled, the page says so, and the rest of the app keeps working.
+- Answers are in the interface language (Brazilian Portuguese or English), from the saved setting; the queue worker applies it before each turn.
+- Conversations and their proposals are stored in the local SQLite database. Each answer lists the tools it used.
+
+Limitations:
+
+- New books come from Open Library editions in Portuguese with a Brazilian ISBN, so each one can be looked up and bought here. That is why a search by a foreign author can return only a few books.
+- Prices come from Estante Virtual, which has no API and may block automated requests. When that happens, the Assistant says it could not check the price, without saying the book is unavailable.
+- There is no search of the open web: only the sources above.
+- A 4B model still makes mistakes. Answers about your library come from the tools and are shown with the tools used; check them against the page when it matters.
 
 ## Development
 
@@ -141,7 +180,7 @@ app/
   Models/               Book, Reading, ReadingSession, Note…
   Native/               menu bar window and global shortcut
   Services/             domain logic: lookup, readings, stats, suggestions…
-    Ai/                 turns a written request into filters with a local model
+    Ai/                 the Assistant: chat, tools and the local model
     BookLookup/         metadata providers (Open Library, Google Books, BrasilAPI)
     PriceLookup/        shopping list prices (Estante Virtual)
     Recommendation/     suggestion search and ranking
