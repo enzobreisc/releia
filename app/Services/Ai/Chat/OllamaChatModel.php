@@ -24,10 +24,6 @@ final readonly class OllamaChatModel implements ChatModel
 
     private const KEEP_ALIVE = '10m';
 
-    private const CONTEXT_TOKENS = 4096;
-
-    private const ANSWER_TOKENS = 500;
-
     private const TEMPERATURE = 0;
 
     private const MAX_TOOL_CALLS = 8;
@@ -36,6 +32,7 @@ final readonly class OllamaChatModel implements ChatModel
         private string $url,
         private string $model,
         private int $timeoutSeconds,
+        private ChatModelLimits $limits,
     ) {}
 
     public function reply(array $messages, array $tools = []): ChatReply
@@ -82,8 +79,8 @@ final readonly class OllamaChatModel implements ChatModel
             'keep_alive' => self::KEEP_ALIVE,
             'options' => [
                 'temperature' => self::TEMPERATURE,
-                'num_ctx' => self::CONTEXT_TOKENS,
-                'num_predict' => self::ANSWER_TOKENS,
+                'num_ctx' => $this->limits->contextTokens,
+                'num_predict' => $this->limits->answerTokens,
             ],
         ];
 

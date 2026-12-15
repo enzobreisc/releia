@@ -46,6 +46,8 @@ return [
         'high_quality_model' => env('OLLAMA_HIGH_QUALITY_MODEL', 'qwen3.5:4b'),
         'two_pass' => (bool) env('OLLAMA_TWO_PASS', false),
         'timeout' => (int) env('OLLAMA_CHAT_TIMEOUT', 60),
+        'context_tokens' => (int) env('OLLAMA_CONTEXT_TOKENS', 16384),
+        'answer_tokens' => (int) env('OLLAMA_ANSWER_TOKENS', 1024),
     ],
 
     'google_books' => [

@@ -6,6 +6,8 @@ use App\Events\QuickLogShortcutPressed;
 use App\Native\ShowQuickLogWindow;
 use App\Services\Ai\Chat\AssistantModelChoice;
 use App\Services\Ai\Chat\ChatModel;
+use App\Services\Ai\Chat\ChatModelLimits;
+use App\Services\Ai\Chat\ConversationWindow;
 use App\Services\Ai\Chat\OllamaChatModel;
 use App\Services\Ai\Chat\Tools\CompareBooksTool;
 use App\Services\Ai\Chat\Tools\FindBooksTool;
@@ -43,6 +45,11 @@ class AppServiceProvider extends ServiceProvider
             config('services.ollama.url'),
             app(AssistantModelChoice::class)->modelName(),
             config('services.ollama.timeout'),
+            app(ChatModelLimits::class),
+        ));
+        $this->app->bind(ChatModelLimits::class, fn (): ChatModelLimits => ChatModelLimits::fromConfig());
+        $this->app->bind(ConversationWindow::class, fn (): ConversationWindow => new ConversationWindow(
+            app(ChatModelLimits::class)->historyCharacters(),
         ));
         $this->app->bind(ToolRegistry::class, fn (): ToolRegistry => new ToolRegistry([
             app(SearchLibraryTool::class),

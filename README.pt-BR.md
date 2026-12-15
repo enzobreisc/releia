@@ -109,7 +109,7 @@ brew services start ollama
 ollama pull qwen3:4b-instruct-2507-q4_K_M   # cerca de 2,5 GB em disco, cerca de 3 GB na memória
 ```
 
-Os padrões são `OLLAMA_URL=http://localhost:11434`, `OLLAMA_CHAT_MODEL=qwen3:4b-instruct-2507-q4_K_M` e `OLLAMA_CHAT_TIMEOUT=60` (segundos por pedido ao modelo), e podem ser alterados no `.env`. Use um modelo instruct: modelos de raciocínio imprimem o raciocínio, o que atrapalha as chamadas de ferramentas.
+Os padrões são `OLLAMA_URL=http://localhost:11434`, `OLLAMA_CHAT_MODEL=qwen3:4b-instruct-2507-q4_K_M`, `OLLAMA_CHAT_TIMEOUT=60` (segundos por pedido ao modelo), `OLLAMA_CONTEXT_TOKENS=16384` e `OLLAMA_ANSWER_TOKENS=1024`, e podem ser alterados no `.env`. O contexto precisa comportar o prompt do sistema e as definições das ferramentas (cerca de 5.000 tokens): sem isso o Ollama recusa todos os pedidos. Use um modelo instruct: modelos de raciocínio imprimem o raciocínio, o que atrapalha as chamadas de ferramentas.
 
 | Ferramenta          | O que faz                                                                                                       | Lê ou propõe                         |
 | ------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
