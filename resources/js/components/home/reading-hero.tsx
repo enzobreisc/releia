@@ -16,22 +16,22 @@ export function ReadingHero({
     const { t, shortDate } = useTranslation();
 
     return (
-        <section className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-5 gap-y-6 md:gap-x-9">
+        <section className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-5 gap-y-6 xl:gap-x-9">
             <Link
                 href={showBook(item.book_id).url}
                 aria-label={t('Abrir :title', { title: item.title })}
-                className="row-span-1 md:row-span-2"
+                className="row-span-1 xl:row-span-2"
             >
                 <BookCover
                     src={item.cover_url}
                     title={item.title}
                     author={item.authors}
-                    className="w-21 shadow-hero md:w-42"
+                    className="w-21 shadow-hero xl:w-42"
                 />
             </Link>
             <div className="flex min-w-0 flex-col gap-2.5">
                 <SectionTitle>{t('lendo agora')}</SectionTitle>
-                <h2 className="font-display text-display font-bold md:text-hero">
+                <h2 className="line-clamp-2 font-display text-display font-bold">
                     {item.title}
                 </h2>
                 <p className="text-body font-medium text-secondary">
@@ -46,7 +46,7 @@ export function ReadingHero({
                         .join(' · ')}
                 </p>
             </div>
-            <div className="col-span-2 md:col-span-1 md:col-start-2">
+            <div className="col-span-2 xl:col-span-1 xl:col-start-2">
                 <ReadingLogger
                     key={item.current_page}
                     item={item}

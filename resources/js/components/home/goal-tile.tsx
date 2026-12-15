@@ -4,6 +4,16 @@ import type { YearGoal } from '@/types';
 import { GoalForm } from './goal-form';
 import { PaceTile } from './pace-tile';
 
+const FULL_PERCENT = 100;
+
+function goalProgress({ goal, finished }: YearGoal): number | undefined {
+    if (goal === null || goal === 0) {
+        return undefined;
+    }
+
+    return Math.min(FULL_PERCENT, (finished / goal) * FULL_PERCENT);
+}
+
 export function GoalTile({
     goal,
     dailyGoal,
@@ -29,6 +39,7 @@ export function GoalTile({
                 caption={
                     goal.goal === null ? t('definir meta') : t('livros lidos')
                 }
+                progress={goalProgress(goal)}
                 onClick={() => setEditing(true)}
             />
             {editing && (

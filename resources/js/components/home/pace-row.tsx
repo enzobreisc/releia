@@ -24,7 +24,8 @@ export function PaceRow({
     const daysLeft = reading?.days_left ?? null;
 
     return (
-        <div className="flex flex-wrap gap-10">
+        <div className="grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-3">
+            <GoalTile goal={goal} dailyGoal={day.goal} />
             <PaceTile
                 label={t('Hoje')}
                 value={t(':pages pág.', { pages: number(day.pages) })}
@@ -45,7 +46,6 @@ export function PaceRow({
                           })
                 }
             />
-            <GoalTile goal={goal} dailyGoal={day.goal} />
         </div>
     );
 }

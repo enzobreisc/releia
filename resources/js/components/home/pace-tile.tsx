@@ -4,11 +4,13 @@ export function PaceTile({
     label,
     value,
     caption,
+    progress,
     onClick,
 }: {
     label: string;
     value: string;
     caption: string | null;
+    progress?: number;
     onClick?: () => void;
 }) {
     const className = cn(
@@ -18,7 +20,17 @@ export function PaceTile({
     const content = (
         <>
             <span className="section-label">{label}</span>
-            <span className="font-mono text-heading font-medium">{value}</span>
+            <span className="font-mono text-heading font-medium whitespace-nowrap">
+                {value}
+            </span>
+            {progress !== undefined && (
+                <span className="h-1 overflow-hidden rounded-full bg-elevated">
+                    <span
+                        className="block h-full bg-primary"
+                        style={{ width: `${progress}%` }}
+                    />
+                </span>
+            )}
             {caption !== null && (
                 <span className="text-caption text-muted">{caption}</span>
             )}
