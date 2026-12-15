@@ -1,5 +1,4 @@
 import { useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
 import type { SettingsGoals } from '@/components/settings/types';
 import { useTranslation } from '@/hooks/use-translation';
 import { saveStep } from '@/lib/field-problem';
@@ -10,26 +9,18 @@ import { update as updateSettings } from '@/routes/settings';
 export type SettingsFormValues = {
     yearly_goal: string;
     daily_goal: string;
-    locale: string;
 };
 
-type SettingsSource = {
-    goals: SettingsGoals;
-    locale: string;
-};
-
-export function useSettingsForm(source: SettingsSource) {
+export function useSettingsForm(goals: SettingsGoals, locale: string) {
     const { t } = useTranslation();
-    const form = useForm<SettingsFormValues>(valuesOf(source));
+    const form = useForm<SettingsFormValues>(valuesOf(goals));
 
     function setGoal(field: 'yearly_goal' | 'daily_goal', value: string) {
         form.setData(field, value);
         form.clearErrors(field);
     }
 
-    function save(event: FormEvent) {
-        event.preventDefault();
-
+    function save(onSaved: () => void) {
         const step = saveStep(
             goalProblem({
                 yearly: form.data.yearly_goal,
@@ -40,6 +31,8 @@ export function useSettingsForm(source: SettingsSource) {
         );
 
         if (step.kind === 'skip') {
+            onSaved();
+
             return;
         }
 
@@ -53,9 +46,13 @@ export function useSettingsForm(source: SettingsSource) {
             return;
         }
 
+        form.transform((data) => ({ ...data, locale }));
         form.submit(updateSettings(), {
             preserveScroll: true,
-            onSuccess: () => form.setDefaults(form.data),
+            onSuccess: () => {
+                form.setDefaults(form.data);
+                onSaved();
+            },
         });
     }
 
@@ -64,11 +61,10 @@ export function useSettingsForm(source: SettingsSource) {
 
 export type SettingsEditor = ReturnType<typeof useSettingsForm>;
 
-function valuesOf({ goals, locale }: SettingsSource): SettingsFormValues {
+function valuesOf(goals: SettingsGoals): SettingsFormValues {
     return {
         yearly_goal: goalText(goals.yearly),
         daily_goal: goalText(goals.daily),
-        locale,
     };
 }
 

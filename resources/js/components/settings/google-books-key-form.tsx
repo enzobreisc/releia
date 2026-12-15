@@ -1,41 +1,22 @@
-import { router, useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import { router } from '@inertiajs/react';
+import type { InertiaFormProps } from '@inertiajs/react';
 import { Button, Field, Input } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
-import { focusField } from '@/lib/focus-field';
-import { destroy, update } from '@/routes/settings/google-books-key';
+import { destroy } from '@/routes/settings/google-books-key';
 import type { GoogleBooksKeyStatus } from './types';
 
 export function GoogleBooksKeyForm({
+    form,
     status,
 }: {
+    form: InertiaFormProps<{ google_books_key: string }>;
     status: GoogleBooksKeyStatus;
 }) {
     const { t } = useTranslation();
-    const form = useForm({ google_books_key: '' });
     const isSaved = status.saved_ending !== null;
 
-    const save = (event: FormEvent) => {
-        event.preventDefault();
-
-        if (form.data.google_books_key.trim() === '') {
-            form.setError(
-                'google_books_key',
-                t('Cole a chave do Google Books.'),
-            );
-            focusField('google_books_key');
-
-            return;
-        }
-
-        form.put(update.url(), {
-            preserveScroll: true,
-            onSuccess: () => form.reset(),
-        });
-    };
-
     return (
-        <form onSubmit={save} className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
             <Field
                 label={t('Chave do Google Books')}
                 error={form.errors.google_books_key}
@@ -55,15 +36,8 @@ export function GoogleBooksKeyForm({
 
             <KeyStatus status={status} />
 
-            <div className="flex gap-2">
-                <Button
-                    type="submit"
-                    variant="secondary"
-                    disabled={form.processing}
-                >
-                    {t('Salvar')}
-                </Button>
-                {isSaved && (
+            {isSaved && (
+                <div className="flex gap-2">
                     <Button
                         variant="danger"
                         onClick={() =>
@@ -74,9 +48,9 @@ export function GoogleBooksKeyForm({
                     >
                         {t('Remover')}
                     </Button>
-                )}
-            </div>
-        </form>
+                </div>
+            )}
+        </div>
     );
 }
 
