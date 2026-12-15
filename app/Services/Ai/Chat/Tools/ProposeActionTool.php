@@ -9,6 +9,7 @@ use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatEntry;
 use App\Models\ChatProposal;
+use App\Models\Reading;
 use App\Models\Recommendation;
 use App\Services\Ai\Chat\ChatTurnContext;
 use App\Services\Ai\Chat\ToolDefinition;
@@ -51,17 +52,30 @@ final class ProposeActionTool implements ChatTool
         return new ToolDefinition(
             name: 'propose_action',
             description: 'Propõe uma ação para o usuário confirmar: colocar um livro na fila, adicionar um livro à lista de compras, '.
-                'marcar um livro como "quero ler" ou salvar nas sugestões um livro novo achado com find_books. '.
+                'marcar um livro como "quero ler", salvar nas sugestões um livro novo achado com find_books, '.
+                'avaliar um livro lido ou abandonado ou mudar o status de leitura de um livro. '.
                 'Nada é gravado até o usuário confirmar. Use somente quando o usuário pedir essa ação.',
             properties: [
                 'kind' => [
                     'type' => 'string',
                     'enum' => ProposalKind::values(),
                     'description' => 'add_to_queue para colocar na fila, add_to_shopping para a lista de compras, mark_want_to_read para marcar como quero ler, '.
-                        'save_suggestion para salvar nas sugestões um livro novo achado com find_books.',
+                        'save_suggestion para salvar nas sugestões um livro novo achado com find_books, '.
+                        'rate_book para avaliar o livro, change_status para mudar o status de leitura.',
                 ],
                 'title' => ['type' => 'string', 'description' => 'Título do livro, como o usuário disse.'],
                 'author' => ['type' => 'string', 'description' => 'Parte do nome do autor, para diferenciar livros com o mesmo título.'],
+                'rating' => [
+                    'type' => 'integer',
+                    'minimum' => Reading::MIN_RATING,
+                    'maximum' => Reading::MAX_RATING,
+                    'description' => 'Só use se o usuário pediu para avaliar o livro. Nota de 1 a 5.',
+                ],
+                'status' => [
+                    'type' => 'string',
+                    'enum' => ProposalPayload::changeableStatusValues(),
+                    'description' => 'Só use se o usuário pediu para mudar o status de leitura. reading para lendo, read para lido, abandoned para abandonado.',
+                ],
             ],
             required: ['kind', 'title'],
         );
@@ -183,9 +197,21 @@ final class ProposeActionTool implements ChatTool
             return null;
         }
 
-        return $readingStatus === ReadingStatus::Reading
-            ? $this->reply(self::STATUS_NOT_APPLICABLE, 'Você já está lendo "'.$book->title.'". Não há o que propor.')
-            : $this->reply(self::STATUS_NOT_APPLICABLE, 'Você já leu "'.$book->title.'". Não proponho marcar como quero ler.');
+        return $this->reply(self::STATUS_NOT_APPLICABLE, $this->refusalSentence($action->kind, $book, $readingStatus));
+    }
+
+    private function refusalSentence(ProposalKind $kind, Book $book, ?ReadingStatus $readingStatus): string
+    {
+        return match ($kind) {
+            ProposalKind::MarkWantToRead => $readingStatus === ReadingStatus::Reading
+                ? 'Você já está lendo "'.$book->title.'". Não há o que propor.'
+                : 'Você já leu "'.$book->title.'". Não proponho marcar como quero ler.',
+            ProposalKind::RateBook => 'Só dá para avaliar um livro lido ou abandonado.',
+            ProposalKind::ChangeStatus => 'Você já leu "'.$book->title.'". Não mudo o status de um livro lido.',
+            ProposalKind::AddToQueue,
+            ProposalKind::AddToShopping,
+            ProposalKind::SaveSuggestion => 'Não há o que propor.',
+        };
     }
 
     /** @return array<string, mixed> */
@@ -240,6 +266,8 @@ final class ProposeActionTool implements ChatTool
             ProposalKind::AddToShopping => '"'.$title.'" já está na lista de compras. Nada a propor.',
             ProposalKind::MarkWantToRead => '"'.$title.'" já está como quero ler. Nada a propor.',
             ProposalKind::SaveSuggestion => '"'.$title.'" já está nas sugestões. Nada a propor.',
+            ProposalKind::RateBook => '"'.$title.'" já tem essa nota. Nada a propor.',
+            ProposalKind::ChangeStatus => '"'.$title.'" já está com esse status. Nada a propor.',
         };
     }
 

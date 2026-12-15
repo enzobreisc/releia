@@ -34,7 +34,7 @@ test('the existing proposal kinds carry no payload', function (string $kind) {
     $arguments = new ToolArguments(['kind' => $kind, 'title' => 'Noites Brancas']);
 
     expect(ProposalPayload::fromArguments(ProposalKind::from($kind), $arguments))->toBe([]);
-})->with(ProposalKind::values());
+})->with(['add_to_queue', 'add_to_shopping', 'mark_want_to_read', 'save_suggestion']);
 
 test('a proposal of a kind without payload stores no payload', function () {
     $conversation = ChatConversation::create(['title' => 'Fila']);

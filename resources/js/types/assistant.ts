@@ -4,7 +4,9 @@ export type ProposalKind =
     | 'add_to_queue'
     | 'add_to_shopping'
     | 'mark_want_to_read'
-    | 'save_suggestion';
+    | 'save_suggestion'
+    | 'rate_book'
+    | 'change_status';
 
 export type ProposalStatus = 'pending' | 'confirmed' | 'discarded';
 

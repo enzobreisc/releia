@@ -4,6 +4,7 @@ namespace App\Http\Presenters;
 
 use App\Enums\ProposalKind;
 use App\Enums\ProposalStatus;
+use App\Enums\ReadingStatus;
 use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatEntry;
@@ -244,15 +245,45 @@ final class ChatPresenter
 
     private static function proposalDetail(ChatProposal $proposal, int $queueEnd): ?string
     {
-        if ($proposal->kind !== ProposalKind::AddToQueue) {
-            return null;
-        }
+        return match ($proposal->kind) {
+            ProposalKind::AddToQueue => self::queueDetail($proposal, $queueEnd),
+            ProposalKind::RateBook => self::ratingDetail($proposal),
+            ProposalKind::ChangeStatus => self::statusDetail($proposal),
+            ProposalKind::AddToShopping,
+            ProposalKind::MarkWantToRead,
+            ProposalKind::SaveSuggestion => null,
+        };
+    }
 
+    private static function queueDetail(ChatProposal $proposal, int $queueEnd): ?string
+    {
         return match ($proposal->status) {
             ProposalStatus::Pending => self::positionLabel($queueEnd + 1),
             ProposalStatus::Confirmed => isset($proposal->result['position']) ? self::positionLabel((int) $proposal->result['position']) : null,
             ProposalStatus::Discarded => null,
         };
+    }
+
+    private static function ratingDetail(ChatProposal $proposal): ?string
+    {
+        $rating = $proposal->payload['rating'] ?? null;
+
+        if ($proposal->status === ProposalStatus::Discarded || ! is_int($rating)) {
+            return null;
+        }
+
+        return __('Nota :rating de 5', ['rating' => $rating]);
+    }
+
+    private static function statusDetail(ChatProposal $proposal): ?string
+    {
+        $status = $proposal->payload['status'] ?? null;
+
+        if ($proposal->status === ProposalStatus::Discarded || ! is_string($status)) {
+            return null;
+        }
+
+        return ReadingStatus::tryFrom($status)?->label();
     }
 
     private static function positionLabel(int $position): string

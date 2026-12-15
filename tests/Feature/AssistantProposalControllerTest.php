@@ -147,6 +147,39 @@ test('confirming a want to read proposal for a book already being read shows tha
     expect($book->refresh()->currentReading->status)->toBe(ReadingStatus::Reading);
 });
 
+test('confirming a rating shows the rating toast', function () {
+    $book = ratedBook('Noites Brancas', 'Ana Souza', 3);
+    $proposal = ChatProposal::create([
+        'chat_conversation_id' => ChatConversation::create(['title' => 'Avaliação'])->id,
+        'kind' => ProposalKind::RateBook,
+        'book_id' => $book->id,
+        'title' => $book->title,
+        'payload' => ['rating' => 5],
+    ]);
+
+    $this->post(route('assistant.proposals.confirm'), ['ids' => [$proposal->id]])
+        ->assertSessionHas('toast.title', 'Nota salva.');
+
+    expect($book->currentReading->refresh()->rating)->toBe(5);
+});
+
+test('confirming a status change shows the status toast', function () {
+    $book = Book::factory()->create(['title' => 'Categorias']);
+    $book->readings()->create(['status' => ReadingStatus::Reading, 'started_at' => now()]);
+    $proposal = ChatProposal::create([
+        'chat_conversation_id' => ChatConversation::create(['title' => 'Status'])->id,
+        'kind' => ProposalKind::ChangeStatus,
+        'book_id' => $book->id,
+        'title' => $book->title,
+        'payload' => ['status' => ReadingStatus::Abandoned->value],
+    ]);
+
+    $this->post(route('assistant.proposals.confirm'), ['ids' => [$proposal->id]])
+        ->assertSessionHas('toast.title', 'Status atualizado.');
+
+    expect($book->currentReading->refresh()->status)->toBe(ReadingStatus::Abandoned);
+});
+
 test('confirming a saved suggestion adds it to the suggestions and shows the suggestions toast', function () {
     $proposal = ChatProposal::create([
         'chat_conversation_id' => ChatConversation::create(['title' => 'Sugestões'])->id,

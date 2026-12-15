@@ -27,6 +27,8 @@ const KIND_LABELS: Record<ProposalKind, string> = {
     add_to_shopping: 'Adicionar à lista de compras',
     mark_want_to_read: 'Marcar como quero ler',
     save_suggestion: 'Salvar como sugestão',
+    rate_book: 'Avaliar livro',
+    change_status: 'Mudar o status de leitura',
 };
 
 function toolLabelOf(locale: Locale, toolName: string): string {
