@@ -7,6 +7,7 @@ use App\Http\Requests\StoreAssistantMessageRequest;
 use App\Jobs\RunAssistantTurn;
 use App\Models\ChatConversation;
 use App\Models\ChatProposal;
+use App\Services\Ai\Chat\AssistantModelChoice;
 use App\Services\Ai\Chat\AssistantTurnTracker;
 use App\Services\Ai\Chat\ChatModel;
 use App\Services\ChatConversationService;
@@ -22,6 +23,7 @@ class AssistantController extends Controller
         private readonly ChatConversationService $conversations,
         private readonly AssistantTurnTracker $tracker,
         private readonly ChatModel $model,
+        private readonly AssistantModelChoice $modelChoice,
     ) {}
 
     public function index(): Response
@@ -29,7 +31,7 @@ class AssistantController extends Controller
         return Inertia::render('assistant', [
             'conversations' => $this->recentCards(),
             'modelAvailability' => Inertia::defer(fn () => $this->model->availability()->value),
-            'model' => config('services.ollama.chat_model'),
+            'model' => $this->modelChoice->modelName(),
         ]);
     }
 
@@ -41,7 +43,7 @@ class AssistantController extends Controller
             'conversations' => $this->recentCards(),
             'turn' => ChatPresenter::turn($this->tracker->state($conversation)),
             'modelAvailability' => Inertia::defer(fn () => $this->model->availability()->value),
-            'model' => config('services.ollama.chat_model'),
+            'model' => $this->modelChoice->modelName(),
         ]);
     }
 

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Events\QuickLogShortcutPressed;
 use App\Native\ShowQuickLogWindow;
+use App\Services\Ai\Chat\AssistantModelChoice;
 use App\Services\Ai\Chat\ChatModel;
 use App\Services\Ai\Chat\OllamaChatModel;
 use App\Services\Ai\Chat\Tools\FindBooksTool;
@@ -34,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(HeicConverter::class, SipsHeicConverter::class);
         $this->app->bind(ChatModel::class, fn (): ChatModel => new OllamaChatModel(
             config('services.ollama.url'),
-            config('services.ollama.chat_model'),
+            app(AssistantModelChoice::class)->modelName(),
             config('services.ollama.timeout'),
         ));
         $this->app->bind(ToolRegistry::class, fn (): ToolRegistry => new ToolRegistry([
