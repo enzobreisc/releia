@@ -8,15 +8,14 @@ export function AuthorList({ authors }: { authors: AuthorIndexEntry[] }) {
     const { t } = useTranslation();
 
     return (
-        <div className={cardClass('flex flex-col overflow-hidden')}>
+        <div className={cardClass('flex max-w-4xl flex-col overflow-hidden')}>
             <div
                 className={cn(
-                    'hidden border-b border-border px-5 py-3 text-label font-bold text-muted md:grid',
+                    'hidden border-b border-border px-5 py-3 text-label font-bold text-muted xl:grid',
                     AUTHOR_ROW_GRID,
                 )}
             >
                 <span>{t('Autor')}</span>
-                <span>{t('Livros')}</span>
                 <span>{t('Lidos')}</span>
                 <span>{t('Nota média')}</span>
                 <span>{t('Última leitura')}</span>

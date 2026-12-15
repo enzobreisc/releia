@@ -97,9 +97,6 @@ export default function Authors({
                                     chooseSort(value as AuthorSort)
                                 }
                             />
-                            <p className="text-label text-muted">
-                                {t('Capas apagadas ainda não foram lidas')}
-                            </p>
                         </div>
                         {sort === 'alpha' && (
                             <div className="hidden md:block">
