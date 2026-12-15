@@ -4,11 +4,9 @@ import type { AssistantModelAvailability } from './types';
 export function AssistantAvailabilityNotice({
     availability,
     model,
-    command,
 }: {
     availability?: AssistantModelAvailability;
     model: string;
-    command: string;
 }) {
     const { t } = useTranslation();
 
@@ -19,7 +17,7 @@ export function AssistantAvailabilityNotice({
                     model,
                 })}{' '}
                 <code className="rounded-xs bg-surface px-1.5 py-0.5 font-mono select-all">
-                    {command}
+                    {`ollama pull ${model}`}
                 </code>
             </p>
         );

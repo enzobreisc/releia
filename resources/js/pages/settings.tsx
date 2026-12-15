@@ -1,13 +1,12 @@
 import { PageHeader } from '@/components/page-header';
 import { PageTrail } from '@/components/page-trail';
-import { AssistantQualityForm } from '@/components/settings/assistant-quality-form';
+import { AssistantModelPanel } from '@/components/settings/assistant-model-panel';
 import { GoogleBooksKeyForm } from '@/components/settings/google-books-key-form';
 import { LocaleField } from '@/components/settings/locale-field';
 import { GoalFields } from '@/components/settings/goal-fields';
 import { SettingsSaveBar } from '@/components/settings/settings-save-bar';
 import type {
     AssistantModelAvailability,
-    AssistantQualitySettings,
     GoogleBooksKeyStatus,
     SettingsGoals,
 } from '@/components/settings/types';
@@ -21,7 +20,7 @@ type SettingsProps = {
     locales: Option[];
     goals: SettingsGoals;
     google_books_key: GoogleBooksKeyStatus;
-    assistant_quality: AssistantQualitySettings;
+    assistant_model: string;
     assistant_model_availability?: AssistantModelAvailability;
 };
 
@@ -29,15 +28,11 @@ export default function Settings({
     locales,
     goals,
     google_books_key,
-    assistant_quality,
+    assistant_model,
     assistant_model_availability,
 }: SettingsProps) {
     const { t, locale } = useTranslation();
-    const settings = useSettingsPage({
-        goals,
-        locale,
-        quality: assistant_quality,
-    });
+    const settings = useSettingsPage({ goals, locale });
 
     return (
         <form
@@ -58,10 +53,9 @@ export default function Settings({
 
             <GoalFields editor={settings.goalsEditor} />
 
-            <SectionGroup label={t('Qualidade do Assistente')}>
-                <AssistantQualityForm
-                    form={settings.qualityForm}
-                    quality={assistant_quality}
+            <SectionGroup label={t('Assistente')}>
+                <AssistantModelPanel
+                    model={assistant_model}
                     availability={assistant_model_availability}
                 />
             </SectionGroup>
