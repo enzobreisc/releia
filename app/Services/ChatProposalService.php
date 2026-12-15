@@ -104,7 +104,11 @@ class ChatProposalService
      *
      * @return array<string, mixed>|null
      */
-    public function doneResult(ProposalKind $kind, string $title, ?Book $book): ?array
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>|null
+     */
+    public function doneResult(ProposalKind $kind, string $title, ?Book $book, array $payload = []): ?array
     {
         return match ($kind) {
             ProposalKind::AddToQueue => $book === null ? null : $this->queuedResult($book),
@@ -114,7 +118,7 @@ class ChatProposalService
         };
     }
 
-    public function hasPendingProposal(ChatConversation $conversation, ProposalKind $kind, string $title): bool
+    public function pendingProposal(ChatConversation $conversation, ProposalKind $kind, string $title): ?ChatProposal
     {
         $key = Book::normalizeSearch($title);
 
@@ -122,14 +126,19 @@ class ChatProposalService
             ->where('chat_conversation_id', $conversation->id)
             ->where('kind', $kind)
             ->where('status', ProposalStatus::Pending)
-            ->get(['title'])
-            ->contains(fn (ChatProposal $proposal): bool => Book::normalizeSearch($proposal->title) === $key);
+            ->get()
+            ->first(fn (ChatProposal $proposal): bool => Book::normalizeSearch($proposal->title) === $key);
+    }
+
+    public function hasPendingProposal(ChatConversation $conversation, ProposalKind $kind, string $title): bool
+    {
+        return $this->pendingProposal($conversation, $kind, $title) instanceof ChatProposal;
     }
 
     /** @return array{ProposalStatus, array<string, mixed>} */
     private function outcomeOf(ChatProposal $proposal): array
     {
-        $done = $this->doneResult($proposal->kind, $proposal->title, $proposal->book);
+        $done = $this->doneResult($proposal->kind, $proposal->title, $proposal->book, $proposal->payload ?? []);
 
         if ($done !== null) {
             return [ProposalStatus::Confirmed, $done];

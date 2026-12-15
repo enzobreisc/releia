@@ -8,10 +8,12 @@ final readonly class ProposedAction
 {
     private const MAX_TITLE_LENGTH = 150;
 
+    /** @param array<string, mixed> $payload */
     public function __construct(
         public ProposalKind $kind,
         public string $title,
         public ?string $author,
+        public array $payload = [],
     ) {}
 
     public static function fromArguments(ToolArguments $arguments): ?self
@@ -24,5 +26,11 @@ final readonly class ProposedAction
         }
 
         return new self(ProposalKind::from($kind), $title, $arguments->text('author'));
+    }
+
+    /** @param array<string, mixed> $payload */
+    public function withPayload(array $payload): self
+    {
+        return new self($this->kind, $this->title, $this->author, $payload);
     }
 }

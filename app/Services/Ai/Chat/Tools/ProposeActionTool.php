@@ -81,6 +81,14 @@ final class ProposeActionTool implements ChatTool
             return $this->reply(self::STATUS_INVALID, 'Diga qual livro e qual ação.');
         }
 
+        $payload = ProposalPayload::fromArguments($action->kind, $arguments);
+
+        if ($payload === null) {
+            return $this->reply(self::STATUS_INVALID, ProposalPayload::invalidSentence($action->kind));
+        }
+
+        $action = $action->withPayload($payload);
+
         if ($action->kind === ProposalKind::AddToShopping) {
             return $this->propose($conversation, $action, null);
         }
@@ -185,12 +193,18 @@ final class ProposeActionTool implements ChatTool
     {
         $title = $book instanceof Book ? $book->title : $action->title;
 
-        if ($this->proposals->doneResult($action->kind, $title, $book) !== null) {
+        if ($this->proposals->doneResult($action->kind, $title, $book, $action->payload) !== null) {
             return $this->reply(self::STATUS_ALREADY_EXISTS, $this->doneSentence($action->kind, $title));
         }
 
-        if ($this->proposals->hasPendingProposal($conversation, $action->kind, $title)) {
-            return $this->reply(self::STATUS_ALREADY_EXISTS, 'Já propus isso. Aguardando a confirmação.');
+        $pending = $this->proposals->pendingProposal($conversation, $action->kind, $title);
+
+        if ($pending instanceof ChatProposal) {
+            if (($pending->payload ?? []) === $action->payload) {
+                return $this->reply(self::STATUS_ALREADY_EXISTS, 'Já propus isso. Aguardando a confirmação.');
+            }
+
+            $this->proposals->discard($pending);
         }
 
         ChatProposal::create([
@@ -200,6 +214,7 @@ final class ProposeActionTool implements ChatTool
             'book_id' => $book?->id,
             'title' => $title,
             'author' => $book === null ? $action->author : $this->authorsOf($book),
+            'payload' => $action->payload === [] ? null : $action->payload,
         ]);
 
         return $this->reply(self::STATUS_PROPOSED, self::PROPOSED_SAY, self::PROPOSED_NOTE);

@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * An action the assistant suggests. Nothing changes in the library until the user confirms it.
+ * The title is an empty string for a proposal that has no book (set_goal).
  *
  * @property int $id
  * @property int $chat_conversation_id
@@ -21,13 +22,14 @@ use Illuminate\Support\Carbon;
  * @property string $title
  * @property string|null $author
  * @property array<string, mixed>|null $candidate the book found by find_books, for a save_suggestion proposal
+ * @property array<string, mixed>|null $payload the kind-specific values of the action (rating, status, note, goal)
  * @property array<string, mixed>|null $result
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read ChatConversation $conversation
  * @property-read Book|null $book
  */
-#[Fillable(['chat_conversation_id', 'after_entry_id', 'kind', 'status', 'book_id', 'title', 'author', 'candidate', 'result'])]
+#[Fillable(['chat_conversation_id', 'after_entry_id', 'kind', 'status', 'book_id', 'title', 'author', 'candidate', 'payload', 'result'])]
 class ChatProposal extends Model
 {
     public static function latestId(): int
@@ -46,6 +48,7 @@ class ChatProposal extends Model
             'status' => ProposalStatus::class,
             'book_id' => 'integer',
             'candidate' => 'array',
+            'payload' => 'array',
             'result' => 'array',
         ];
     }
