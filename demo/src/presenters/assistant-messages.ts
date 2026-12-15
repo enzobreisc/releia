@@ -132,6 +132,7 @@ export function chatMessagesOf(
             tools: [
                 ...new Set(toolNames.map((name) => toolLabelOf(locale, name))),
             ],
+            books: [],
             proposals: placed.map((proposal) =>
                 proposalCardOf(locale, proposal, queueEnd),
             ),

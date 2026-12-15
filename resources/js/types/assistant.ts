@@ -18,6 +18,15 @@ export type AssistantProposal = {
     detail: string | null;
 };
 
+export type AssistantBook = {
+    id: number;
+    title: string;
+    authors: string;
+    cover_url: string | null;
+    status: string | null;
+    status_label: string | null;
+};
+
 export type ProposalActions = {
     isBusy: boolean;
     onConfirm: (ids: number[]) => void;
@@ -34,6 +43,7 @@ export type ChatMessage =
           role: 'assistant';
           text: string;
           tools: string[];
+          books: AssistantBook[];
           proposals: AssistantProposal[];
       };
 
