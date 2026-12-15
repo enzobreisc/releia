@@ -27,9 +27,16 @@ test('the system prompt never refuses before calling a tool', function () {
         ->toContain('Nunca recuse antes de chamar uma ferramenta.');
 });
 
-test('the system prompt refuses only subjects unrelated to books, with a fixed sentence', function () {
+test('the system prompt refuses general knowledge questions with a fixed sentence', function () {
     expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
-        ->toContain('Só para assuntos sem relação com livros, autores, preços ou leitura, responda exatamente: "Só posso ajudar com livros e leitura."');
+        ->toContain('Perguntas de conhecimento geral (geografia, ciência, história, receitas, notícias, programação) não são sobre livros')
+        ->toContain('responda exatamente: "Só posso ajudar com livros e leitura."');
+});
+
+test('the system prompt points duration and shortest or longest book questions to search_library', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('days_to_finish traz os dias')
+        ->toContain('sort pages_asc ordena do mais curto para o mais longo');
 });
 
 test('the system prompt allows saying the answer is unconfirmed only after a tool returned nothing useful', function () {

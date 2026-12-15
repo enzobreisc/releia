@@ -132,6 +132,31 @@ test('the pages sort puts the longest book first', function () {
     expect(titlesOf(searchLibrary(['sort' => 'pages'])))->toBe(['Grosso', 'Médio', 'Fino']);
 });
 
+test('the shortest pages sort puts the shortest book first', function () {
+    Book::factory()->withAuthors(['Autor'])->create(['title' => 'Médio', 'pages' => 300]);
+    Book::factory()->withAuthors(['Autor'])->create(['title' => 'Grosso', 'pages' => 900]);
+    Book::factory()->withAuthors(['Autor'])->create(['title' => 'Fino', 'pages' => 90]);
+
+    expect(titlesOf(searchLibrary(['sort' => 'pages_asc'])))->toBe(['Fino', 'Médio', 'Grosso']);
+});
+
+test('a finished book reports its start date and how many days it took', function () {
+    $book = Book::factory()->withAuthors(['Autor'])->create(['title' => 'Terminado']);
+    $book->readings()->create(['status' => ReadingStatus::Read, 'started_at' => '2026-02-01', 'finished_at' => '2026-03-02']);
+
+    $summary = searchLibrary(['title' => 'Terminado'])['books'][0];
+
+    expect($summary['started_at'])->toBe('2026-02-01')
+        ->and($summary['days_to_finish'])->toBe(29);
+});
+
+test('a book without a start date has no days to finish', function () {
+    $book = Book::factory()->withAuthors(['Autor'])->create(['title' => 'Sem início']);
+    $book->readings()->create(['status' => ReadingStatus::Read, 'finished_at' => '2026-03-02']);
+
+    expect(searchLibrary(['title' => 'Sem início'])['books'][0])->not->toHaveKey('days_to_finish');
+});
+
 test('the limit is capped at fifty while the total counts every match', function () {
     Book::factory()->count(55)->create();
 
