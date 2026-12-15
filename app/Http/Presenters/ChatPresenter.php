@@ -4,6 +4,7 @@ namespace App\Http\Presenters;
 
 use App\Enums\ProposalKind;
 use App\Enums\ProposalStatus;
+use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatEntry;
 use App\Models\ChatProposal;
@@ -11,10 +12,17 @@ use App\Models\QueueItem;
 use App\Services\Ai\Chat\ChatRole;
 use App\Support\DateLabel;
 use App\Support\Number;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 final class ChatPresenter
 {
+    private const BOOK_TOOLS = ['search_library', 'compare_books', 'related_to'];
+
+    private const MAX_BOOK_CARDS = 8;
+
+    private const BOOK_CARD_KEYS = ['id', 'title', 'authors', 'cover_url', 'status', 'status_label'];
+
     /**
      * A proposal belongs to the first final answer stored after it was made.
      *
@@ -26,12 +34,14 @@ final class ChatPresenter
     {
         $messages = [];
         $toolNames = [];
+        $toolEntries = [];
         $unplaced = $proposals->values();
         $queueEnd = (int) QueueItem::query()->max('position');
 
         foreach ($entries as $entry) {
             if ($entry->role === ChatRole::User) {
                 $toolNames = [];
+                $toolEntries = [];
                 $messages[] = ['role' => ChatRole::User->value, 'text' => $entry->content, 'tools' => []];
 
                 continue;
@@ -39,6 +49,7 @@ final class ChatPresenter
 
             if ($entry->role === ChatRole::Tool) {
                 $toolNames[] = (string) $entry->tool_name;
+                $toolEntries[] = $entry;
 
                 continue;
             }
@@ -51,6 +62,7 @@ final class ChatPresenter
                     'role' => ChatRole::Assistant->value,
                     'text' => $entry->content,
                     'tools' => array_values(array_unique(array_map(self::toolLabel(...), $toolNames))),
+                    'books' => self::bookCards($toolEntries, $entry->content),
                     'proposals' => $placed->map(fn (ChatProposal $proposal): array => self::proposalCard($proposal, $queueEnd))->values()->all(),
                 ];
             }
@@ -108,6 +120,100 @@ final class ChatPresenter
             'propose_action' => __('Preparando uma proposta'),
             default => __('Consultando os dados'),
         };
+    }
+
+    /**
+     * @param  list<ChatEntry>  $toolEntries
+     * @return list<array<string, mixed>>
+     */
+    private static function bookCards(array $toolEntries, string $answer): array
+    {
+        $ids = self::mentionedBookIds(self::toolBookTitles($toolEntries), $answer);
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $books = Book::query()->with(['authors', 'currentReading'])->whereKey($ids)->get()->keyBy('id');
+
+        $cards = [];
+
+        foreach ($ids as $id) {
+            $book = $books->get($id);
+
+            if ($book !== null) {
+                $cards[] = Arr::only(BookPresenter::card($book), self::BOOK_CARD_KEYS);
+            }
+        }
+
+        return $cards;
+    }
+
+    /**
+     * @param  list<ChatEntry>  $toolEntries
+     * @return array<int, string> title by book id, in order of appearance
+     */
+    private static function toolBookTitles(array $toolEntries): array
+    {
+        $titles = [];
+
+        foreach ($toolEntries as $entry) {
+            if (! in_array($entry->tool_name, self::BOOK_TOOLS, true)) {
+                continue;
+            }
+
+            foreach (self::resultBooks($entry->content) as $book) {
+                $titles[$book['id']] ??= $book['title'];
+            }
+        }
+
+        return $titles;
+    }
+
+    /**
+     * @return list<array{id: int, title: string}>
+     */
+    private static function resultBooks(string $content): array
+    {
+        $decoded = json_decode($content, true);
+
+        if (! is_array($decoded) || ! is_array($decoded['books'] ?? null)) {
+            return [];
+        }
+
+        $books = [];
+
+        foreach ($decoded['books'] as $book) {
+            if (! is_array($book) || ! is_int($book['id'] ?? null) || ! is_string($book['title'] ?? null)) {
+                continue;
+            }
+
+            if (Book::normalizeSearch($book['title']) === '') {
+                continue;
+            }
+
+            $books[] = ['id' => $book['id'], 'title' => $book['title']];
+        }
+
+        return $books;
+    }
+
+    /**
+     * @param  array<int, string>  $titlesById
+     * @return list<int>
+     */
+    private static function mentionedBookIds(array $titlesById, string $answer): array
+    {
+        $normalizedAnswer = Book::normalizeSearch($answer);
+        $ids = [];
+
+        foreach ($titlesById as $id => $title) {
+            if (str_contains($normalizedAnswer, Book::normalizeSearch($title))) {
+                $ids[] = $id;
+            }
+        }
+
+        return array_slice($ids, 0, self::MAX_BOOK_CARDS);
     }
 
     private static function isFinalAnswer(ChatEntry $entry): bool
