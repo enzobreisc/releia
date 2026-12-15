@@ -1,4 +1,5 @@
 import { translateText } from '@/lib/i18n';
+import type { BookCard } from '@/types';
 import { type BookCandidate } from '../external/book-candidate';
 import {
     editionsOfWork,
@@ -7,9 +8,11 @@ import {
 } from '../external/book-search';
 import { workKeyOf } from '../external/open-library-keys';
 import { addBook } from '../domain/library-writes';
+import { createReadModel } from '../domain/read-model';
 import { orderEditions } from '../domain/editions';
 import { parseNewBook, READING_STATUSES } from '../domain/new-book-input';
 import { FormErrors } from '../support/form-errors';
+import { bookCard } from '../presenters/books';
 import { candidatePayloads } from '../presenters/candidates';
 import { isAmazonUrl } from '../support/amazon-link';
 import { genreNames } from '../support/genres';
@@ -28,6 +31,7 @@ import { formRefusable } from './flash';
 
 const ADD_BOOK_PAGE = 'add-book';
 const BOOK_ADDED_TITLE = 'Livro adicionado';
+const RECENTLY_ADDED_LIMIT = 6;
 const COVER_LINK_HINT =
     'Cole o link da página do produto na Amazon (o que tem /dp/ no endereço).';
 /** The demo cannot read Amazon pages from the browser, so a valid link gets the app's "no cover" answer. */
@@ -93,6 +97,15 @@ function statusOptions(
     }));
 }
 
+function recentlyAddedCards({ state, today }: RouteContext): BookCard[] {
+    const model = createReadModel(state, today, new Date());
+
+    return [...state.tables.books]
+        .sort((left, right) => right.id - left.id)
+        .slice(0, RECENTLY_ADDED_LIMIT)
+        .map((book) => bookCard(model, book));
+}
+
 function addBookPage(
     context: RouteContext,
     lookup: AddBookLookup,
@@ -121,6 +134,7 @@ function addBookPage(
         results: candidatePayloads(state, found.results),
         editions,
         preview: preview ?? null,
+        recent: lookup.query === '' ? recentlyAddedCards(context) : [],
         statuses: statusOptions(context),
         genres: genreNames(),
     });
