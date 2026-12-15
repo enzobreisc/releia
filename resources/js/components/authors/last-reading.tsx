@@ -7,10 +7,12 @@ export function LastReading({ author }: { author: AuthorIndexEntry }) {
 
     if (author.last_finished_title === null) {
         return isStatus(author.status) ? (
-            <StatusBadge
-                status={author.status}
-                label={t(STATUS_LABELS[author.status])}
-            />
+            <span className="flex">
+                <StatusBadge
+                    status={author.status}
+                    label={t(STATUS_LABELS[author.status])}
+                />
+            </span>
         ) : null;
     }
 
