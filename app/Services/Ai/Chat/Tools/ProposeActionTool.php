@@ -5,7 +5,6 @@ namespace App\Services\Ai\Chat\Tools;
 use App\Enums\ProposalKind;
 use App\Enums\ReadingStatus;
 use App\Enums\RecommendationStatus;
-use App\Models\Author;
 use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatEntry;
@@ -16,7 +15,6 @@ use App\Services\Ai\Chat\ToolDefinition;
 use App\Services\BookLookup\BookCandidate;
 use App\Services\ChatProposalService;
 use App\Services\Recommendation\CandidateRecords;
-use Closure;
 
 final class ProposeActionTool implements ChatTool
 {
@@ -45,6 +43,7 @@ final class ProposeActionTool implements ChatTool
         private readonly ChatProposalService $proposals,
         private readonly FoundBooks $foundBooks,
         private readonly CandidateRecords $records,
+        private readonly LibraryBookMatcher $matcher,
     ) {}
 
     public function definition(): ToolDefinition
@@ -90,7 +89,7 @@ final class ProposeActionTool implements ChatTool
             return $this->saveSuggestion($conversation, $action);
         }
 
-        $match = $this->matchFor($action);
+        $match = $this->matcher->match($action->title, $action->author);
 
         if ($match->kind === TitleMatchKind::None) {
             return $this->reply(self::STATUS_NOT_FOUND, 'Não achei "'.$action->title.'" na biblioteca.');
@@ -204,33 +203,6 @@ final class ProposeActionTool implements ChatTool
         ]);
 
         return $this->reply(self::STATUS_PROPOSED, self::PROPOSED_SAY, self::PROPOSED_NOTE);
-    }
-
-    /** @return TitleMatch<Book> */
-    private function matchFor(ProposedAction $action): TitleMatch
-    {
-        $books = Book::query()
-            ->with('authors')
-            ->whereIn('id', TextMatch::bookIdsWithTitle($action->title))
-            ->orderBy('title')
-            ->get();
-
-        return TitleMatcher::match(
-            $action->title,
-            $books,
-            fn (Book $book): string => $book->title,
-            $this->authorFilter($action->author),
-        );
-    }
-
-    /** @return Closure(Book): bool|null */
-    private function authorFilter(?string $author): ?Closure
-    {
-        if ($author === null) {
-            return null;
-        }
-
-        return fn (Book $book): bool => $book->authors->contains(fn (Author $bookAuthor): bool => TextMatch::authorMatches($bookAuthor->name, $author));
     }
 
     /**
