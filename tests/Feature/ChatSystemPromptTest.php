@@ -68,9 +68,9 @@ test('the system prompt sends a new book found with find_books to save_suggestio
         ->toContain('Para guardar na lista de sugestões um livro novo que você achou com find_books, chame propose_action com kind save_suggestion e o título exato.');
 });
 
-test('the system prompt tells the model to answer with the say field and never to repeat the note', function () {
+test('the system prompt tells the model to include the say field, after any books, and never to repeat the note', function () {
     expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
-        ->toContain('Quando um resultado trouxer o campo say, responda com essa frase (no idioma da resposta), sem acrescentar nada que afirme que algo foi gravado. O campo note é só uma instrução para você: nunca o repita ao usuário.');
+        ->toContain('Quando um resultado trouxer o campo say, inclua essa frase na resposta (no idioma da resposta), sem acrescentar nada que afirme que algo foi gravado. Se o resultado também trouxer livros, liste-os antes da frase. O campo note é só uma instrução para você: nunca o repita ao usuário.');
 });
 
 test('the system prompt names the tools that answer about books the user lacks, prices and authors', function () {

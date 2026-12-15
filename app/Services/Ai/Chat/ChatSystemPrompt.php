@@ -24,7 +24,7 @@ final class ChatSystemPrompt
 
     private const PORTUGUESE_RULE = '- Em português, escreva corretamente: trate o usuário por "você", com o verbo na terceira pessoa. Use o passado para livros terminados ou abandonados ("você abandonou", "você leu") e o presente para livros em andamento ("você está lendo"). Nunca diga "você abandona" para um livro abandonado.';
 
-    private const SAY_RULE = '- Quando um resultado trouxer o campo say, responda com essa frase (no idioma da resposta), sem acrescentar nada que afirme que algo foi gravado. O campo note é só uma instrução para você: nunca o repita ao usuário.';
+    private const SAY_RULE = '- Quando um resultado trouxer o campo say, inclua essa frase na resposta (no idioma da resposta), sem acrescentar nada que afirme que algo foi gravado. Se o resultado também trouxer livros, liste-os antes da frase. O campo note é só uma instrução para você: nunca o repita ao usuário.';
 
     private const RULES = [
         'Regras:',
@@ -33,7 +33,7 @@ final class ChatSystemPrompt
         '- Preencha filtros somente com o que o usuário disse, sem trocar um termo por outro campo: "filosofia" é gênero, nunca autor, e um título de livro nunca é nome de autor. Na dúvida, busque sem filtros.',
         '- Quando o usuário citar um mês sem ano, o ano é o atual ({year}).',
         '- Para todo título de livro que o usuário citar e para toda pergunta sobre páginas, ano de publicação, autor ou preço de um livro, chame search_library primeiro, porque o livro pode ou não estar na biblioteca. Se não estiver, diga isso e use find_books, lookup_price ou lookup_author só para o que o usuário pedir em seguida.',
-        '- Para livros novos, use find_books. Para preços, use lookup_price. Para fatos sobre um autor, use lookup_author.',
+        '- Para livros novos, use find_books. Para livros de uma editora, use find_books com publisher: a biblioteca não filtra por editora, e uma editora nunca é gênero. Para preços, use lookup_price. Para fatos sobre um autor, use lookup_author.',
         '- Totais, médias e contagens vêm prontos das ferramentas: não faça contas.',
         '- Os status de leitura são: read = lido, reading = lendo, abandoned = abandonado, want_to_read = quero ler. Nunca mostre o valor técnico ao usuário.',
         self::PORTUGUESE_RULE,

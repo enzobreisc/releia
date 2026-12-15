@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Log;
  */
 class OpenLibraryProvider implements MetadataProvider
 {
-    private const SEARCH_FIELDS = 'key,title,subtitle,author_name,first_publish_year,isbn,number_of_pages_median,subject,cover_i,edition_count,want_to_read_count,ratings_count';
+    private const SEARCH_FIELDS = 'key,title,subtitle,author_name,first_publish_year,isbn,number_of_pages_median,subject,cover_i,edition_count,want_to_read_count,ratings_count,publisher';
 
     /** Only works with a Portuguese edition count; `sort` brings the most loved first. */
     private const PORTUGUESE_LANGUAGE = 'por';
@@ -290,18 +290,20 @@ class OpenLibraryProvider implements MetadataProvider
     }
 
     /**
-     * Works by author and/or free text, most loved first, with Portuguese editions only.
+     * Works by author, free text and/or publisher, most loved first, with Portuguese editions only. Each
+     * work carries the name of the matching publisher, when one was asked for.
      *
      * @return list<BookCandidate>
      */
-    public function searchWorks(?string $author, ?string $query): array
+    public function searchWorks(?string $author, ?string $query, ?string $publisher = null): array
     {
         return $this->searchDocs(array_filter([
             'author' => $author,
             'q' => $query,
+            'publisher' => $publisher,
             'language' => self::PORTUGUESE_LANGUAGE,
             'sort' => 'want_to_read',
-        ]), self::SEARCH_WORKS_LIMIT);
+        ]), self::SEARCH_WORKS_LIMIT, $publisher);
     }
 
     /**
@@ -622,7 +624,7 @@ class OpenLibraryProvider implements MetadataProvider
      * @param  array<string, string|int>  $query
      * @return list<BookCandidate>
      */
-    private function searchDocs(array $query, int $limit): array
+    private function searchDocs(array $query, int $limit, ?string $publisher = null): array
     {
         $docs = $this->get('/search.json', [
             ...$query,
@@ -655,10 +657,34 @@ class OpenLibraryProvider implements MetadataProvider
                 editionCount: BookCandidate::positiveInt($doc['edition_count'] ?? null),
                 brazilianIsbns: $this->brazilianIsbns(is_array($doc['isbn'] ?? null) ? $doc['isbn'] : []),
                 popularity: (int) ($doc['want_to_read_count'] ?? 0) + 5 * (int) ($doc['ratings_count'] ?? 0),
+                publisher: $publisher === null ? null : self::publisherNamed($doc['publisher'] ?? null, $publisher),
             );
         }
 
         return $candidates;
+    }
+
+    /**
+     * The publisher, as Open Library types it, that matches the wanted one. Matches ignore case, accents and
+     * punctuation, and containment covers suffixes such as "Editora 34 Ltda." or "Penguin-Companhia".
+     *
+     * @param  mixed  $publishers  the publishers of all the work's editions
+     */
+    private static function publisherNamed(mixed $publishers, string $wanted): ?string
+    {
+        $wantedName = BookIdentity::normalize($wanted);
+
+        if ($wantedName === '' || ! is_array($publishers)) {
+            return null;
+        }
+
+        foreach ($publishers as $name) {
+            if (is_string($name) && str_contains(BookIdentity::normalize($name), $wantedName)) {
+                return BookCandidate::nonEmptyString($name);
+            }
+        }
+
+        return null;
     }
 
     private function client(): PendingRequest

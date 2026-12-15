@@ -22,6 +22,14 @@ final readonly class ToolArguments
         return $trimmed === '' ? null : mb_substr($trimmed, 0, $maxLength);
     }
 
+    /** A value sent for the key that is not text, so the tool can refuse it instead of dropping a filter. */
+    public function isNotText(string $key): bool
+    {
+        $value = $this->values[$key] ?? null;
+
+        return $value !== null && ! is_string($value);
+    }
+
     /** Small models send numbers as strings, so digits are accepted in both shapes. */
     public function integer(string $key, int $min, int $max): ?int
     {
