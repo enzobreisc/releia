@@ -1,6 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { ConfirmPanel } from '@/components/add-book/confirm-panel';
+import { RecentlyAdded } from '@/components/add-book/recently-added';
+import type { RecentBook } from '@/components/add-book/recently-added';
 import { SearchForm } from '@/components/add-book/search-form';
 import { SearchResults } from '@/components/add-book/search-results';
 import { candidateKey, emptyForm } from '@/components/add-book/book-form';
@@ -24,6 +26,7 @@ type AddBookProps = {
     results: Candidate[];
     editions: Editions | null;
     preview: Candidate | null;
+    recent: RecentBook[];
     statuses: Option[];
     genres: string[];
 };
@@ -34,6 +37,7 @@ export default function AddBook({
     results,
     editions,
     preview,
+    recent,
     statuses,
     genres,
 }: AddBookProps) {
@@ -86,20 +90,15 @@ export default function AddBook({
                 parentLabel={t('Biblioteca')}
                 parentHref={libraryIndex.url()}
             />
-            <PageHeader
-                title={t('Adicionar livro')}
-                actions={
-                    <Button variant="text" onClick={manual}>
-                        {t('Não achou? Cadastrar à mão')}
-                    </Button>
-                }
-            />
+            <PageHeader title={t('Adicionar livro')} />
 
             <SearchForm
                 search={search}
                 firstChoice={firstChoice}
                 onChoose={chooseResult}
             />
+
+            {query === '' && <RecentlyAdded books={recent} />}
 
             <div className="flex flex-wrap items-start gap-7">
                 <SearchResults
@@ -126,6 +125,10 @@ export default function AddBook({
                     />
                 )}
             </div>
+
+            <Button variant="text" className="self-start" onClick={manual}>
+                {t('Não achou? Cadastrar à mão')}
+            </Button>
         </>
     );
 }

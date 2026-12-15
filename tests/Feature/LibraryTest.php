@@ -329,3 +329,18 @@ test('o detalhe do livro manda os autores um a um, sem juntar por vírgula', fun
         ->where('book.author_links.0.name', 'Silva, João')
         ->where('book.author_links.1.name', 'Ana Souza'));
 });
+
+test('adicionar livro lista os últimos livros adicionados só quando não há busca', function () {
+    $older = Book::factory()->create(['title' => 'Antigo']);
+    $newest = Book::factory()->create(['title' => 'Recente']);
+
+    $this->get(route('books.create'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('recent.0.id', $newest->id)
+            ->where('recent.1.id', $older->id));
+
+    Http::fake(['*' => Http::response([], 200)]);
+
+    $this->get(route('books.create', ['q' => 'qualquer']))
+        ->assertInertia(fn (Assert $page) => $page->where('recent', []));
+});

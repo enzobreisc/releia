@@ -6,17 +6,32 @@ use App\Enums\BookSource;
 use App\Enums\ReadingStatus;
 use App\Models\Book;
 use App\Models\Reading;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class LibraryService
 {
+    private const RECENTLY_ADDED_LIMIT = 6;
+
     public function __construct(
         private readonly CoverStore $covers,
         private readonly SpineStore $spines,
         private readonly ReadingService $readings,
     ) {}
+
+    /**
+     * @return Collection<int, Book>
+     */
+    public function recentlyAdded(): Collection
+    {
+        return Book::query()
+            ->with(['authors', 'currentReading'])
+            ->latest('id')
+            ->limit(self::RECENTLY_ADDED_LIMIT)
+            ->get();
+    }
 
     /**
      * @param  array{title: string, subtitle?: string|null, authors?: list<string>, isbn_13?: string|null, isbn_10?: string|null, publisher?: string|null, published_year?: int|null, pages?: int|null, genre?: string|null, series?: string|null, series_position?: int|null, description?: string|null, cover_url?: string|null, source?: string|null, status: string, finished_on?: string|null, undated?: bool}  $data
