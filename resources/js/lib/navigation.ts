@@ -1,4 +1,5 @@
 import {
+    AssistantIcon,
     AuthorsIcon,
     ClockIcon,
     HomeIcon,
@@ -15,6 +16,7 @@ import {
 } from '@/components/icons';
 import { home, quickLog } from '@/routes';
 import { create as addBook } from '@/routes/books';
+import { index as assistantIndex } from '@/routes/assistant';
 import { index as authorsIndex } from '@/routes/authors';
 import { index as libraryIndex } from '@/routes/library';
 import { index as queueIndex } from '@/routes/queue';
@@ -33,6 +35,11 @@ const libraryItem: NavItem = {
     href: libraryIndex.url(),
     icon: LibraryIcon,
     count: 'books',
+};
+const assistantItem: NavItem = {
+    title: 'Assistente',
+    href: assistantIndex.url(),
+    icon: AssistantIcon,
 };
 const statsItem: NavItem = {
     title: 'Estatísticas',
@@ -90,7 +97,7 @@ const quickLogItem: NavItem = {
 };
 
 export const navGroups: NavGroup[] = [
-    { items: [homeItem] },
+    { items: [homeItem, assistantItem] },
     {
         title: 'Acervo',
         items: [libraryItem, authorsItem, timelineItem],
@@ -120,6 +127,7 @@ export const tabBarItems: NavItem[] = [
 
 /** What the phone's "Mais" sheet lists, beyond the tab bar. */
 export const moreMenuItems: NavItem[] = [
+    assistantItem,
     suggestionsItem,
     shoppingItem,
     authorsItem,

@@ -1,3 +1,4 @@
+export type * from './assistant';
 export type * from './authors';
 export type * from './home';
 export type * from './library';

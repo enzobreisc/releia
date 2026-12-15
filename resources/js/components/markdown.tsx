@@ -1,16 +1,56 @@
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import { cn } from '@/lib/utils';
 
+type SyntaxNode = { type: string; value?: string; children?: SyntaxNode[] };
+
+function readVisibleText(node: SyntaxNode | undefined): string {
+    if (node === undefined) {
+        return '';
+    }
+
+    if (node.type === 'text') {
+        return node.value ?? '';
+    }
+
+    return (node.children ?? []).map(readVisibleText).join('');
+}
+
+function describeLink(text: string, href: string | undefined): string {
+    if (!href || href === text) {
+        return text;
+    }
+
+    return `${text} (${href})`;
+}
+
 /**
- * Markdown for notes. Raw HTML in the text is not rendered (react-markdown's default),
- * so typed content never becomes markup on screen.
+ * Images are never fetched: the webview has no CSP, so an image URL would let
+ * the text leak data on render. Links are plain text because a native window
+ * cannot open tabs; opening them needs a route that calls the Shell.
+ */
+const untrustedComponents: Components = {
+    img: ({ alt }) => <span>{alt}</span>,
+    a: ({ href, node }) => describeLink(readVisibleText(node), href),
+};
+
+/**
+ * The URL is shown as written, so a `javascript:` link appears as text instead
+ * of being blanked by react-markdown's default sanitizer.
+ */
+const keepUrlAsWritten = (url: string): string => url;
+
+/**
+ * Raw HTML in the text is not rendered (react-markdown's default). `untrusted`
+ * is for text the model wrote, which may repeat instructions or text it read.
  */
 export function Markdown({
     source,
     className,
+    untrusted = false,
 }: {
     source: string;
     className?: string;
+    untrusted?: boolean;
 }) {
     return (
         <div
@@ -19,7 +59,12 @@ export function Markdown({
                 className,
             )}
         >
-            <ReactMarkdown>{source}</ReactMarkdown>
+            <ReactMarkdown
+                components={untrusted ? untrustedComponents : undefined}
+                urlTransform={untrusted ? keepUrlAsWritten : undefined}
+            >
+                {source}
+            </ReactMarkdown>
         </div>
     );
 }

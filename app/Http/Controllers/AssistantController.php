@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Presenters\ChatPresenter;
+use App\Http\Requests\StoreAssistantMessageRequest;
+use App\Jobs\RunAssistantTurn;
+use App\Models\ChatConversation;
+use App\Models\ChatProposal;
+use App\Services\Ai\Chat\AssistantTurnTracker;
+use App\Services\Ai\Chat\ChatModel;
+use App\Services\ChatConversationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AssistantController extends Controller
+{
+    public function __construct(
+        private readonly ChatConversationService $conversations,
+        private readonly AssistantTurnTracker $tracker,
+        private readonly ChatModel $model,
+    ) {}
+
+    public function index(): Response
+    {
+        return Inertia::render('assistant', [
+            'conversations' => $this->recentCards(),
+            'modelAvailability' => Inertia::defer(fn () => $this->model->availability()->value),
+            'model' => config('services.ollama.chat_model'),
+        ]);
+    }
+
+    public function show(ChatConversation $conversation): Response
+    {
+        return Inertia::render('assistant-conversation', [
+            'conversation' => ['id' => $conversation->id, 'title' => $conversation->title],
+            'messages' => ChatPresenter::messages($conversation->entries, $conversation->proposals),
+            'conversations' => $this->recentCards(),
+            'turn' => ChatPresenter::turn($this->tracker->state($conversation)),
+            'modelAvailability' => Inertia::defer(fn () => $this->model->availability()->value),
+            'model' => config('services.ollama.chat_model'),
+        ]);
+    }
+
+    public function store(StoreAssistantMessageRequest $request): RedirectResponse
+    {
+        $conversation = $this->conversations->start($request->text());
+
+        $this->startTurn($conversation, $request->text());
+
+        return to_route('assistant.show', $conversation);
+    }
+
+    public function send(StoreAssistantMessageRequest $request, ChatConversation $conversation): RedirectResponse
+    {
+        if ($this->tracker->isRunning($conversation)) {
+            throw ValidationException::withMessages(['text' => __('Aguarde a resposta anterior.')]);
+        }
+
+        $this->startTurn($conversation, $request->text());
+
+        return to_route('assistant.show', $conversation);
+    }
+
+    public function turn(ChatConversation $conversation): JsonResponse
+    {
+        return response()->json(ChatPresenter::turn($this->tracker->state($conversation)));
+    }
+
+    public function destroy(ChatConversation $conversation): RedirectResponse
+    {
+        $this->conversations->delete($conversation);
+        $this->tracker->clear($conversation);
+
+        return to_route('assistant.index');
+    }
+
+    private function startTurn(ChatConversation $conversation, string $text): void
+    {
+        $this->tracker->start($conversation, $text);
+
+        RunAssistantTurn::dispatch($conversation->id, $text, ChatProposal::latestId());
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function recentCards(): array
+    {
+        return $this->conversations->recent()
+            ->map(ChatPresenter::conversationCard(...))
+            ->values()
+            ->all();
+    }
+}

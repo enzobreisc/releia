@@ -310,6 +310,22 @@ export function ChevronRightIcon(props: IconProps) {
     );
 }
 
+export function AssistantIcon(props: IconProps) {
+    return (
+        <LineIcon {...props}>
+            <path d="M3 3.5h10v7H8l-3 2.5v-2.5H3z" />
+        </LineIcon>
+    );
+}
+
+export function CheckIcon(props: IconProps) {
+    return (
+        <LineIcon {...props}>
+            <path d="m3.5 8.5 3 3 6-7" />
+        </LineIcon>
+    );
+}
+
 export function CloseIcon(props: IconProps) {
     return (
         <LineIcon {...props}>

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AmazonCoverController;
+use App\Http\Controllers\AssistantController;
+use App\Http\Controllers\AssistantProposalController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\AuthorPhotoController;
 use App\Http\Controllers\BookController;
@@ -26,7 +28,6 @@ use App\Http\Controllers\ShoppingCoverController;
 use App\Http\Controllers\SpinePhotoConversionController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\SuggestionController;
-use App\Http\Controllers\SuggestionRequestController;
 use App\Http\Controllers\TimelineController;
 use App\Http\Controllers\UndoController;
 use App\Http\Controllers\WrappedController;
@@ -139,12 +140,20 @@ Route::put('/shopping/preference', [ShoppingController::class, 'preference'])->n
 
 // Suggestions
 Route::get('/suggestions', [SuggestionController::class, 'index'])->name('suggestions.index');
-Route::post('/suggestions/requests/interpret', [SuggestionRequestController::class, 'interpret'])->name('suggestions.requests.interpret');
-Route::post('/suggestions/requests', [SuggestionRequestController::class, 'store'])->name('suggestions.requests.store');
 Route::get('/suggestions/{recommendation}/editions', [SuggestionController::class, 'editions'])->whereNumber('recommendation')->name('suggestions.editions');
 Route::patch('/suggestions/{recommendation}/accept', [SuggestionController::class, 'accept'])->whereNumber('recommendation')->name('suggestions.accept');
 Route::patch('/suggestions/{recommendation}/already-read', [SuggestionController::class, 'alreadyRead'])->whereNumber('recommendation')->name('suggestions.already-read');
 Route::patch('/suggestions/{recommendation}/dismiss', [SuggestionController::class, 'dismiss'])->whereNumber('recommendation')->name('suggestions.dismiss');
+
+// Assistant
+Route::get('/assistant', [AssistantController::class, 'index'])->name('assistant.index');
+Route::post('/assistant', [AssistantController::class, 'store'])->name('assistant.store');
+Route::get('/assistant/{conversation}', [AssistantController::class, 'show'])->whereNumber('conversation')->name('assistant.show');
+Route::post('/assistant/{conversation}/messages', [AssistantController::class, 'send'])->whereNumber('conversation')->name('assistant.messages.store');
+Route::get('/assistant/{conversation}/turn', [AssistantController::class, 'turn'])->whereNumber('conversation')->name('assistant.turn');
+Route::delete('/assistant/{conversation}', [AssistantController::class, 'destroy'])->whereNumber('conversation')->name('assistant.destroy');
+Route::post('/assistant/proposals/confirm', [AssistantProposalController::class, 'confirm'])->name('assistant.proposals.confirm');
+Route::post('/assistant/proposals/discard', [AssistantProposalController::class, 'discard'])->name('assistant.proposals.discard');
 
 // Goal
 Route::put('/goal', [GoalController::class, 'update'])->name('goal.update');

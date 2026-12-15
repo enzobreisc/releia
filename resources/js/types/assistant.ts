@@ -1,0 +1,61 @@
+import type { SuggestionAvailability } from './suggestions';
+
+export type ProposalKind =
+    | 'add_to_queue'
+    | 'add_to_shopping'
+    | 'mark_want_to_read'
+    | 'save_suggestion';
+
+export type ProposalStatus = 'pending' | 'confirmed' | 'discarded';
+
+export type AssistantProposal = {
+    id: number;
+    kind: ProposalKind;
+    status: ProposalStatus;
+    label: string;
+    title: string;
+    author: string | null;
+    detail: string | null;
+};
+
+export type ProposalActions = {
+    isBusy: boolean;
+    onConfirm: (ids: number[]) => void;
+    onDiscard: (ids: number[]) => void;
+};
+
+export type ChatMessage =
+    | {
+          role: 'user';
+          text: string;
+          tools: string[];
+      }
+    | {
+          role: 'assistant';
+          text: string;
+          tools: string[];
+          proposals: AssistantProposal[];
+      };
+
+export type TurnStatus = 'idle' | 'running' | 'done';
+
+export type TurnOutcome =
+    | 'answered'
+    | 'no_answer'
+    | 'timed_out'
+    | 'model_unavailable'
+    | 'error';
+
+export type AssistantTurn = {
+    status: TurnStatus;
+    text: string | null;
+    steps: string[];
+    outcome: TurnOutcome | null;
+    availability: SuggestionAvailability | null;
+};
+
+export type ConversationCard = {
+    id: number;
+    title: string;
+    updated_at: string;
+};

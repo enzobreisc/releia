@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import type { Option } from '@/types';
 
-const controlClass =
+export const controlClass =
     'w-full border-0 bg-surface px-3.5 text-body font-medium text-text inset-ring inset-ring-strong placeholder:text-faint focus:inset-ring-accent focus:ring-3 focus:ring-accent/20 focus:outline-none disabled:opacity-40';
 
 export function Field({
