@@ -19,7 +19,7 @@ export function ConversationsSheetButton({
             <Button
                 variant="secondary"
                 size="sm"
-                className="md:hidden"
+                className="xl:hidden"
                 aria-haspopup="dialog"
                 aria-expanded={isOpen}
                 onClick={() => setOpen(true)}

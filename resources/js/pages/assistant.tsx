@@ -3,6 +3,7 @@ import { AssistantFrame } from '@/components/assistant/assistant-frame';
 import { Composer } from '@/components/assistant/composer';
 import { ConversationsSheetButton } from '@/components/assistant/conversations-sheet-button';
 import { ModelNotice } from '@/components/assistant/model-notice';
+import { StarterQuestions } from '@/components/assistant/starter-questions';
 import { LogoMark } from '@/components/icons';
 import {
     ASSISTANT_MESSAGE_MAX_LENGTH,
@@ -65,6 +66,13 @@ export default function Assistant({
                         serverError={composer.serverError}
                         onTextChange={composer.changeText}
                         onSubmit={composer.submit}
+                    />
+                    <StarterQuestions
+                        isDisabled={isDisabled}
+                        onChoose={(question) => {
+                            composer.changeText(question);
+                            composer.fieldRef.current?.focus();
+                        }}
                     />
                 </div>
             </section>
