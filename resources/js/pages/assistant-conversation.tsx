@@ -59,38 +59,45 @@ export default function AssistantConversation({
         <AssistantFrame
             conversations={conversations}
             activeConversationId={conversation.id}
-            actions={
-                <div className="flex items-center gap-2">
-                    <ConversationsSheetButton
-                        conversations={conversations}
-                        activeConversationId={conversation.id}
-                    />
-                    <DeleteConversation conversationId={conversation.id} />
-                </div>
-            }
         >
-            <Thread messages={messages} turn={liveTurn}>
-                <ConversationNoticeBox
-                    notice={notice}
-                    model={model}
-                    isChecking={availability.isChecking}
-                    isDisabled={isDisabled}
-                    onCheckAgain={availability.checkAgain}
-                    onRetry={() => composer.send(liveTurn.text ?? '')}
-                />
-            </Thread>
-            <Composer
-                text={composer.text}
-                fieldRef={composer.fieldRef}
-                isDisabled={isDisabled}
-                remaining={composer.remaining}
-                isCounterVisible={composer.isCounterVisible}
-                maxLength={ASSISTANT_MESSAGE_MAX_LENGTH}
-                serverError={composer.serverError}
-                onTextChange={composer.changeText}
-                onSubmit={composer.submit}
-            />
-            <div ref={latestRef} className="max-md:scroll-mb-42" />
+            <div className="flex flex-1 flex-col max-md:-mb-42 md:-mb-26">
+                <div className="flex flex-1 flex-col gap-7">
+                    <div className="flex justify-end gap-2">
+                        <ConversationsSheetButton
+                            conversations={conversations}
+                            activeConversationId={conversation.id}
+                        />
+                        <DeleteConversation conversationId={conversation.id} />
+                    </div>
+                    <Thread messages={messages} turn={liveTurn}>
+                        <ConversationNoticeBox
+                            notice={notice}
+                            model={model}
+                            isChecking={availability.isChecking}
+                            isDisabled={isDisabled}
+                            onCheckAgain={availability.checkAgain}
+                            onRetry={() => composer.send(liveTurn.text ?? '')}
+                        />
+                    </Thread>
+                    <div
+                        ref={latestRef}
+                        className="scroll-mb-40 max-md:scroll-mb-56"
+                    />
+                </div>
+                <div className="sticky bottom-0 bg-bg pt-4 pb-6 max-md:bottom-[calc(4.25rem+max(0.75rem,env(safe-area-inset-bottom)))]">
+                    <Composer
+                        text={composer.text}
+                        fieldRef={composer.fieldRef}
+                        isDisabled={isDisabled}
+                        remaining={composer.remaining}
+                        isCounterVisible={composer.isCounterVisible}
+                        maxLength={ASSISTANT_MESSAGE_MAX_LENGTH}
+                        serverError={composer.serverError}
+                        onTextChange={composer.changeText}
+                        onSubmit={composer.submit}
+                    />
+                </div>
+            </div>
         </AssistantFrame>
     );
 }

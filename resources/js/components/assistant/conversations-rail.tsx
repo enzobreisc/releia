@@ -18,9 +18,9 @@ export function ConversationsRail({
     return (
         <aside
             aria-label={t('Conversas')}
-            className="sticky top-0 hidden w-60 shrink-0 flex-col gap-4 md:flex"
+            className="sticky top-0 hidden w-56 shrink-0 flex-col gap-2 md:flex"
         >
-            <div className="flex items-center justify-between gap-2 pl-3">
+            <div className="flex items-center justify-between gap-2 pl-2.5">
                 <span className="section-label">{t('Conversas')}</span>
                 <Link
                     href={assistantIndex.url()}

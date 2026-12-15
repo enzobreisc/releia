@@ -36,12 +36,11 @@ export default function Assistant({
     useFocusWhenEnabled(composer.fieldRef, isDisabled);
 
     return (
-        <AssistantFrame
-            conversations={conversations}
-            hasHeader={false}
-            actions={<ConversationsSheetButton conversations={conversations} />}
-        >
+        <AssistantFrame conversations={conversations}>
             <Head title={t('Assistente')} />
+            <div className="flex justify-end">
+                <ConversationsSheetButton conversations={conversations} />
+            </div>
             <section className="flex flex-1 flex-col items-center justify-center gap-6">
                 <LogoMark size={LOGO_SIZE} />
                 <h1 className="text-center font-display text-display font-bold max-md:text-heading">

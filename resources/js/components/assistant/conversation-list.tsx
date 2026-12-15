@@ -17,14 +17,14 @@ export function ConversationList({
 
     if (conversations.length === 0) {
         return (
-            <p className="px-3 text-caption text-muted">
+            <p className="px-2.5 text-caption text-muted">
                 {t('Nenhuma conversa ainda.')}
             </p>
         );
     }
 
     return (
-        <ul className="flex flex-col gap-0.5">
+        <ul className="flex flex-col gap-px">
             {conversations.map((conversation) => {
                 const isActive = conversation.id === activeConversationId;
 
@@ -35,13 +35,13 @@ export function ConversationList({
                             onClick={onNavigate}
                             aria-current={isActive ? 'page' : undefined}
                             className={cn(
-                                'flex flex-col gap-0.5 rounded-sm px-3 py-2.5',
+                                'flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5',
                                 isActive ? 'bg-active' : 'hover:bg-active/60',
                             )}
                         >
                             <span
                                 className={cn(
-                                    'text-body leading-snug',
+                                    'min-w-0 truncate text-caption',
                                     isActive
                                         ? 'font-bold text-white'
                                         : 'font-semibold text-nav',
@@ -49,7 +49,7 @@ export function ConversationList({
                             >
                                 {conversation.title}
                             </span>
-                            <span className="font-mono text-label text-faint">
+                            <span className="shrink-0 font-mono text-label text-faint">
                                 {conversation.updated_at}
                             </span>
                         </Link>
