@@ -149,9 +149,6 @@ export default function Library({
                                 onScanSpines={spineScan.startQueue}
                             />
                         )}
-                        <Link href={addBook.url()} className={buttonClass()}>
-                            <PlusIcon /> {t('Adicionar livro')}
-                        </Link>
                     </div>
                 }
             />

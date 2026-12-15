@@ -8,17 +8,26 @@ import { cn } from '@/lib/utils';
 import { show } from '@/routes/books';
 import type { LibraryBook } from '@/types';
 
-type Translation = Pick<ReturnType<typeof useTranslation>, 't' | 'number'>;
+type Translation = Pick<
+    ReturnType<typeof useTranslation>,
+    't' | 'number' | 'ordinal'
+>;
 
 /** The text after the status: progress, page, planned length or rating, when known. */
 function statusDetail(
     book: LibraryBook,
-    { t, number }: Translation,
+    { t, number, ordinal }: Translation,
 ): string | null {
     switch (book.status) {
         case 'reading':
             return book.percent === null ? null : `${number(book.percent)}%`;
         case 'want_to_read':
+            if (book.queue_position !== null) {
+                return t(':position na fila', {
+                    position: ordinal(book.queue_position),
+                });
+            }
+
             return book.pages === null
                 ? null
                 : t(':pages pág.', { pages: number(book.pages) });
@@ -43,7 +52,7 @@ export function LibraryCard({
     onLogReading: (bookId: number) => void;
 }) {
     const translation = useTranslation();
-    const { t, ordinal, number } = translation;
+    const { t, number } = translation;
     const status = isStatus(book.status) ? book.status : null;
     const detail = statusDetail(book, translation);
     const isReading = status === 'reading';
@@ -61,11 +70,6 @@ export function LibraryCard({
                 {rereadCount > 1 && (
                     <Chip className="absolute top-2 left-2 bg-bg/85 font-mono text-text">
                         ↻ {number(rereadCount)}
-                    </Chip>
-                )}
-                {book.queue_position !== null && (
-                    <Chip className="absolute top-2 right-2 bg-bg font-mono text-link">
-                        {ordinal(book.queue_position)}
                     </Chip>
                 )}
                 <div className="absolute inset-x-2.5 bottom-2.5 z-10 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
