@@ -2,14 +2,11 @@
 
 namespace App\Services\Ai\Chat\Tools;
 
-use App\Models\Author;
-use App\Models\Book;
 use App\Services\Ai\Chat\ToolDefinition;
 use App\Services\BookLookup\BookCandidate;
 use App\Services\BookLookup\OpenLibraryAvailability;
 use App\Services\BookLookup\OpenLibraryProvider;
 use App\Services\Recommendation\AuthorNameMatch;
-use App\Support\BookIdentity;
 
 final class FindBooksTool implements ChatTool
 {
@@ -36,6 +33,7 @@ final class FindBooksTool implements ChatTool
     public function __construct(
         private readonly OpenLibraryProvider $openLibrary,
         private readonly OpenLibraryAvailability $availability,
+        private readonly OwnedBooks $owned = new OwnedBooks,
     ) {}
 
     public function definition(): ToolDefinition
@@ -72,7 +70,7 @@ final class FindBooksTool implements ChatTool
 
         $works = $this->openLibrary->searchWorks($author, $query, $publisher);
         $unavailable = $this->availability->hasJustFailed();
-        $owned = $this->ownedKeys();
+        $ownedKeys = $this->owned->keys();
         $maxPages = $arguments->integer('max_pages', 1, PHP_INT_MAX);
         $limit = min(self::MAX_LIMIT, $arguments->integer('limit', 1, PHP_INT_MAX) ?? self::DEFAULT_LIMIT);
 
@@ -82,7 +80,7 @@ final class FindBooksTool implements ChatTool
                 && $this->isBy($work, $author)
                 && $this->isFromPublisher($work, $publisher)
                 && $this->isShortEnough($work, $maxPages)
-                && ! $this->isOwned($work, $owned),
+                && ! $this->owned->holds($work, $ownedKeys),
         ));
         $shown = array_slice($books, 0, $limit);
 
@@ -111,22 +109,6 @@ final class FindBooksTool implements ChatTool
         return $maxPages === null || ($work->pages !== null && $work->pages <= $maxPages);
     }
 
-    /**
-     * Every edition of a work counts, since a library book may match a different ISBN of the same work.
-     *
-     * @param  array<string, true>  $owned
-     */
-    private function isOwned(BookCandidate $work, array $owned): bool
-    {
-        $keys = [];
-
-        foreach ([$work->isbn13, ...$work->brazilianIsbns] as $isbn) {
-            $keys = [...$keys, ...BookIdentity::keys($work->title, $work->authors, $isbn)];
-        }
-
-        return array_intersect_key(array_flip($keys), $owned) !== [];
-    }
-
     /** @return array{say?: string} */
     private function sayFor(?string $publisher, int $total, int $shown, bool $unavailable): array
     {
@@ -142,26 +124,6 @@ final class FindBooksTool implements ChatTool
             $isTruncated => sprintf(self::PUBLISHER_SAY, $total, $publisher).' '.sprintf(self::SHOWN_SAY, $shown),
             default => sprintf(self::PUBLISHER_SAY, $total, $publisher),
         }];
-    }
-
-    /** @return array<string, true> */
-    private function ownedKeys(): array
-    {
-        $owned = [];
-
-        foreach (Book::query()->with('authors:id,name')->get(['books.id', 'title', 'isbn_13', 'isbn_10']) as $book) {
-            foreach (BookIdentity::keys($book->title, $this->authorNames($book), $book->isbn_13, $book->isbn_10) as $key) {
-                $owned[$key] = true;
-            }
-        }
-
-        return $owned;
-    }
-
-    /** @return list<string> */
-    private function authorNames(Book $book): array
-    {
-        return array_values($book->authors->map(fn (Author $author): string => $author->name)->all());
     }
 
     /** @return array<string, mixed> */
