@@ -31,8 +31,12 @@ export function Thread({
                     />
                 ),
             )}
-            {pendingQuestion !== null && (
-                <RunningTurn question={pendingQuestion} steps={turn.steps} />
+            {turn.status === 'running' && (
+                <RunningTurn
+                    question={pendingQuestion}
+                    steps={turn.steps}
+                    partial={turn.partial}
+                />
             )}
             {children}
         </div>

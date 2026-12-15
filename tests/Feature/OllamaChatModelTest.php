@@ -35,7 +35,7 @@ function unavailableAvailabilityOf(callable $reply): ?ChatModelAvailability
     return null;
 }
 
-test('the request is a single non-streaming chat without thinking and with the options', function () {
+test('the request is a single streaming chat without thinking and with the options', function () {
     Http::fake(['*/api/chat' => Http::response(ollamaReply('Olá'))]);
 
     chatModel()->reply([ChatMessage::user('Oi')]);
@@ -43,7 +43,7 @@ test('the request is a single non-streaming chat without thinking and with the o
     Http::assertSentCount(1);
     Http::assertSent(function (Request $request) {
         return str_ends_with($request->url(), '/api/chat')
-            && $request['stream'] === false
+            && $request['stream'] === true
             && $request['think'] === false
             && $request['keep_alive'] === '10m'
             && $request['options'] === ['temperature' => 0, 'num_ctx' => 16384, 'num_predict' => 1024];
@@ -257,4 +257,48 @@ test('availability is ready when the probe connects but times out', function () 
     Http::fake(['*/api/show' => Http::failedConnection('cURL error 28: Operation timed out after 2000 milliseconds')]);
 
     expect(chatModel()->availability())->toBe(ChatModelAvailability::Ready);
+});
+
+/** @param list<array<string, mixed>> $chunks */
+function ollamaStream(array $chunks): string
+{
+    return implode('', array_map(fn (array $chunk): string => json_encode($chunk)."\n", $chunks));
+}
+
+test('a streamed reply is assembled from its pieces and reports the text written so far', function () {
+    Http::fake(['*/api/chat' => Http::response(ollamaStream([
+        ['message' => ['role' => 'assistant', 'content' => 'Duna tem']],
+        ['message' => ['role' => 'assistant', 'content' => ' 688 páginas.']],
+        ['message' => ['role' => 'assistant', 'content' => ''], 'done' => true],
+    ]))]);
+    $texts = [];
+
+    $reply = chatModel()->reply([ChatMessage::user('Oi')], [], function (string $text) use (&$texts) {
+        $texts[] = $text;
+    });
+
+    expect($reply->content)->toBe('Duna tem 688 páginas.')
+        ->and($texts)->toBe(['Duna tem', 'Duna tem 688 páginas.']);
+});
+
+test('tool calls spread over the stream are all collected', function () {
+    Http::fake(['*/api/chat' => Http::response(ollamaStream([
+        ['message' => ['role' => 'assistant', 'content' => '', 'tool_calls' => [['function' => ['name' => 'get_queue', 'arguments' => []]]]]],
+        ['message' => ['role' => 'assistant', 'content' => '', 'tool_calls' => [['function' => ['name' => 'reading_stats', 'arguments' => []]]]]],
+    ]))]);
+
+    $reply = chatModel()->reply([ChatMessage::user('Oi')]);
+
+    expect(array_column($reply->toolCalls, 'name'))->toBe(['get_queue', 'reading_stats']);
+});
+
+test('an error sent in the middle of the stream is retried and then reported as a failed request', function () {
+    Http::fake(['*/api/chat' => Http::response(ollamaStream([
+        ['message' => ['role' => 'assistant', 'content' => 'Vou']],
+        ['error' => 'model runner stopped'],
+    ]))]);
+
+    expect(fn () => chatModel()->reply([ChatMessage::user('Oi')]))
+        ->toThrow(ChatModelRequestFailed::class, 'model runner stopped');
+    Http::assertSentCount(2);
 });

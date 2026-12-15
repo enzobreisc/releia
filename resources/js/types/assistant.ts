@@ -65,6 +65,7 @@ export type AssistantTurn = {
     status: TurnStatus;
     text: string | null;
     steps: string[];
+    partial: string;
     outcome: TurnOutcome | null;
     availability: SuggestionAvailability | null;
 };

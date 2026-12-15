@@ -31,10 +31,10 @@ final class ChatAgent
                     return $this->resultOf(AgentOutcome::TimedOut, $produced);
                 }
 
-                $reply = $this->model->reply($this->conversationFor($history, $produced), $definitions);
+                $reply = $this->model->reply($this->conversationFor($history, $produced), $definitions, $progress->textStreamed(...));
 
                 if (! $reply->hasToolCalls()) {
-                    return $this->answer($this->composeFinalAnswer($history, $reply, $produced), $produced);
+                    return $this->answer($this->composeFinalAnswer($history, $reply, $produced, $progress), $produced);
                 }
 
                 if ($this->repeatsEarlierCalls($reply->toolCalls, $produced)) {
@@ -72,13 +72,13 @@ final class ChatAgent
      * @param  list<ChatMessage>  $history
      * @param  list<ChatMessage>  $produced
      */
-    private function composeFinalAnswer(array $history, ChatReply $draft, array $produced): ChatReply
+    private function composeFinalAnswer(array $history, ChatReply $draft, array $produced, AgentProgress $progress): ChatReply
     {
         if ($produced === [] || ! $this->isTwoPassEnabled()) {
             return $draft;
         }
 
-        $final = $this->model->reply($this->conversationFor($history, $produced), []);
+        $final = $this->model->reply($this->conversationFor($history, $produced), [], $progress->textStreamed(...));
 
         return trim($final->content) === '' ? $draft : $final;
     }

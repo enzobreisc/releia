@@ -51,7 +51,7 @@ export default function AssistantConversation({
         liveTurn.steps.length,
         liveTurn.outcome,
     ].join('|');
-    const latestRef = useScrollToLatest(latestKey);
+    const latestRef = useScrollToLatest(latestKey, liveTurn.partial.length);
 
     useFocusWhenEnabled(composer.fieldRef, isDisabled);
 

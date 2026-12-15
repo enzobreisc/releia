@@ -27,6 +27,7 @@ test('a conversation without a stored turn is idle', function () {
         'status' => 'idle',
         'text' => null,
         'steps' => [],
+        'partial' => '',
         'outcome' => null,
         'availability' => null,
     ])->and($tracker->isRunning($conversation))->toBeFalse();
@@ -113,4 +114,19 @@ test('clearing forgets the turn, and late updates do not bring it back', functio
     $tracker->finish($conversation, AgentOutcome::Answered);
 
     expect($tracker->state($conversation)['status'])->toBe('idle');
+});
+
+test('the text written so far is shown until a tool starts or the turn ends', function () {
+    [$tracker, $conversation] = trackerAndConversation();
+    $tracker->start($conversation, 'Oi');
+
+    $tracker->textStreamed($conversation, 'Vou verificar');
+    expect($tracker->state($conversation)['partial'])->toBe('Vou verificar');
+
+    $tracker->toolStarted($conversation, 'get_queue');
+    expect($tracker->state($conversation)['partial'])->toBe('');
+
+    $tracker->textStreamed($conversation, 'Sua fila');
+    $tracker->finish($conversation, AgentOutcome::Answered);
+    expect($tracker->state($conversation)['partial'])->toBe('');
 });

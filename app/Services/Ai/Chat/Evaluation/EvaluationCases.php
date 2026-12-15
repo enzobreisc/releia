@@ -19,6 +19,7 @@ final class EvaluationCases
             new EvaluationCase('Quantas páginas tem Duna?', ['search_library'], ['688']),
             new EvaluationCase('Quem escreveu Sapiens?', ['search_library'], ['Harari']),
             new EvaluationCase('Quais livros do Machado de Assis eu tenho?', ['search_library'], ['Dom Casmurro', 'Memórias Póstumas']),
+            new EvaluationCase('Quando nasceu o autor de Duna?', ['lookup_author'], ['1920']),
             new EvaluationCase('Qual nota eu dei para Torto Arado?', ['search_library'], ['5']),
             new EvaluationCase('O que tem na minha fila de leitura?', ['get_queue']),
             new EvaluationCase('O que está na minha lista de compras?', ['get_shopping_list']),
