@@ -39,11 +39,11 @@ function accentedChatTool(): ChatTool
     };
 }
 
-test('the registry lists the nine tools, each under a unique name', function () {
+test('the registry lists the eleven tools, each under a unique name', function () {
     $names = array_map(fn (ToolDefinition $definition) => $definition->name, app(ToolRegistry::class)->definitions());
 
-    expect($names)->toHaveCount(9)
-        ->and(array_unique($names))->toHaveCount(9)
+    expect($names)->toHaveCount(11)
+        ->and(array_unique($names))->toHaveCount(11)
         ->and($names)->toEqualCanonicalizing([
             'search_library',
             'get_queue',
@@ -51,6 +51,8 @@ test('the registry lists the nine tools, each under a unique name', function () 
             'reading_stats',
             'search_notes',
             'find_books',
+            'taste_profile',
+            'recommend_books',
             'lookup_price',
             'lookup_author',
             'propose_action',
@@ -58,10 +60,17 @@ test('the registry lists the nine tools, each under a unique name', function () 
 });
 
 test('every search tool tells the model to use filters only when the user asks', function () {
-    $definitions = array_filter(app(ToolRegistry::class)->definitions(), fn (ToolDefinition $definition): bool => $definition->name !== 'propose_action');
+    $definitions = array_filter(app(ToolRegistry::class)->definitions(), fn (ToolDefinition $definition): bool => ! in_array($definition->name, ['propose_action', 'taste_profile', 'recommend_books'], true));
     $descriptions = array_map(fn (ToolDefinition $definition) => $definition->description, $definitions);
 
     expect($descriptions)->each->toContain('Use filtros somente quando o usuário pedir.');
+});
+
+test('the registry resolves taste_profile and recommend_books from the container', function () {
+    $registry = app(ToolRegistry::class);
+
+    expect($registry->execute(new ToolCall('taste_profile')))->not->toContain('Ferramenta desconhecida')
+        ->and($registry->execute(new ToolCall('recommend_books')))->not->toContain('Ferramenta desconhecida');
 });
 
 test('an unknown tool returns an error that names it', function () {

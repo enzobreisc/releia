@@ -110,3 +110,13 @@ test('the system prompt tells the model to say reading statuses in words, never 
         ->toContain('read = lido, reading = lendo, abandoned = abandonado, want_to_read = quero ler.')
         ->toContain('Nunca mostre o valor técnico ao usuário.');
 });
+
+test('the system prompt sends taste questions to taste_profile', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame taste_profile.');
+});
+
+test('the system prompt sends open recommendation requests to recommend_books and keeps the order it receives', function () {
+    expect(ChatSystemPrompt::for(Carbon::parse('2026-12-14'))->content)
+        ->toContain('chame recommend_books e liste os livros na ordem recebida, cada um com sua razão.');
+});

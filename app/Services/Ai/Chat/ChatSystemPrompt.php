@@ -22,6 +22,10 @@ final class ChatSystemPrompt
 
     private const SAVE_SUGGESTION_RULE = '- Para guardar na lista de sugestões um livro novo que você achou com find_books, chame propose_action com kind save_suggestion e o título exato.';
 
+    private const TASTE_RULE = '- Para saber o gosto do usuário, seus autores e gêneros preferidos ou o que ele abandona, chame taste_profile.';
+
+    private const RECOMMEND_RULE = '- Para recomendar livros novos ao usuário sem ele citar autor ou assunto, chame recommend_books e liste os livros na ordem recebida, cada um com sua razão.';
+
     private const PORTUGUESE_RULE = '- Em português, escreva corretamente: trate o usuário por "você", com o verbo na terceira pessoa. Use o passado para livros terminados ou abandonados ("você abandonou", "você leu") e o presente para livros em andamento ("você está lendo"). Nunca diga "você abandona" para um livro abandonado.';
 
     private const SAY_RULE = '- Quando um resultado trouxer o campo say, inclua essa frase na resposta (no idioma da resposta), sem acrescentar nada que afirme que algo foi gravado. Se o resultado também trouxer livros, liste-os antes da frase. O campo note é só uma instrução para você: nunca o repita ao usuário.';
@@ -39,6 +43,8 @@ final class ChatSystemPrompt
         self::PORTUGUESE_RULE,
         self::PROPOSE_ACTION_RULE,
         self::SAVE_SUGGESTION_RULE,
+        self::TASTE_RULE,
+        self::RECOMMEND_RULE,
         self::SAY_RULE,
     ];
 

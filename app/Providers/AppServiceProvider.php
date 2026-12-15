@@ -14,8 +14,10 @@ use App\Services\Ai\Chat\Tools\LookupAuthorTool;
 use App\Services\Ai\Chat\Tools\LookupPriceTool;
 use App\Services\Ai\Chat\Tools\ProposeActionTool;
 use App\Services\Ai\Chat\Tools\ReadingStatsTool;
+use App\Services\Ai\Chat\Tools\RecommendBooksTool;
 use App\Services\Ai\Chat\Tools\SearchLibraryTool;
 use App\Services\Ai\Chat\Tools\SearchNotesTool;
+use App\Services\Ai\Chat\Tools\TasteProfileTool;
 use App\Services\Ai\Chat\Tools\ToolRegistry;
 use App\Services\BookLookup\OpenLibraryAvailability;
 use App\Services\HeicConverter;
@@ -45,6 +47,8 @@ class AppServiceProvider extends ServiceProvider
             app(ReadingStatsTool::class),
             app(SearchNotesTool::class),
             app(FindBooksTool::class),
+            app(TasteProfileTool::class),
+            app(RecommendBooksTool::class),
             app(LookupPriceTool::class),
             app(LookupAuthorTool::class),
             app(ProposeActionTool::class),
