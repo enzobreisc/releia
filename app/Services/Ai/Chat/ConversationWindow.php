@@ -4,12 +4,13 @@ namespace App\Services\Ai\Chat;
 
 final class ConversationWindow
 {
-    /** The 4096-token context is shared with the answer and the tool definitions, so the history gets about 3000 tokens. */
-    private const MAX_CHARACTERS = 9000;
+    private const DEFAULT_MAX_CHARACTERS = 9000;
 
     private const TRUNCATED_LENGTH = 1500;
 
     private const TRUNCATION_MARKER = '… [resultado cortado]';
+
+    public function __construct(private int $maxCharacters = self::DEFAULT_MAX_CHARACTERS) {}
 
     /**
      * @param  list<ChatMessage>  $history
@@ -21,14 +22,14 @@ final class ConversationWindow
         $turnSizes = array_map($this->sizeOf(...), $turns);
         $total = array_sum($turnSizes);
 
-        while (count($turns) > 1 && $total > self::MAX_CHARACTERS) {
+        while (count($turns) > 1 && $total > $this->maxCharacters) {
             $total -= array_shift($turnSizes);
             array_shift($turns);
         }
 
         $messages = $this->flatten($turns);
 
-        return $total > self::MAX_CHARACTERS ? $this->shortenToolResults($messages) : $messages;
+        return $total > $this->maxCharacters ? $this->shortenToolResults($messages) : $messages;
     }
 
     /**
@@ -75,7 +76,7 @@ final class ConversationWindow
         $total = array_sum($sizes);
 
         foreach ($indexes as $index) {
-            if ($total <= self::MAX_CHARACTERS) {
+            if ($total <= $this->maxCharacters) {
                 break;
             }
 

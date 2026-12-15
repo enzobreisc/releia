@@ -43,7 +43,7 @@ test('the request is a single non-streaming chat without thinking and with the o
             && $request['stream'] === false
             && $request['think'] === false
             && $request['keep_alive'] === '10m'
-            && $request['options'] === ['temperature' => 0, 'num_ctx' => 4096, 'num_predict' => 500];
+            && $request['options'] === ['temperature' => 0, 'num_ctx' => 16384, 'num_predict' => 1024];
     });
 });
 
