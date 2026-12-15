@@ -2,7 +2,6 @@ import type { RequestOptions } from '@/hooks/use-suggestion-requests';
 import type {
     Dismissal,
     SuggestionDismissals,
-    SuggestionSection,
 } from '@/hooks/use-suggestion-dismissals';
 import type { Suggestion } from '@/types';
 import { DismissedSuggestion } from './dismissed-suggestion';
@@ -41,24 +40,19 @@ function entriesOf(
 }
 
 export function SuggestionList({
-    section,
     suggestions,
     dismissals,
     isDisabled,
     options,
 }: {
-    section: SuggestionSection;
     suggestions: Suggestion[];
     dismissals: SuggestionDismissals;
     isDisabled: boolean;
     options: RequestOptions;
 }) {
-    const dismissal =
-        dismissals.dismissal?.section === section ? dismissals.dismissal : null;
-
     return (
         <div className="flex flex-col divide-y">
-            {entriesOf(suggestions, dismissal).map(
+            {entriesOf(suggestions, dismissals.dismissal).map(
                 ({ suggestion, index, isDismissed }) =>
                     isDismissed ? (
                         <DismissedSuggestion
@@ -70,14 +64,10 @@ export function SuggestionList({
                         <SuggestionRow
                             key={suggestion.id}
                             suggestion={suggestion}
-                            section={section}
                             disabled={isDisabled}
                             options={options}
                             onDismiss={() =>
-                                dismissals.dismiss(suggestion, {
-                                    section,
-                                    index,
-                                })
+                                dismissals.dismiss(suggestion, index)
                             }
                         />
                     ),

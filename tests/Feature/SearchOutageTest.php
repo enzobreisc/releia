@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Setting;
-use App\Services\Recommendation\SearchScope;
 use App\Services\Recommendation\SourceBooks;
 use App\Services\Recommendation\SuggestionCollector;
 use App\Services\Recommendation\SuggestionSearch;
@@ -73,16 +72,6 @@ test('a search that found Open Library down reads the same page next time', func
     expect(Setting::get('suggestion-round'))->toBe(1);
 });
 
-test('the reader is told that Open Library is unavailable', function () {
-    takeOpenLibraryDown();
-    rateBooksByAuthors(6);
-
-    $this->post(route('suggestions.requests.store'), ['text' => 'mais', 'authors' => ['Autor 1', 'Autor 2', 'Autor 3']])
-        ->assertSessionHas('toast.kind', 'error')
-        ->assertSessionHas('toast.title', 'A Open Library está indisponível')
-        ->assertSessionHasErrors(['search' => 'A Open Library está indisponível']);
-});
-
 test('the command says Open Library is down when nothing was added because of it', function () {
     takeOpenLibraryDown();
     rateBooksByAuthors(6);
@@ -107,7 +96,7 @@ test('no source is searched after the time budget is over', function () {
     Http::fake();
     rateBooksByAuthors(2);
 
-    $found = app(SuggestionCollector::class)->collect(app(SourceBooks::class)->pick(), new SuggestionSearch(SearchScope::general(), [], [], microtime(true) - 1), 1);
+    $found = app(SuggestionCollector::class)->collect(app(SourceBooks::class)->pick(), new SuggestionSearch([], [], microtime(true) - 1), 1);
 
     expect($found)->toBe([]);
     Http::assertNothingSent();

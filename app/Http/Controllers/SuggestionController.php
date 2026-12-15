@@ -7,9 +7,6 @@ use App\Http\Presenters\BookPresenter;
 use App\Http\Presenters\RecommendationPresenter;
 use App\Models\Book;
 use App\Models\Recommendation;
-use App\Services\Ai\RequestInterpreter;
-use App\Services\Recommendation\RememberedRequest;
-use App\Services\Recommendation\RequestedSuggestions;
 use App\Services\RecommendationService;
 use App\Services\UndoService;
 use App\Support\Toast;
@@ -23,47 +20,20 @@ class SuggestionController extends Controller
 {
     public function __construct(
         private readonly RecommendationService $suggestions,
-        private readonly RequestedSuggestions $requests,
-        private readonly RequestInterpreter $interpreter,
     ) {}
 
     public function index(): Response
     {
-        $remembered = $this->requests->remembered();
-
         return Inertia::render('suggestions', [
             'suggestions' => fn () => Recommendation::query()
-                ->with('basedOn')
+                ->with('basedOn.authors')
                 ->where('status', RecommendationStatus::New)
-                ->whereNotIn('id', $remembered instanceof RememberedRequest ? $remembered->ids : [])
                 ->latest('id')
                 ->get()
                 ->map(RecommendationPresenter::card(...))
                 ->values(),
             'hasSources' => fn () => $this->suggestions->hasSources(),
-            'request' => fn () => $this->rememberedRequest($remembered),
-            'interpreter' => ['model' => config('services.ollama.chat_model')],
-            'interpreterAvailability' => Inertia::defer(fn () => $this->interpreter->availability()->value),
         ]);
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    private function rememberedRequest(?RememberedRequest $remembered): ?array
-    {
-        if (! $remembered instanceof RememberedRequest) {
-            return null;
-        }
-
-        return [
-            'text' => $remembered->text,
-            'authors' => $remembered->authors,
-            'excluded_authors' => $remembered->excludedAuthors,
-            'max_pages' => $remembered->maxPages,
-            'found' => count($remembered->ids),
-            'results' => $this->requests->resultsOf($remembered)->map(RecommendationPresenter::card(...))->values(),
-        ];
     }
 
     public function editions(Recommendation $recommendation): JsonResponse

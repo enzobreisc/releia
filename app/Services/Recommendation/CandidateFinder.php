@@ -6,7 +6,6 @@ use App\Services\BookLookup\BookCandidate;
 use App\Services\BookLookup\OpenLibraryAvailability;
 use App\Services\BookLookup\OpenLibraryProvider;
 use App\Support\BookIdentity;
-use App\Support\Isbn;
 
 final class CandidateFinder
 {
@@ -38,7 +37,7 @@ final class CandidateFinder
 
         foreach ($candidates as $candidate) {
             // The author search also returns works by co-authors and namesakes: only valid if the author is on the work.
-            if (! $this->isUsable($candidate) || ! $this->isBy($candidate, $source)) {
+            if (! $candidate->isUsable() || ! $this->isBy($candidate, $source)) {
                 continue;
             }
 
@@ -62,19 +61,6 @@ final class CandidateFinder
                 fn () => $this->openLibrary->searchByAuthor($author, $page),
             ),
         );
-    }
-
-    /**
-     * A Brazilian edition to search in Portuguese, and a title that is not just an author's name.
-     */
-    private function isUsable(BookCandidate $candidate): bool
-    {
-        if ($candidate->isbn13 === null || ! Isbn::isBrazilian($candidate->isbn13)) {
-            return false;
-        }
-
-        return BookIdentity::normalizeTitle($candidate->title) !== ''
-            && ! BookIdentity::isAuthorName($candidate->title, $candidate->authors);
     }
 
     private function isBy(BookCandidate $candidate, Source $source): bool

@@ -490,13 +490,6 @@ test('começar a ler um livro tira ele da fila e reordena o resto', function () 
         ->and(QueueItem::sole()->position)->toBe(1);
 });
 
-function estanteVirtualPage(array $products): string
-{
-    $state = json_encode(['Newsletter' => [], 'SearchPage' => ['parentSkus' => $products]]);
-
-    return "<html><script>window.__INITIAL_STATE__={$state};window.__OTHER__={\"x\":1};</script></html>";
-}
-
 test('buscar preço guarda o menor preço da edição na Estante Virtual', function () {
     Http::fake(['www.estantevirtual.com.br/*' => Http::response(estanteVirtualPage([
         ['code' => 'grp-AAA-0001-000', 'name' => 'Outro livro', 'salePrice' => 500],

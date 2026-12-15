@@ -98,7 +98,7 @@ function workIsbn(int $author, int $page, int $work): string
 /**
  * @return list<string> "author|page" of each Open Library author search of this test, in the order they were sent
  */
-function requestedAuthorPairs(): array
+function authorSearchPairs(): array
 {
     return collect(Http::recorded())
         ->map(function (array $pair): ?string {
@@ -114,9 +114,9 @@ function requestedAuthorPairs(): array
 /**
  * @return list<int> the page of each Open Library author search of this test, in the order they were sent
  */
-function requestedAuthorPages(): array
+function authorSearchPages(): array
 {
-    return array_map(fn (string $pair) => (int) Str::after($pair, '|'), requestedAuthorPairs());
+    return array_map(fn (string $pair) => (int) Str::after($pair, '|'), authorSearchPairs());
 }
 
 function editionRequestsTotal(): int
@@ -554,6 +554,7 @@ test('an unbought shopping item leads to works by its author, with the shopping 
     expect($recommendations)->not->toBeEmpty()
         ->and($recommendations->pluck('reason')->unique()->all())->toBe(['mesmo autor que Dom Casmurro, da sua lista de compras'])
         ->and($recommendations->every(fn (Recommendation $recommendation) => $recommendation->based_on_book_id === null))->toBeTrue()
+        ->and($recommendations->every(fn (Recommendation $recommendation) => $recommendation->origin === null))->toBeTrue()
         ->and(Recommendation::where('title', 'Dom Casmurro')->exists())->toBeFalse();
 });
 
@@ -631,7 +632,7 @@ test('at most eight sources are searched, and a want-to-read author still gets o
 
     expect($searchedAuthors)->toHaveCount(8)
         ->and($searchedAuthors)->toContain('Machado de Assis')
-        ->and(max(array_count_values(requestedAuthorPairs())))->toBe(1);
+        ->and(max(array_count_values(authorSearchPairs())))->toBe(1);
 });
 
 test('a search creates twenty suggestions from eight authors with three works each', function () {
@@ -651,7 +652,7 @@ test('a search reads the next page while the first one leaves it short of twenty
     }
 
     expect(app(RecommendationService::class)->generate())->toBe(20)
-        ->and(requestedAuthorPages())->toContain(2);
+        ->and(authorSearchPages())->toContain(2);
 });
 
 test('an author keeps at most three works across the pages of one search', function () {
@@ -664,7 +665,7 @@ test('an author keeps at most three works across the pages of one search', funct
 
     expect(app(RecommendationService::class)->generate())->toBe(3)
         ->and(Recommendation::where('author', 'Autor 1')->count())->toBe(3)
-        ->and(requestedAuthorPages())->toContain(2);
+        ->and(authorSearchPages())->toContain(2);
 });
 
 test('a work without a Brazilian edition is looked up once, and later pages do not repeat it', function () {
@@ -677,7 +678,7 @@ test('a work without a Brazilian edition is looked up once, and later pages do n
     expect(app(RecommendationService::class)->generate())->toBe(1)
         ->and(Recommendation::count())->toBe(1)
         ->and(editionRequestsFor(workIsbn(1, 1, 2)))->toBe(1)
-        ->and(requestedAuthorPages())->not->toContain(3);
+        ->and(authorSearchPages())->not->toContain(3);
 });
 
 test('the lookup limit holds across the pages of one search', function () {
@@ -691,7 +692,7 @@ test('the lookup limit holds across the pages of one search', function () {
 
     expect(app(RecommendationService::class)->generate())->toBe(0)
         ->and(editionRequestsTotal())->toBe(40)
-        ->and(requestedAuthorPages())->not->toContain(3);
+        ->and(authorSearchPages())->not->toContain(3);
 });
 
 test('an author keeps at most three works, whatever name the edition gives', function (string $editionAuthor) {

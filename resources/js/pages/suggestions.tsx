@@ -1,36 +1,25 @@
+import { Link } from '@inertiajs/react';
+import { buttonClass } from '@/components/form';
 import { PageHeader } from '@/components/page-header';
 import { SuggestionBoard } from '@/components/suggestions/suggestion-board';
-import { SuggestionRequestPanel } from '@/components/suggestions/suggestion-request-panel';
 import { useSuggestionDismissals } from '@/hooks/use-suggestion-dismissals';
-import { useSuggestionRequest } from '@/hooks/use-suggestion-request';
 import { useSuggestionRequests } from '@/hooks/use-suggestion-requests';
 import { useTranslation } from '@/hooks/use-translation';
-import type {
-    Suggestion,
-    SuggestionAvailability,
-    SuggestionRequest,
-} from '@/types';
+import { index as assistantIndex } from '@/routes/assistant';
+import type { Suggestion } from '@/types';
 
 type SuggestionsProps = {
     suggestions: Suggestion[];
     hasSources: boolean;
-    request: SuggestionRequest | null;
-    interpreter: { model: string };
-    interpreterAvailability?: SuggestionAvailability;
 };
 
 export default function Suggestions({
     suggestions,
     hasSources,
-    request,
-    interpreter,
-    interpreterAvailability,
 }: SuggestionsProps) {
     const { t, plural } = useTranslation();
-    const cards = useSuggestionRequests();
-    const flow = useSuggestionRequest({ request, interpreterAvailability });
-    const dismissals = useSuggestionDismissals(cards.options);
-    const isBusy = cards.isBusy || flow.isBusy;
+    const requests = useSuggestionRequests();
+    const dismissals = useSuggestionDismissals(requests.options);
 
     return (
         <div className="flex flex-col gap-8">
@@ -41,21 +30,24 @@ export default function Suggestions({
                     'sugestão pendente',
                     'sugestões pendentes',
                 )}
+                actions={
+                    <Link
+                        href={assistantIndex.url()}
+                        className={buttonClass({
+                            variant: 'secondary',
+                            size: 'sm',
+                        })}
+                    >
+                        {t('Pedir ao assistente')}
+                    </Link>
+                }
             />
 
-            <SuggestionRequestPanel flow={flow} model={interpreter.model} />
-
             <SuggestionBoard
-                results={request?.results ?? []}
                 pending={suggestions}
-                showsResults={flow.showsResults}
                 hasSources={hasSources}
-                isDisabled={isBusy}
-                options={cards.options}
-                canDropPageLimit={flow.canDropPageLimit}
-                onDropPageLimit={flow.actions.dropPageLimit}
-                answeredEveryBook={flow.answeredEveryBook}
-                onAskAgain={flow.actions.focusField}
+                isDisabled={requests.isBusy}
+                options={requests.options}
                 dismissals={dismissals}
             />
         </div>

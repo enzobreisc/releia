@@ -15,7 +15,13 @@ final class AuthorNameMatch
 
     private const SIMILAR_SURNAME_DISTANCE = 2;
 
-    public static function matches(string $requested, string $author): bool
+    /** @param  list<string>  $authors */
+    public static function matchesAny(string $requested, array $authors): bool
+    {
+        return array_any($authors, fn (string $author): bool => self::matches($requested, $author));
+    }
+
+    private static function matches(string $requested, string $author): bool
     {
         $wanted = BookIdentity::normalize($requested);
         $name = BookIdentity::normalize($author);

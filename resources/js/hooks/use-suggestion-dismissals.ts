@@ -5,11 +5,8 @@ import { dismiss as dismissRoute } from '@/routes/suggestions';
 import type { Suggestion } from '@/types';
 import type { RequestOptions } from './use-suggestion-requests';
 
-export type SuggestionSection = 'request' | 'pending';
-
-export type SuggestionPlace = { section: SuggestionSection; index: number };
-
-export type Dismissal = SuggestionPlace & {
+export type Dismissal = {
+    index: number;
     suggestion: Suggestion;
     toastId: string;
     undoToken: string;
@@ -38,7 +35,7 @@ export function useSuggestionDismissals(options: RequestOptions) {
         return () => window.clearTimeout(timer);
     }, [recorded]);
 
-    function dismiss(suggestion: Suggestion, place: SuggestionPlace) {
+    function dismiss(suggestion: Suggestion, index: number) {
         router.visit(dismissRoute(suggestion.id), {
             ...options,
             onSuccess: (page) => {
@@ -47,7 +44,7 @@ export function useSuggestionDismissals(options: RequestOptions) {
                 setRecorded(
                     dismissNotice?.undo
                         ? {
-                              ...place,
+                              index,
                               suggestion,
                               toastId: dismissNotice.id,
                               undoToken: dismissNotice.undo,

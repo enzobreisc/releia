@@ -9,7 +9,6 @@ use App\Services\BookLookup\BookCandidate;
 use App\Services\BookLookup\OpenLibraryAvailability;
 use App\Services\Recommendation\LibraryIntake;
 use App\Services\Recommendation\SearchBudget;
-use App\Services\Recommendation\SearchScope;
 use App\Services\Recommendation\SourceBooks;
 use App\Services\Recommendation\SuggestionGenerator;
 use App\Services\Recommendation\TodaySuggestion;
@@ -19,8 +18,8 @@ use App\Services\Recommendation\WorkEditions;
  * Suggests books you have not read yet: other works, in Open Library, by the authors of the books rated
  * 4 or 5, of the books on "Quero ler" and of the unbought shopping list.
  *
- * When to generate: only when the user asks, by writing a request on the suggestions screen or with
- * `php artisan releia:suggestions`. There is no queue or cron, because the app is local.
+ * When to generate: only when the user asks, with `php artisan releia:suggestions`. There is no queue or cron,
+ * because the app is local.
  * Opening the screen and today() never touch the network.
  *
  * Only Brazilian editions are suggested (ISBN 978-85/65), and the Portuguese title comes from the
@@ -57,18 +56,6 @@ class RecommendationService
         SearchBudget::extendRequestLimit();
 
         return $this->generator->generate();
-    }
-
-    /**
-     * The suggestions a request answers with, found now: for a request, see RequestedSuggestions.
-     *
-     * @return list<int>
-     */
-    public function searchFor(SearchScope $scope): array
-    {
-        SearchBudget::extendRequestLimit();
-
-        return $this->generator->searchFor($scope);
     }
 
     public function isSearchSourceUnavailable(): bool

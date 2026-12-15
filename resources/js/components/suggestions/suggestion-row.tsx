@@ -2,7 +2,6 @@ import { BookCover } from '@/components/book-cover';
 import { Chip } from '@/components/form';
 import { SuggestionEditions } from '@/components/suggestion-editions';
 import type { RequestOptions } from '@/hooks/use-suggestion-requests';
-import type { SuggestionSection } from '@/hooks/use-suggestion-dismissals';
 import { useSuggestionChoice } from '@/hooks/use-suggestion-choice';
 import { useTranslation } from '@/hooks/use-translation';
 import type { Suggestion } from '@/types';
@@ -10,22 +9,22 @@ import { SuggestionActions } from './suggestion-actions';
 
 export function SuggestionRow({
     suggestion,
-    section,
     disabled,
     options,
     onDismiss,
 }: {
     suggestion: Suggestion;
-    section: SuggestionSection;
     disabled: boolean;
     options: RequestOptions;
     onDismiss: () => void;
 }) {
     const { t } = useTranslation();
     const choice = useSuggestionChoice();
-    const details = [suggestion.authors, pagesLabel(suggestion, t)].filter(
-        Boolean,
-    );
+    const pages =
+        suggestion.pages === null
+            ? null
+            : t(':pages págs', { pages: suggestion.pages });
+    const details = [suggestion.authors, pages].filter(Boolean);
 
     return (
         <article className="flex flex-col gap-3 py-4.5">
@@ -48,11 +47,13 @@ export function SuggestionRow({
                     <p className="truncate text-caption font-medium text-muted">
                         {capitalized(suggestion.reason)}
                     </p>
-                    <Chip className="self-start">
-                        {section === 'request'
-                            ? t('Do pedido')
-                            : t('Mesmo autor')}
-                    </Chip>
+                    {suggestion.origin !== null && (
+                        <Chip className="self-start">
+                            {suggestion.origin === 'same_author'
+                                ? t('Mesmo autor')
+                                : t('Do assistente')}
+                        </Chip>
+                    )}
                 </div>
                 <SuggestionActions
                     suggestion={suggestion}
@@ -74,22 +75,6 @@ export function SuggestionRow({
             )}
         </article>
     );
-}
-
-/** The request's reason already names the pages when it was found with a page count. */
-function pagesLabel(
-    suggestion: Suggestion,
-    t: ReturnType<typeof useTranslation>['t'],
-): string | null {
-    if (suggestion.pages === null) {
-        return null;
-    }
-
-    const pages = t(':count páginas', { count: suggestion.pages });
-
-    return suggestion.reason.includes(pages)
-        ? null
-        : t(':pages págs', { pages: suggestion.pages });
 }
 
 function capitalized(text: string): string {
