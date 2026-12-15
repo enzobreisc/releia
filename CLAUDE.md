@@ -53,6 +53,8 @@ This project doubles as a portfolio piece. Every change must meet the standards 
 
 Before declaring work finished: formatter, static analysis, type check and tests pass; no unnecessary comments remain in touched files; no dead code or unused imports.
 
+The web demo reimplements the backend, so a change to page props, routes or presenters must also be mirrored in `demo/`: `bash demo/export/run.sh` followed by `npm run demo:test` passes.
+
 ## Working agreement
 
 - **When in doubt, ask.** Ask the user about any ambiguity (requirements, naming, design trade-offs) before implementing; do not guess.
