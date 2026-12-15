@@ -29,13 +29,15 @@ final class ChatSystemPrompt
 
     private const PORTUGUESE_RULE = '- Em português, escreva corretamente: trate o usuário por "você", com o verbo na terceira pessoa. Use o passado para livros terminados ou abandonados ("você abandonou", "você leu") e o presente para livros em andamento ("você está lendo"). Nunca diga "você abandona" para um livro abandonado.';
 
+    private const WHO_WROTE_RULE = '- Para "quem escreveu X" ou "de quem é X", chame search_library com title X e leia o autor no resultado. Nunca chame lookup_author com um nome que o usuário não citou.';
+
     private const DURATION_RULE = '- Para saber quanto tempo o usuário levou para ler um livro, ou qual foi o livro mais curto ou mais longo, use search_library: days_to_finish traz os dias, e sort pages_asc ordena do mais curto para o mais longo.';
 
     private const SAY_RULE = '- Quando um resultado trouxer o campo say, inclua essa frase na resposta (no idioma da resposta), sem acrescentar nada que afirme que algo foi gravado. Se o resultado também trouxer livros, liste-os antes da frase. O campo note é só uma instrução para você: nunca o repita ao usuário.';
 
     private const COMPARE_BOOKS_RULE = '- Para comparar dois livros da biblioteca lado a lado, chame compare_books com os dois títulos; as diferenças já vêm calculadas.';
 
-    private const READING_TIMELINE_RULE = '- Para saber o que o usuário leu, começou ou abandonou em um mês ou ano, com totais, chame reading_timeline; para listar os livros de um mês com filtros, use search_library.';
+    private const READING_TIMELINE_RULE = '- Para saber o que o usuário leu, começou ou abandonou em um mês ou ano, com totais, chame reading_timeline (num ano, by_month e busiest_months já trazem os livros por mês e o mês com mais livros); para listar os livros de um mês com filtros, use search_library.';
 
     private const LIBRARY_GAPS_RULE = '- Para apontar lacunas da biblioteca (autores com um só livro, gêneros pouco representados, "quero ler" parados), chame library_gaps.';
 
@@ -64,6 +66,7 @@ final class ChatSystemPrompt
         self::SAVE_SUGGESTION_RULE,
         self::TASTE_RULE,
         self::RECOMMEND_RULE,
+        self::WHO_WROTE_RULE,
         self::DURATION_RULE,
         self::SAY_RULE,
         self::COMPARE_BOOKS_RULE,

@@ -26,6 +26,12 @@ final readonly class OllamaChatModel implements ChatModel
 
     private const TEMPERATURE = 0;
 
+    /** Ollama answers 500 when it cannot parse the tool call the model wrote; at temperature 0 the same text would come back. */
+    private const RETRY_TEMPERATURE = 0.3;
+
+    /** The retry shares the request's time limit; with less than this left it would only time out. */
+    private const MIN_RETRY_SECONDS = 5;
+
     private const MAX_TOOL_CALLS = 8;
 
     public function __construct(
@@ -37,8 +43,14 @@ final readonly class OllamaChatModel implements ChatModel
 
     public function reply(array $messages, array $tools = []): ChatReply
     {
+        $deadline = microtime(true) + $this->timeoutSeconds;
+
         try {
-            $response = $this->client($this->timeoutSeconds)->post(self::CHAT_PATH, $this->payload($messages, $tools));
+            $response = $this->send($messages, $tools, self::TEMPERATURE, $this->timeoutSeconds);
+
+            if ($response->serverError() && $this->secondsLeftUntil($deadline) >= self::MIN_RETRY_SECONDS) {
+                $response = $this->send($messages, $tools, self::RETRY_TEMPERATURE, $this->secondsLeftUntil($deadline));
+            }
         } catch (ConnectionException $exception) {
             throw $this->failureOf($exception);
         }
@@ -67,9 +79,18 @@ final readonly class OllamaChatModel implements ChatModel
     /**
      * @param  list<ChatMessage>  $messages
      * @param  list<ToolDefinition>  $tools
+     */
+    private function send(array $messages, array $tools, float|int $temperature, int $timeoutSeconds): Response
+    {
+        return $this->client($timeoutSeconds)->post(self::CHAT_PATH, $this->payload($messages, $tools, $temperature));
+    }
+
+    /**
+     * @param  list<ChatMessage>  $messages
+     * @param  list<ToolDefinition>  $tools
      * @return array<string, mixed>
      */
-    private function payload(array $messages, array $tools): array
+    private function payload(array $messages, array $tools, float|int $temperature): array
     {
         $payload = [
             'model' => $this->model,
@@ -78,7 +99,7 @@ final readonly class OllamaChatModel implements ChatModel
             'think' => false,
             'keep_alive' => self::KEEP_ALIVE,
             'options' => [
-                'temperature' => self::TEMPERATURE,
+                'temperature' => $temperature,
                 'num_ctx' => $this->limits->contextTokens,
                 'num_predict' => $this->limits->answerTokens,
             ],
@@ -89,6 +110,11 @@ final readonly class OllamaChatModel implements ChatModel
         }
 
         return $payload;
+    }
+
+    private function secondsLeftUntil(float $deadline): int
+    {
+        return max(0, (int) floor($deadline - microtime(true)));
     }
 
     /** A connection that was accepted and then ran out of time, unlike one that was refused. */
@@ -112,9 +138,18 @@ final readonly class OllamaChatModel implements ChatModel
             return;
         }
 
-        throw new ChatModelUnavailable($response->notFound()
-            ? ChatModelAvailability::ModelMissing
-            : ChatModelAvailability::ServerUnreachable);
+        if ($response->notFound()) {
+            throw new ChatModelUnavailable(ChatModelAvailability::ModelMissing);
+        }
+
+        throw new ChatModelRequestFailed($response->status(), $this->reasonOf($response));
+    }
+
+    private function reasonOf(Response $response): string
+    {
+        $error = $response->json('error');
+
+        return is_string($error) ? $error : 'no reason given';
     }
 
     /**

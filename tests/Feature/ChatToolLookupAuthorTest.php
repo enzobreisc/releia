@@ -201,3 +201,20 @@ test('autor da biblioteca não ganha did_you_mean', function () {
 
     expect(lookupAuthor(['name' => 'Lispector']))->not->toHaveKey('did_you_mean');
 });
+
+test('um título de livro da biblioteca não é tratado como nome de autor', function () {
+    Http::fake();
+    ratedBook('Sapiens: Uma breve história da humanidade', 'Yuval Noah Harari', 4);
+
+    expect(lookupAuthor(['name' => 'Sapiens']))->toBe([
+        'error' => '"Sapiens" é o título de um livro da biblioteca, não um autor. Não responda ainda: chame search_library com title para ver o autor e só então responda.',
+    ]);
+    Http::assertNothingSent();
+});
+
+test('um nome de autor da biblioteca continua sendo consultado mesmo que apareça em um título', function () {
+    fakeAuthorSearch([authorRecord('Orwell', 12, 'A revolução dos bichos')]);
+    ratedBook('Orwell', 'George Orwell', 5);
+
+    expect(lookupAuthor(['name' => 'Orwell']))->toHaveKey('work_count', 12);
+});

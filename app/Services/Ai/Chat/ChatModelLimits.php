@@ -4,11 +4,8 @@ namespace App\Services\Ai\Chat;
 
 final readonly class ChatModelLimits
 {
-    /** Portuguese text and JSON tokenise at about three characters per token. */
+    /** Portuguese text and JSON tokenise at about three characters per token, a little under the measured 3.4. */
     private const CHARACTERS_PER_TOKEN = 3;
-
-    /** The system prompt and the tool definitions are sent on every round: ChatModelLimitsTest keeps this above their real size. */
-    public const FIXED_PROMPT_TOKENS = 6500;
 
     private const MIN_HISTORY_CHARACTERS = 3000;
 
@@ -25,10 +22,11 @@ final readonly class ChatModelLimits
         );
     }
 
-    public function historyCharacters(): int
+    /** @param int $promptCharacters what every request carries before the history, see ChatPromptSize */
+    public function historyCharacters(int $promptCharacters): int
     {
-        $historyTokens = $this->contextTokens - $this->answerTokens - self::FIXED_PROMPT_TOKENS;
+        $availableCharacters = ($this->contextTokens - $this->answerTokens) * self::CHARACTERS_PER_TOKEN;
 
-        return max(self::MIN_HISTORY_CHARACTERS, $historyTokens * self::CHARACTERS_PER_TOKEN);
+        return max(self::MIN_HISTORY_CHARACTERS, $availableCharacters - $promptCharacters);
     }
 }

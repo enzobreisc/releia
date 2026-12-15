@@ -9,6 +9,7 @@ interface ChatModel
      * @param  list<ToolDefinition>  $tools
      *
      * @throws ChatModelUnavailable
+     * @throws ChatModelRequestFailed
      * @throws ChatModelTimedOut
      */
     public function reply(array $messages, array $tools = []): ChatReply;

@@ -18,6 +18,18 @@ final class TextMatch
         return str_contains(Book::normalizeSearch($text), Book::normalizeSearch($term));
     }
 
+    /** Whole title, or the part before its subtitle: "Sapiens" names "Sapiens: Uma breve história da humanidade". */
+    public static function namesBookTitle(string $term): bool
+    {
+        $wanted = Book::normalizeSearch($term);
+
+        return Book::query()->pluck('title')->contains(function (string $title) use ($wanted): bool {
+            $normalized = Book::normalizeSearch($title);
+
+            return $normalized === $wanted || str_starts_with($normalized, $wanted.':');
+        });
+    }
+
     public static function authorMatches(string $name, string $term): bool
     {
         return self::contains($name, $term) || NameSimilarity::matches($term, $name);

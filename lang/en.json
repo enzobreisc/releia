@@ -1152,5 +1152,7 @@
     ":count livro por ano": ":count book per year",
     ":count livros por ano": ":count books per year",
     ":count página por dia": ":count page per day",
-    ":count páginas por dia": ":count pages per day"
+    ":count páginas por dia": ":count pages per day",
+    "O modelo local falhou ao responder": "The local model failed to answer",
+    "O Ollama está ativo, mas recusou ou não conseguiu gerar esta resposta. O motivo foi registrado no log do app.": "Ollama is running, but it refused or could not generate this answer. The reason was written to the app log."
 }

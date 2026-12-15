@@ -22,6 +22,13 @@ function failureCopy(
                 title: t('Não consegui montar uma resposta'),
                 body: t('Reformule a pergunta com mais detalhes.'),
             };
+        case 'request_failed':
+            return {
+                title: t('O modelo local falhou ao responder'),
+                body: t(
+                    'O Ollama está ativo, mas recusou ou não conseguiu gerar esta resposta. O motivo foi registrado no log do app.',
+                ),
+            };
         case 'error':
             return {
                 title: t('Não consegui consultar isso'),

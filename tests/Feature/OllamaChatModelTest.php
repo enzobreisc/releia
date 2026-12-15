@@ -3,9 +3,12 @@
 use App\Services\Ai\Chat\ChatMessage;
 use App\Services\Ai\Chat\ChatModel;
 use App\Services\Ai\Chat\ChatModelAvailability;
+use App\Services\Ai\Chat\ChatModelLimits;
+use App\Services\Ai\Chat\ChatModelRequestFailed;
 use App\Services\Ai\Chat\ChatModelTimedOut;
 use App\Services\Ai\Chat\ChatModelUnavailable;
 use App\Services\Ai\Chat\ChatReply;
+use App\Services\Ai\Chat\OllamaChatModel;
 use App\Services\Ai\Chat\ToolCall;
 use App\Services\Ai\Chat\ToolDefinition;
 use Illuminate\Http\Client\Request;
@@ -173,11 +176,50 @@ test('a model that is not installed is reported as a missing model', function ()
         ->toBe(ChatModelAvailability::ModelMissing);
 });
 
-test('a server error is reported as an unreachable server', function () {
+test('a server error is a failed request, not an unreachable server', function () {
     Http::fake(['*/api/chat' => Http::response(['error' => 'boom'], 500)]);
 
-    expect(unavailableAvailabilityOf(fn () => chatModel()->reply([ChatMessage::user('Oi')])))
-        ->toBe(ChatModelAvailability::ServerUnreachable);
+    expect(fn () => chatModel()->reply([ChatMessage::user('Oi')]))
+        ->toThrow(ChatModelRequestFailed::class, 'HTTP 500): boom');
+});
+
+test('a server error is retried once with a higher temperature', function () {
+    Http::fake(['*/api/chat' => Http::sequence()
+        ->push(['error' => 'XML syntax error on line 3'], 500)
+        ->push(ollamaReply('Olá'))]);
+
+    $reply = chatModel()->reply([ChatMessage::user('Oi')]);
+
+    expect($reply->content)->toBe('Olá');
+    $temperatures = [];
+    Http::assertSent(function (Request $request) use (&$temperatures) {
+        $temperatures[] = $request['options']['temperature'];
+
+        return true;
+    });
+    expect($temperatures)->toBe([0, 0.3]);
+});
+
+test('a server error is not retried when no time is left in the request limit', function () {
+    Http::fake(['*/api/chat' => Http::response(['error' => 'XML syntax error'], 500)]);
+    $model = new OllamaChatModel('http://localhost:11434', 'modelo', 0, new ChatModelLimits(16384, 1024));
+
+    expect(fn () => $model->reply([ChatMessage::user('Oi')]))->toThrow(ChatModelRequestFailed::class);
+    Http::assertSentCount(1);
+});
+
+test('a server error that persists after the retry is a failed request', function () {
+    Http::fake(['*/api/chat' => Http::response(['error' => 'XML syntax error'], 500)]);
+
+    expect(fn () => chatModel()->reply([ChatMessage::user('Oi')]))->toThrow(ChatModelRequestFailed::class);
+    Http::assertSentCount(2);
+});
+
+test('a request Ollama refuses is a failed request', function () {
+    Http::fake(['*/api/chat' => Http::response(['error' => 'request (4981 tokens) exceeds the available context size (4096 tokens)'], 400)]);
+
+    expect(fn () => chatModel()->reply([ChatMessage::user('Oi')]))
+        ->toThrow(ChatModelRequestFailed::class, 'HTTP 400): request (4981 tokens) exceeds the available context size');
 });
 
 test('a server that refuses the connection is reported as unreachable', function () {
