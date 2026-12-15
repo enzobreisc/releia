@@ -64,3 +64,33 @@ describe('settings update', () => {
         });
     });
 });
+
+describe('assistant quality update', () => {
+    function saveQuality(quality: string): ServedResponse {
+        return sendRequest({
+            method: 'PUT',
+            url: `${SETTINGS_PATH}/assistant-quality`,
+            body: { quality },
+            currentPath: SETTINGS_PATH,
+        });
+    }
+
+    it('saves the chosen quality and shows its model', () => {
+        const response = saveQuality('high');
+
+        expect(toastOf(response)?.title).toBe('Assistant quality saved');
+        expect(settingsProps().assistant_quality).toMatchObject({
+            value: 'high',
+            model: 'qwen3.5:4b',
+            pull_command: 'ollama pull qwen3.5:4b',
+        });
+    });
+
+    it('refuses a quality outside the list', () => {
+        const response = saveQuality('huge');
+
+        expect(response.page?.props.errors).toEqual({
+            quality: 'Choose a quality from the list.',
+        });
+    });
+});

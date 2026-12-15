@@ -44,7 +44,7 @@ export function conversationPageProps(
 ): ConversationPageProps {
     return {
         conversation: { id: conversationId, title },
-        messages: chatMessagesOf(model.state, model.locale, conversationId),
+        messages: chatMessagesOf(model, conversationId),
         conversations: conversationCardsOf(model.state, model.locale),
         turn: IDLE_TURN,
         model: OLLAMA_MODEL,
