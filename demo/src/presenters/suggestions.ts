@@ -11,14 +11,9 @@ import { recommendationCard } from './recommendation';
 
 const SOURCE_RATINGS: readonly number[] = [4, 5];
 
-/** The demo never runs Ollama, so it shows the model the app is configured with by default. */
-const INTERPRETER_MODEL = 'qwen3:4b';
-
 type SuggestionsPageProps = {
     suggestions: Suggestion[];
     hasSources: boolean;
-    request: null;
-    interpreter: { model: string };
 };
 
 function newSuggestionsNewestFirst(model: ReadModel): RecommendationRow[] {
@@ -53,8 +48,6 @@ export function suggestionsPageProps(model: ReadModel): SuggestionsPageProps {
             recommendationCard(model, recommendation),
         ),
         hasSources: hasSuggestionSources(model),
-        request: null,
-        interpreter: { model: INTERPRETER_MODEL },
     };
 }
 

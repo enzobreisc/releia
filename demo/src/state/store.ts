@@ -59,6 +59,9 @@ function emptyTables(): DemoTables {
         shopping_items: [],
         recommendations: [],
         settings: [],
+        chat_conversations: [],
+        chat_entries: [],
+        chat_proposals: [],
     };
 }
 

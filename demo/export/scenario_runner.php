@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\Book;
+use App\Models\ChatConversation;
+use App\Models\ChatProposal;
 use App\Models\Note;
 use App\Models\QueueItem;
 use App\Models\ReadingSession;
@@ -137,6 +139,16 @@ final class ScenarioRunner
         return Recommendation::query()->where('title', $title)->firstOrFail()->id;
     }
 
+    public function conversationId(string $title): int
+    {
+        return ChatConversation::query()->where('title', $title)->firstOrFail()->id;
+    }
+
+    public function proposalId(string $title): int
+    {
+        return ChatProposal::query()->where('title', $title)->firstOrFail()->id;
+    }
+
     public function queueItemId(string $title): int
     {
         return QueueItem::query()->whereHas('book', fn ($query) => $query->where('title', $title))->firstOrFail()->id;
@@ -202,8 +214,14 @@ final class ScenarioRunner
 
     private function urlOf(string $slug): string
     {
-        if (preg_match('/^(book|author)-(\d+)$/', $slug, $matches) === 1) {
-            return ($matches[1] === 'book' ? '/library/' : '/authors/').$matches[2];
+        if (preg_match('/^(book|author|assistant)-(\d+)$/', $slug, $matches) === 1) {
+            $prefix = match ($matches[1]) {
+                'book' => '/library/',
+                'author' => '/authors/',
+                default => '/assistant/',
+            };
+
+            return $prefix.$matches[2];
         }
 
         return match ($slug) {

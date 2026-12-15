@@ -21,6 +21,10 @@ export function removeRows(
             removeNotes(state, ids);
 
             return;
+        case 'chat_conversations':
+            removeConversations(state, ids);
+
+            return;
         default:
             dropRowsById(state, table, ids);
     }
@@ -52,6 +56,20 @@ function removeNotes(state: DemoState, ids: ReadonlySet<number>): void {
     tables.notes = tables.notes.filter((note) => !ids.has(note.id));
 }
 
+function removeConversations(state: DemoState, ids: ReadonlySet<number>): void {
+    const { tables } = state;
+
+    tables.chat_entries = tables.chat_entries.filter(
+        (entry) => !ids.has(entry.chat_conversation_id),
+    );
+    tables.chat_proposals = tables.chat_proposals.filter(
+        (proposal) => !ids.has(proposal.chat_conversation_id),
+    );
+    tables.chat_conversations = tables.chat_conversations.filter(
+        (conversation) => !ids.has(conversation.id),
+    );
+}
+
 function removeBooks(state: DemoState, ids: ReadonlySet<number>): void {
     const { tables } = state;
 
@@ -78,6 +96,11 @@ function removeBooks(state: DemoState, ids: ReadonlySet<number>): void {
         item.book_id !== null && ids.has(item.book_id)
             ? { ...item, book_id: null }
             : item,
+    );
+    tables.chat_proposals = tables.chat_proposals.map((proposal) =>
+        proposal.book_id !== null && ids.has(proposal.book_id)
+            ? { ...proposal, book_id: null }
+            : proposal,
     );
     tables.books = tables.books.filter((book) => !ids.has(book.id));
 }

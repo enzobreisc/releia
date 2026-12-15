@@ -630,6 +630,7 @@ const HOME_SLUG = 'home';
 const LIBRARY_ADD_SLUG = 'library-add';
 const UNDO_PLACEHOLDER = 'undo-token';
 const BOOK_SLUG = /^book-(\d+)$/;
+const ASSISTANT_SLUG = /^assistant-(\d+)$/;
 const MAX_REPLAY_MISMATCHES = 10;
 const MILLISECONDS_PER_SECOND = 1000;
 /**
@@ -653,6 +654,12 @@ function pathOfSlug(slug: string): string {
 
     if (book !== null) {
         return `/library/${book[1]}`;
+    }
+
+    const conversation = ASSISTANT_SLUG.exec(slug);
+
+    if (conversation !== null) {
+        return `/assistant/${conversation[1]}`;
     }
 
     if (slug === HOME_SLUG) {

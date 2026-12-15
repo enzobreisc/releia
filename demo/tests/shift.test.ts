@@ -229,6 +229,19 @@ function auditValue(
     }
 }
 
+/**
+ * A tool result is the library as it was when the turn ran, and the app keeps it that way: its
+ * dates are history, so they are not audited with the current data.
+ */
+function withoutToolSnapshots(tables: DemoTables): DemoTables {
+    return {
+        ...tables,
+        chat_entries: tables.chat_entries.map((entry) =>
+            entry.role === 'tool' ? { ...entry, content: '' } : entry,
+        ),
+    };
+}
+
 function auditTables(
     original: DemoStateFile['tables'],
     shifted: DemoState['tables'],
@@ -236,7 +249,13 @@ function auditTables(
 ): Audit {
     const audit: Audit = { dateLeaves: 0, problems: [] };
 
-    auditValue(original, shifted, 'tables', days, audit);
+    auditValue(
+        withoutToolSnapshots(original),
+        withoutToolSnapshots(shifted),
+        'tables',
+        days,
+        audit,
+    );
 
     return audit;
 }

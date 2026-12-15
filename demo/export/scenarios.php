@@ -18,6 +18,60 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 
+function optionalEnv(string $name): ?string
+{
+    $value = getenv($name);
+
+    return $value === false || $value === '' ? null : $value;
+}
+
+/**
+ * @return array<string, string> Locale to directory, narrowed to the requested locale when given.
+ */
+function selectLocaleDirectories(?string $locale): array
+{
+    if ($locale === null) {
+        return LOCALE_DIRECTORIES;
+    }
+
+    if (! array_key_exists($locale, LOCALE_DIRECTORIES)) {
+        throw new RuntimeException("Unknown locale {$locale}.");
+    }
+
+    return [$locale => LOCALE_DIRECTORIES[$locale]];
+}
+
+/**
+ * @param  array<string, Closure>  $scenarios
+ * @return array<string, Closure>
+ */
+function selectScenarios(array $scenarios, ?string $name): array
+{
+    if ($name === null) {
+        return $scenarios;
+    }
+
+    if (! array_key_exists($name, $scenarios)) {
+        throw new RuntimeException("Unknown scenario {$name}.");
+    }
+
+    return [$name => $scenarios[$name]];
+}
+
+/**
+ * @param  array<string, array<string, array<int, mixed>>>  $stepsByLocale
+ */
+function writeScenarioSteps(array $stepsByLocale): void
+{
+    if ($stepsByLocale['pt_BR'] !== $stepsByLocale['en']) {
+        throw new RuntimeException('The scenario steps differ between locales.');
+    }
+
+    File::put(DEMO_GOLDEN_PATH.'/scenarios.json', json_encode($stepsByLocale['pt_BR'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR).PHP_EOL);
+
+    echo 'scenarios: ', implode(', ', array_map(fn (array $steps) => count($steps), $stepsByLocale['pt_BR'])), PHP_EOL;
+}
+
 $scenarios = [
     'live-session' => function (ScenarioRunner $run): void {
         $title = 'Memórias Póstumas de Brás Cubas';
@@ -130,6 +184,40 @@ $scenarios = [
         $run->step('goal', 'PUT', '/goal', ['yearly_goal' => '15', 'daily_goal' => '25'], ['home', 'stats']);
     },
 
+    'assistant-confirm' => function (ScenarioRunner $run): void {
+        $title = 'Ensaio sobre a cegueira';
+        $conversation = $run->conversationId('Coloca Ensaio sobre a cegueira na fila');
+        $book = $run->bookId($title);
+
+        $run->step('open', 'GET', "/assistant/{$conversation}", null, ['assistant']);
+        $run->step('confirm', 'POST', '/assistant/proposals/confirm', ['ids' => [$run->proposalId($title)]], ['queue', "book-{$book}"]);
+    },
+
+    'assistant-discard' => function (ScenarioRunner $run): void {
+        $title = 'Ensaio sobre a cegueira';
+        $conversation = $run->conversationId('Coloca Ensaio sobre a cegueira na fila');
+
+        $run->step('open', 'GET', "/assistant/{$conversation}", null, ['assistant']);
+        $run->step('discard', 'POST', '/assistant/proposals/discard', ['ids' => [$run->proposalId($title)]], ['queue']);
+        $run->step('confirm-discarded', 'POST', '/assistant/proposals/confirm', ['ids' => [$run->proposalId($title)]], ['queue']);
+    },
+
+    'assistant-missing-book' => function (ScenarioRunner $run): void {
+        $title = 'Ensaio sobre a cegueira';
+        $conversation = $run->conversationId('Coloca Ensaio sobre a cegueira na fila');
+
+        $run->step('open', 'GET', "/assistant/{$conversation}", null, ['assistant']);
+        $run->step('remove-book', 'DELETE', '/library/'.$run->bookId($title), null, ['queue']);
+        $run->step('confirm', 'POST', '/assistant/proposals/confirm', ['ids' => [$run->proposalId($title)]], ["assistant-{$conversation}"]);
+    },
+
+    'assistant-delete' => function (ScenarioRunner $run): void {
+        $conversation = $run->conversationId('Quais livros de Machado de Assis eu tenho?');
+
+        $run->step('open', 'GET', "/assistant/{$conversation}", null, ['assistant']);
+        $run->step('delete', 'DELETE', "/assistant/{$conversation}", null, ['assistant']);
+    },
+
     'undo' => function (ScenarioRunner $run): void {
         $title = 'Torto Arado';
         $book = $run->bookId($title);
@@ -139,6 +227,12 @@ $scenarios = [
         $run->step('undo', 'POST', '/undo/'.$run->undoToken(), null, ["book-{$book}", 'home']);
     },
 ];
+
+$onlyLocale = optionalEnv('DEMO_ONLY_LOCALE');
+$onlyScenario = optionalEnv('DEMO_ONLY_SCENARIO');
+$isNarrowed = $onlyLocale !== null || $onlyScenario !== null;
+$localeDirectories = selectLocaleDirectories($onlyLocale);
+$selectedScenarios = selectScenarios($scenarios, $onlyScenario);
 
 $app = bootstrapDemoApplication();
 Http::fake([
@@ -153,10 +247,10 @@ $seededDatabase = dirname((string) config('database.connections.sqlite.database'
 
 $stepsByLocale = [];
 
-foreach (LOCALE_DIRECTORIES as $locale => $directory) {
+foreach ($localeDirectories as $locale => $directory) {
     $stepsByLocale[$locale] = [];
 
-    foreach ($scenarios as $name => $scenario) {
+    foreach ($selectedScenarios as $name => $scenario) {
         $database = dirname($seededDatabase)."/scenario-{$locale}-{$name}.sqlite";
         File::copy($seededDatabase, $database);
         config(['database.connections.sqlite.database' => $database]);
@@ -176,14 +270,15 @@ foreach (LOCALE_DIRECTORIES as $locale => $directory) {
 
         $runner = new ScenarioRunner($client, $directoryPath, $remote);
         $scenario($runner);
-        $stepsByLocale[$locale][$name] = $runner->steps();
+        $steps = $runner->steps();
+        $stepsByLocale[$locale][$name] = $steps;
+
+        if ($isNarrowed) {
+            echo "STEPS\t{$locale}\t{$name}\t", json_encode($steps, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), PHP_EOL;
+        }
     }
 }
 
-if ($stepsByLocale['pt_BR'] !== $stepsByLocale['en']) {
-    throw new RuntimeException('The scenario steps differ between locales.');
+if (! $isNarrowed) {
+    writeScenarioSteps($stepsByLocale);
 }
-
-File::put(DEMO_GOLDEN_PATH.'/scenarios.json', json_encode($stepsByLocale['pt_BR'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR).PHP_EOL);
-
-echo 'scenarios: ', implode(', ', array_map(fn (array $steps) => count($steps), $stepsByLocale['pt_BR'])), PHP_EOL;

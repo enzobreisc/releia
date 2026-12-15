@@ -11,6 +11,7 @@ use App\Enums\ReadingStatus;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Author;
 use App\Models\Book;
+use App\Models\ChatConversation;
 use App\Models\ReadingSession;
 use App\Models\Setting;
 use App\Services\ReadingTimer;
@@ -63,6 +64,11 @@ function staticPages(): array
     $pages['shopping'] = '/shopping';
     $pages['suggestions'] = '/suggestions';
     $pages['quick-log'] = '/quick-log';
+    $pages['assistant'] = '/assistant';
+
+    foreach (ChatConversation::query()->orderBy('id')->pluck('id') as $conversationId) {
+        $pages["assistant-{$conversationId}"] = "/assistant/{$conversationId}";
+    }
 
     return $pages;
 }
@@ -135,6 +141,62 @@ function restoreLocale(?string $locale): void
     Setting::put(Locale::SETTING, $locale);
 }
 
+function optionalEnv(string $name): ?string
+{
+    $value = getenv($name);
+
+    return $value === false || $value === '' ? null : $value;
+}
+
+/**
+ * @return array<string, string> Locale to directory, narrowed to the requested locale when given.
+ */
+function selectLocaleDirectories(?string $locale): array
+{
+    if ($locale === null) {
+        return LOCALE_DIRECTORIES;
+    }
+
+    if (! array_key_exists($locale, LOCALE_DIRECTORIES)) {
+        throw new RuntimeException("Unknown locale {$locale}.");
+    }
+
+    return [$locale => LOCALE_DIRECTORIES[$locale]];
+}
+
+/**
+ * @param  array<string, string>  $knownPages
+ * @return list<string>|null
+ */
+function selectSlugs(array $knownPages): ?array
+{
+    $value = optionalEnv('DEMO_ONLY_SLUGS');
+
+    if ($value === null) {
+        return null;
+    }
+
+    $slugs = array_map('trim', explode(',', $value));
+
+    foreach ($slugs as $slug) {
+        if (! array_key_exists($slug, $knownPages)) {
+            throw new RuntimeException("Unknown page slug {$slug}.");
+        }
+    }
+
+    return $slugs;
+}
+
+/**
+ * @param  array<string, string>  $pages
+ * @param  list<string>|null  $slugs
+ * @return array<string, string>
+ */
+function selectPages(array $pages, ?array $slugs): array
+{
+    return $slugs === null ? $pages : array_intersect_key($pages, array_flip($slugs));
+}
+
 $app = bootstrapDemoApplication();
 Http::fake(['*' => Http::response('', 503)]);
 
@@ -143,22 +205,33 @@ $version = (string) $app->make(HandleInertiaRequests::class)->version(Request::c
 $remote = remoteUrlsFromState();
 $staticPages = staticPages();
 $livePages = ['live-session' => '/live-session', 'home-live' => '/'];
+$isNarrowed = optionalEnv('DEMO_ONLY_LOCALE') !== null || optionalEnv('DEMO_ONLY_SLUGS') !== null;
+$onlySlugs = selectSlugs([...$staticPages, ...$livePages]);
+$dumpedStaticPages = selectPages($staticPages, $onlySlugs);
+$dumpedLivePages = selectPages($livePages, $onlySlugs);
+$localeDirectories = selectLocaleDirectories(optionalEnv('DEMO_ONLY_LOCALE'));
 $originalLocale = Setting::get(Locale::SETTING);
 
-File::deleteDirectory(DEMO_GOLDEN_PATH);
+if (! $isNarrowed) {
+    File::deleteDirectory(DEMO_GOLDEN_PATH);
+}
 
 try {
-    foreach (LOCALE_DIRECTORIES as $locale => $directory) {
+    foreach ($localeDirectories as $locale => $directory) {
         Setting::put(Locale::SETTING, $locale);
         $path = DEMO_GOLDEN_PATH."/{$directory}";
         File::ensureDirectoryExists($path);
 
-        dumpPages($staticPages, $path, $remote, $kernel, $version);
+        dumpPages($dumpedStaticPages, $path, $remote, $kernel, $version);
+
+        if ($dumpedLivePages === []) {
+            continue;
+        }
 
         startLiveSession();
 
         try {
-            dumpPages($livePages, $path, $remote, $kernel, $version);
+            dumpPages($dumpedLivePages, $path, $remote, $kernel, $version);
         } finally {
             app(ReadingTimer::class)->discard();
         }

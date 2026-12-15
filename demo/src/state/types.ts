@@ -1,5 +1,10 @@
 import type { Locale } from '@/lib/i18n';
-import type { ReadingSession, Toast } from '@/types';
+import type {
+    ProposalKind,
+    ProposalStatus,
+    ReadingSession,
+    Toast,
+} from '@/types';
 
 /** SQLite has no boolean type: the export keeps flags as 0 or 1. */
 type Flag = 0 | 1;
@@ -12,6 +17,7 @@ export type BookSource =
 export type ReadingStatus = 'want_to_read' | 'reading' | 'read' | 'abandoned';
 export type NoteKind = 'excerpt' | 'reflection' | 'quote';
 export type StoreType = 'used_bookstore' | 'bookstore' | 'online';
+export type RecommendationOrigin = 'assistant';
 export type RecommendationStatus =
     | 'new'
     | 'want_to_read'
@@ -149,9 +155,42 @@ export type RecommendationRow = {
     reason: string;
     pages: number | null;
     based_on_book_id: number | null;
+    origin: RecommendationOrigin | null;
     status: RecommendationStatus;
     work_key: string | null;
     created_at: string;
+};
+
+export type ChatConversationRow = {
+    id: number;
+    title: string;
+    created_at: string;
+    updated_at: string;
+};
+
+/** A tool call or tool result is stored with its name; `tool_calls` and `result` are JSON text, as the export keeps them. */
+export type ChatEntryRow = {
+    id: number;
+    chat_conversation_id: number;
+    role: 'user' | 'assistant' | 'tool';
+    content: string;
+    tool_calls: string | null;
+    tool_name: string | null;
+    created_at: string;
+};
+
+export type ChatProposalRow = {
+    id: number;
+    chat_conversation_id: number;
+    after_entry_id: number | null;
+    kind: ProposalKind;
+    status: ProposalStatus;
+    book_id: number | null;
+    title: string;
+    author: string | null;
+    result: string | null;
+    created_at: string;
+    updated_at: string;
 };
 
 type SettingRow = {
@@ -176,6 +215,9 @@ export type DemoTables = {
     shopping_items: ShoppingItemRow[];
     recommendations: RecommendationRow[];
     settings: SettingRow[];
+    chat_conversations: ChatConversationRow[];
+    chat_entries: ChatEntryRow[];
+    chat_proposals: ChatProposalRow[];
 };
 
 export type TableName = keyof DemoTables;

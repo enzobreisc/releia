@@ -21,6 +21,9 @@ const TEMPORAL_COLUMNS: Record<TableName, readonly string[]> = {
     ],
     recommendations: ['created_at'],
     settings: ['created_at', 'updated_at'],
+    chat_conversations: ['created_at', 'updated_at'],
+    chat_entries: ['created_at'],
+    chat_proposals: ['created_at', 'updated_at'],
 };
 
 /** Settings are keyed by name; every other table is keyed by its id. */

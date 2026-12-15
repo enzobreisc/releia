@@ -7,13 +7,19 @@ require __DIR__.'/support.php';
 use App\Enums\ReadingStatus;
 use App\Models\Book;
 use App\Models\Bookshelf;
+use App\Models\ChatProposal;
 use App\Models\Note;
 use App\Models\Reading;
 use App\Models\ReadingSession;
 use App\Models\Recommendation;
 use App\Models\Setting;
 use App\Models\ShoppingItem;
+use App\Services\Ai\Chat\ChatMessage;
+use App\Services\Ai\Chat\ChatTurnContext;
+use App\Services\Ai\Chat\ToolCall;
+use App\Services\Ai\Chat\Tools\ToolRegistry;
 use App\Services\Bookcase;
+use App\Services\ChatConversationService;
 use App\Services\CoverStore;
 use App\Services\ProfileService;
 use App\Services\QueueService;
@@ -325,6 +331,48 @@ function setProfile(): void
 }
 
 /**
+ * Runs one turn the way the assistant does: the tool runs against the entries stored so far,
+ * then the turn's messages are appended. Returns the decoded tool result.
+ *
+ * @return array<string, mixed>
+ */
+function recordTurn(string $question, ToolCall $call, string $answer): array
+{
+    $conversation = app(ChatConversationService::class)->start($question);
+    app(ChatTurnContext::class)->start($conversation, ChatProposal::latestId());
+
+    $result = app(ToolRegistry::class)->execute($call);
+
+    app(ChatConversationService::class)->append($conversation, [
+        ChatMessage::user($question),
+        ChatMessage::assistant('', [$call]),
+        ChatMessage::toolResult($call->name, $result),
+        ChatMessage::assistant($answer),
+    ]);
+
+    return json_decode($result, true, flags: JSON_THROW_ON_ERROR);
+}
+
+function addAssistantConversations(): void
+{
+    recordTurn(
+        'Quais livros de Machado de Assis eu tenho?',
+        new ToolCall('search_library', ['author' => 'Machado de Assis']),
+        'Você tem dois livros de Machado de Assis na biblioteca: Dom Casmurro, que já leu, e Memórias Póstumas de Brás Cubas, que está lendo agora.',
+    );
+
+    $proposal = recordTurn(
+        'Coloca Ensaio sobre a cegueira na fila',
+        new ToolCall('propose_action', ['kind' => 'add_to_queue', 'title' => 'Ensaio sobre a cegueira']),
+        'A proposta está logo abaixo para você confirmar.',
+    );
+
+    if (($proposal['status'] ?? null) !== 'proposed') {
+        throw new RuntimeException('The queue request did not create a proposal: '.json_encode($proposal, JSON_THROW_ON_ERROR));
+    }
+}
+
+/**
  * @return list<string>
  */
 function exportedTableNames(): array
@@ -401,6 +449,7 @@ addShoppingItems($covers);
 addRecommendations($covers);
 setProfile();
 Setting::put('daily_goal', 20);
+addAssistantConversations();
 
 $covers->save();
 writeState(exportState($bookCovers));
