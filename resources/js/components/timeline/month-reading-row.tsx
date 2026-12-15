@@ -5,7 +5,7 @@ import type { MonthRow } from '@/lib/timeline';
 import { show } from '@/routes/books';
 
 export const MONTH_CHART_COLUMNS =
-    'md:grid-cols-[14rem_minmax(0,1fr)] md:gap-x-5';
+    'xl:grid-cols-[14rem_minmax(0,1fr)] xl:gap-x-5';
 
 export function MonthReadingRow({
     row,

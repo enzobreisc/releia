@@ -19,7 +19,7 @@ export function YearReadingRow({
     return (
         <Link
             href={show.url(reading.book_id)}
-            className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-b border-border py-3 last:border-b-0 hover:bg-active md:grid-cols-[2.25rem_minmax(0,1fr)_11rem_5rem_5rem] md:gap-x-5"
+            className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 border-b border-border py-3 last:border-b-0 hover:bg-active xl:grid-cols-[2.25rem_minmax(0,1fr)_11rem_5rem_5rem] xl:gap-x-5"
         >
             <BookCover
                 src={reading.cover_url}
@@ -38,14 +38,14 @@ export function YearReadingRow({
                     {reading.authors}
                 </span>
             </span>
-            <span className="col-start-2 md:col-start-auto">
+            <span className="col-start-2 xl:col-start-auto">
                 <ReadingPeriod reading={reading} />
             </span>
-            <span className="col-start-2 flex items-center gap-4 md:contents">
+            <span className="col-start-2 flex items-center gap-4 xl:contents">
                 <span className="text-caption whitespace-nowrap text-muted">
                     {plural(readingDays(reading, today), 'dia', 'dias')}
                 </span>
-                <span className="text-caption font-bold whitespace-nowrap text-muted md:text-right">
+                <span className="text-caption font-bold whitespace-nowrap text-muted xl:text-right">
                     {reading.rating === null
                         ? null
                         : t('nota :rating', { rating: reading.rating })}

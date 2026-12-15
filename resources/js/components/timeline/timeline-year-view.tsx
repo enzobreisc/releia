@@ -20,7 +20,7 @@ export function TimelineYearView({
     const blocks = yearBlocks(years, year, today);
 
     return (
-        <div className="flex flex-col gap-8">
+        <div className="flex max-w-4xl flex-col gap-8">
             <Segmented
                 className="self-start"
                 value={String(year)}
