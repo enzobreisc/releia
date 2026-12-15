@@ -41,6 +41,7 @@ function agentQueueBook(string $title, int $position): void
     QueueItem::create(['book_id' => $book->id, 'position' => $position, 'added_at' => Carbon::now()]);
 }
 
+/** @return array{CountingChatTool, ToolRegistry} */
 function countingRegistry(): array
 {
     $tool = new CountingChatTool;
@@ -244,6 +245,83 @@ test('an older turn is dropped from the model call when the produced messages ex
     expect(array_column($sent, 'content'))->not->toContain('Pergunta antiga')
         ->and($sent[1])->toEqual(ChatMessage::user('Nova pergunta'))
         ->and(Arr::last($sent)->content)->not->toEndWith('… [resultado cortado]');
+});
+
+test('without two-pass the answer after tool results is the only call and keeps the tools', function () {
+    agentQueueBook('Dom Casmurro', 1);
+    $model = new ScriptedChatModel([
+        new ChatReply('', [new ToolCall('get_queue')]),
+        new ChatReply('Você tem 1 livro na fila.'),
+    ]);
+
+    $result = chatAgentWith($model)->reply([ChatMessage::user('O que tem na fila?')]);
+
+    expect($model->callCount())->toBe(2)
+        ->and($model->receivedTools[1])->not->toBeEmpty()
+        ->and($result->answer)->toBe('Você tem 1 livro na fila.');
+});
+
+test('with two-pass the answer after tool results is written by a call without tools', function () {
+    agentQueueBook('Dom Casmurro', 1);
+    config()->set('services.ollama.two_pass', true);
+    $model = new ScriptedChatModel([
+        new ChatReply('', [new ToolCall('get_queue')]),
+        new ChatReply('Rascunho descartado.'),
+        new ChatReply('Você tem 1 livro na fila.'),
+    ]);
+
+    $result = chatAgentWith($model)->reply([ChatMessage::user('O que tem na fila?')]);
+
+    expect($model->callCount())->toBe(3)
+        ->and($model->receivedTools[2])->toBe([])
+        ->and(Arr::last($model->receivedMessages[2])->role)->toBe(ChatRole::Tool)
+        ->and($result->outcome)->toBe(AgentOutcome::Answered)
+        ->and($result->answer)->toBe('Você tem 1 livro na fila.')
+        ->and($result->newMessages)->toHaveCount(3)
+        ->and(Arr::last($result->newMessages))->toEqual(ChatMessage::assistant('Você tem 1 livro na fila.'))
+        ->and($result->toolsUsed)->toBe(['get_queue']);
+});
+
+test('with two-pass a plain chat answer makes no extra call', function () {
+    config()->set('services.ollama.two_pass', true);
+    $model = new ScriptedChatModel([new ChatReply('Oi, tudo bem?')]);
+
+    $result = chatAgentWith($model)->reply([ChatMessage::user('Oi')]);
+
+    expect($model->callCount())->toBe(1)
+        ->and($result->answer)->toBe('Oi, tudo bem?');
+});
+
+test('with two-pass an empty final answer falls back to the draft', function () {
+    agentQueueBook('Dom Casmurro', 1);
+    config()->set('services.ollama.two_pass', true);
+    $model = new ScriptedChatModel([
+        new ChatReply('', [new ToolCall('get_queue')]),
+        new ChatReply('Você tem 1 livro na fila.'),
+        new ChatReply('  '),
+    ]);
+
+    $result = chatAgentWith($model)->reply([ChatMessage::user('O que tem na fila?')]);
+
+    expect($model->callCount())->toBe(3)
+        ->and($result->outcome)->toBe(AgentOutcome::Answered)
+        ->and($result->answer)->toBe('Você tem 1 livro na fila.');
+});
+
+test('with two-pass a final call that times out gives timed out and keeps the tool messages', function () {
+    agentQueueBook('Dom Casmurro', 1);
+    config()->set('services.ollama.two_pass', true);
+    $model = new ScriptedChatModel([
+        new ChatReply('', [new ToolCall('get_queue')]),
+        new ChatReply('Rascunho descartado.'),
+        new ChatModelTimedOut('O modelo demorou.'),
+    ]);
+
+    $result = chatAgentWith($model)->reply([ChatMessage::user('O que tem na fila?')]);
+
+    expect($result->outcome)->toBe(AgentOutcome::TimedOut)
+        ->and($result->newMessages)->toHaveCount(2)
+        ->and($result->toolsUsed)->toBe(['get_queue']);
 });
 
 test('the container builds the agent with the bound chat model', function () {

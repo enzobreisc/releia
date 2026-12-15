@@ -9,6 +9,8 @@ final class ChatAgent
 {
     private const MAX_ROUNDS = 5;
 
+    private const TWO_PASS_CONFIG_KEY = 'services.ollama.two_pass';
+
     public function __construct(
         private ChatModel $model,
         private ToolRegistry $tools,
@@ -32,7 +34,7 @@ final class ChatAgent
                 $reply = $this->model->reply($this->conversationFor($history, $produced), $definitions);
 
                 if (! $reply->hasToolCalls()) {
-                    return $this->answer($reply, $produced);
+                    return $this->answer($this->composeFinalAnswer($history, $reply, $produced), $produced);
                 }
 
                 if ($this->repeatsEarlierCalls($reply->toolCalls, $produced)) {
@@ -58,6 +60,28 @@ final class ChatAgent
     private function conversationFor(array $history, array $produced): array
     {
         return [ChatSystemPrompt::for(Carbon::now()), ...$this->window->fit([...$history, ...$produced])];
+    }
+
+    /**
+     * In two-pass mode the draft written after tool results is replaced by a reply made without tools.
+     *
+     * @param  list<ChatMessage>  $history
+     * @param  list<ChatMessage>  $produced
+     */
+    private function composeFinalAnswer(array $history, ChatReply $draft, array $produced): ChatReply
+    {
+        if ($produced === [] || ! $this->isTwoPassEnabled()) {
+            return $draft;
+        }
+
+        $final = $this->model->reply($this->conversationFor($history, $produced), []);
+
+        return trim($final->content) === '' ? $draft : $final;
+    }
+
+    private function isTwoPassEnabled(): bool
+    {
+        return (bool) config(self::TWO_PASS_CONFIG_KEY, false);
     }
 
     /** @param list<ChatMessage> $produced */
