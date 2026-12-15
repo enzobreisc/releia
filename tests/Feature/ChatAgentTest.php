@@ -106,6 +106,8 @@ test('the agent offers every registered tool definition to the model', function 
         'lookup_price',
         'lookup_author',
         'propose_action',
+        'taste_profile',
+        'recommend_books',
     ]);
 });
 

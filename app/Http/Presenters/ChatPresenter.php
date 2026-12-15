@@ -90,6 +90,8 @@ final class ChatPresenter
             'lookup_price' => __('Consultou o preço'),
             'lookup_author' => __('Consultou o autor'),
             'propose_action' => __('Preparou uma proposta'),
+            'taste_profile' => __('Consultou seu gosto de leitura'),
+            'recommend_books' => __('Escolheu recomendações'),
             default => __('Consultou os dados'),
         };
     }
@@ -106,6 +108,8 @@ final class ChatPresenter
             'lookup_price' => __('Consultando o preço'),
             'lookup_author' => __('Consultando o autor'),
             'propose_action' => __('Preparando uma proposta'),
+            'taste_profile' => __('Consultando seu gosto de leitura'),
+            'recommend_books' => __('Escolhendo recomendações'),
             default => __('Consultando os dados'),
         };
     }
