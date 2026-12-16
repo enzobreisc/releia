@@ -31,14 +31,18 @@ final class ChatAgent
                     return $this->resultOf(AgentOutcome::TimedOut, $produced);
                 }
 
-                $reply = $this->model->reply($this->conversationFor($history, $produced), $definitions, $progress->textStreamed(...));
+                $reply = $this->model->reply(
+                    $this->conversationFor($history, $produced),
+                    $this->toolsForRound($round, $definitions),
+                    $progress->textStreamed(...),
+                );
 
                 if (! $reply->hasToolCalls()) {
                     return $this->answer($this->composeFinalAnswer($history, $reply, $produced, $progress), $produced);
                 }
 
                 if ($this->repeatsEarlierCalls($reply->toolCalls, $produced)) {
-                    return $this->resultOf(AgentOutcome::NoAnswer, $produced);
+                    return $this->answer($this->replyWithoutTools($history, $produced, $progress), $produced);
                 }
 
                 $produced = $this->runCalls($reply, $produced, $progress);
@@ -57,6 +61,17 @@ final class ChatAgent
     }
 
     /**
+     * The last round gets no tools, so the model answers with what it found instead of ending without an answer.
+     *
+     * @param  list<ToolDefinition>  $definitions
+     * @return list<ToolDefinition>
+     */
+    private function toolsForRound(int $round, array $definitions): array
+    {
+        return $round === self::MAX_ROUNDS - 1 ? [] : $definitions;
+    }
+
+    /**
      * @param  list<ChatMessage>  $history
      * @param  list<ChatMessage>  $produced
      * @return list<ChatMessage>
@@ -64,6 +79,15 @@ final class ChatAgent
     private function conversationFor(array $history, array $produced): array
     {
         return [ChatSystemPrompt::for(Carbon::now()), ...$this->window->fit([...$history, ...$produced])];
+    }
+
+    /**
+     * @param  list<ChatMessage>  $history
+     * @param  list<ChatMessage>  $produced
+     */
+    private function replyWithoutTools(array $history, array $produced, AgentProgress $progress): ChatReply
+    {
+        return $this->model->reply($this->conversationFor($history, $produced), [], $progress->textStreamed(...));
     }
 
     /**
@@ -78,7 +102,7 @@ final class ChatAgent
             return $draft;
         }
 
-        $final = $this->model->reply($this->conversationFor($history, $produced), [], $progress->textStreamed(...));
+        $final = $this->replyWithoutTools($history, $produced, $progress);
 
         return trim($final->content) === '' ? $draft : $final;
     }

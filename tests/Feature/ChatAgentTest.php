@@ -128,19 +128,19 @@ test('progress reports each tool call of a round in order', function () {
     expect($progress->toolNames)->toBe(['get_queue', 'get_shopping_list']);
 });
 
-test('a call repeated in a later round ends the turn without running the tool again', function () {
+test('a call repeated in a later round is not run again and the model answers without tools', function () {
     [$tool, $tools] = countingRegistry();
     $model = new ScriptedChatModel([
         new ChatReply('', [new ToolCall('contar', ['termo' => 'a'])]),
         new ChatReply('', [new ToolCall('contar', ['termo' => 'a'])]),
-    ]);
+        new ChatReply('Contei uma vez.'), ]);
 
     $result = chatAgentWith($model, $tools)->reply([ChatMessage::user('Conta')]);
 
-    expect($result->outcome)->toBe(AgentOutcome::NoAnswer)
+    expect($result->answer)->toBe('Contei uma vez.')
         ->and($tool->runs)->toBe(1)
-        ->and($model->callCount())->toBe(2)
-        ->and($result->newMessages)->toHaveCount(2);
+        ->and($model->receivedTools[2])->toBe([])
+        ->and($result->newMessages)->toHaveCount(3);
 });
 
 test('five rounds of tool calls without a text answer end with no answer', function () {
@@ -156,6 +156,24 @@ test('five rounds of tool calls without a text answer end with no answer', funct
         ->and($model->callCount())->toBe(5)
         ->and($tool->runs)->toBe(5)
         ->and($result->newMessages)->toHaveCount(10);
+});
+
+test('the fifth round offers no tools, so the model answers with what it found', function () {
+    [$tool, $tools] = countingRegistry();
+    $model = new ScriptedChatModel([
+        ...array_map(
+            fn (int $round): ChatReply => new ChatReply('', [new ToolCall('contar', ['rodada' => $round])]),
+            range(1, 4),
+        ),
+        new ChatReply('Encontrei quatro.'),
+    ]);
+
+    $result = chatAgentWith($model, $tools)->reply([ChatMessage::user('Conta')]);
+
+    expect($result->answer)->toBe('Encontrei quatro.')
+        ->and($model->receivedTools[3])->not->toBe([])
+        ->and($model->receivedTools[4])->toBe([])
+        ->and($tool->runs)->toBe(4);
 });
 
 test('an empty answer gives no answer', function () {
