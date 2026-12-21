@@ -434,7 +434,7 @@ function writeState(array $state): void
 $app = bootstrapDemoApplication();
 // Pinned covers only need a stored file to point at: the demo serves the remote URL, so the image itself is never fetched.
 Http::fake(['*covers.openlibrary.org/*' => Http::response(str_repeat("\0", 2048), 200, ['Content-Type' => 'image/jpeg'])]);
-$app->make(DemoSeeder::class)->run();
+$app->call([$app->make(DemoSeeder::class), 'run']);
 
 $covers = new CoverCatalog(DEMO_DATA_PATH.'/covers.json');
 
