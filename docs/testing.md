@@ -53,4 +53,4 @@ php artisan releia:evaluate-assistant
 
 ## Known limitation: demo export
 
-`bash demo/export/run.sh` (and therefore `npm run demo:test`) crashes with `zend_mm_heap corrupted` on some machines, even on an untouched checkout. CI is not affected. When a change touches page props, routes or presenters, mirror it in `demo/` and rely on the `pages` workflow to confirm it.
+`bash demo/export/run.sh` (and therefore `npm run demo:test`) crashes with `zend_mm_heap corrupted` on some machines (PHP 8.4.1 on macOS), even on an untouched checkout. CI is not affected. Running it as `USE_ZEND_ALLOC=0 APP_NAME=releia bash demo/export/run.sh` avoids the crash; `APP_NAME` matters on a checkout without a `.env`, because the goldens record the app name. When a change touches page props, routes or presenters, mirror it in `demo/` and run `npm run demo:test` afterwards.

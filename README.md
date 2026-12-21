@@ -395,7 +395,7 @@ tests/Feature/          behavior tests per feature
 - [Architecture](docs/architecture.md): layers, the page-props contract, the two-shell quick log, the agent loop and the demo.
 - [Decision records](docs/adr/README.md): why the app is built this way, and what it costs.
 - [Mobile quick log](docs/mobile-quick-log.md): Tailscale setup, the barcode Shortcut and the widget.
-- [Command palette](docs/command-palette.md), [Assistant context](docs/assistant-context.md) and [Testing](docs/testing.md).
+- [Command palette](docs/command-palette.md), [Assistant context](docs/assistant-context.md), [Reading sessions](docs/reading-sessions.md) and [Testing](docs/testing.md).
 - [Web demo](demo/README.md): export, golden pages and tests.
 - [Portfolio notes](docs/PORTFOLIO.md): what would make the project stronger, and how to present it.
 - [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md) and [Security policy](SECURITY.md).

@@ -397,7 +397,7 @@ Os documentos abaixo estão em inglês.
 - [Arquitetura](docs/architecture.md): camadas, o contrato de props das páginas, o registro rápido de dois invólucros, o laço do agente e a demonstração.
 - [Registros de decisão](docs/adr/README.md): por que o app é construído assim e o que isso custa.
 - [Registro rápido no celular](docs/mobile-quick-log.md): configuração do Tailscale, o Atalho do código de barras e o widget.
-- [Paleta de comandos](docs/command-palette.md), [Contexto do assistente](docs/assistant-context.md) e [Testes](docs/testing.md).
+- [Paleta de comandos](docs/command-palette.md), [Contexto do assistente](docs/assistant-context.md), [Sessões de leitura](docs/reading-sessions.md) e [Testes](docs/testing.md).
 - [Demonstração web](demo/README.md): exportação, páginas de referência e testes.
 - [Notas de portfólio](docs/PORTFOLIO.md): o que deixaria o projeto mais forte e como apresentá-lo.
 - [Contribuição](CONTRIBUTING.md), [Histórico de mudanças](CHANGELOG.md) e [Política de segurança](SECURITY.md).

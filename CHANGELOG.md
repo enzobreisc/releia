@@ -10,6 +10,12 @@ Releases before 1.0.0 were working versions of a personal app. Versions 0.1.0 an
 
 - Assistant: a `web_search` tool backed by a local SearXNG instance behind a `WebSearchEngine` contract. General questions are now answered briefly instead of refused, and recent facts go through the web.
 - Quick log: add a book from the phone by scanning its barcode with an iOS Shortcut that opens a confirmation page on the Mac. The page confirms a found book with a status, reports a book already in the library with a **Read again** button, asks for the basics when no source knows the code, and lists the books added in the round.
+- Reading sessions: a session can start below the logged page and is saved as a **reread** that does not move the book; stepping back on the live page moves the start down. Each session now keeps its start and end time.
+- Reading sessions: when a session runs past three hours or implies more than 150 pages an hour, finishing asks for the minutes and the pages actually read before saving. Pages read, not the page range, feed the statistics, the daily goal and the pace.
+
+### Fixed
+
+- Demo export: the seed script called the demo seeder without its dependency and failed before dumping any page.
 
 ## [1.3.1] - 2026-12-15
 
