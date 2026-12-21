@@ -9,6 +9,7 @@ export function ConversationNoticeBox({
     isDisabled,
     onCheckAgain,
     onRetry,
+    onContinue,
 }: {
     notice: ConversationNotice | null;
     model: string;
@@ -16,6 +17,7 @@ export function ConversationNoticeBox({
     isDisabled: boolean;
     onCheckAgain: () => void;
     onRetry: () => void;
+    onContinue: () => void;
 }) {
     if (notice === null) {
         return null;
@@ -37,6 +39,7 @@ export function ConversationNoticeBox({
             outcome={notice.outcome}
             isDisabled={isDisabled}
             onRetry={onRetry}
+            onContinue={onContinue}
         />
     );
 }

@@ -14,7 +14,8 @@ import {
 import { useAssistantTurn } from '@/hooks/use-assistant-turn';
 import { useModelAvailability } from '@/hooks/use-model-availability';
 import { useScrollToLatest } from '@/hooks/use-scroll-to-latest';
-import { conversationNoticeOf } from '@/lib/assistant';
+import { useTranslation } from '@/hooks/use-translation';
+import { CONTINUE_MESSAGE, conversationNoticeOf } from '@/lib/assistant';
 import { destroy as forgetBook } from '@/routes/assistant/book';
 import { store } from '@/routes/assistant/messages';
 import type {
@@ -42,6 +43,7 @@ export default function AssistantConversation({
     modelAvailability,
     model,
 }: AssistantConversationProps) {
+    const { t } = useTranslation();
     const liveTurn = useAssistantTurn(conversation.id, turn);
     const composer = useAssistantComposer(store.url(conversation.id));
     const availability = useModelAvailability(modelAvailability);
@@ -101,6 +103,9 @@ export default function AssistantConversation({
                             isDisabled={isDisabled}
                             onCheckAgain={availability.checkAgain}
                             onRetry={() => composer.send(liveTurn.text ?? '')}
+                            onContinue={() =>
+                                composer.send(t(CONTINUE_MESSAGE))
+                            }
                         />
                     </Thread>
                     <div

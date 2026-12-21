@@ -234,3 +234,24 @@ test('deleting a book clears the link of its conversations and keeps them', func
     expect($conversation->fresh())->not->toBeNull()
         ->and($conversation->fresh()->book_id)->toBeNull();
 });
+
+test('the continue message after a timed out turn goes through the same send flow', function () {
+    $conversation = assistantConversation('Fila');
+    $tracker = app(AssistantTurnTracker::class);
+    $tracker->start($conversation, 'O que tem na fila?');
+    $tracker->finish($conversation, AgentOutcome::TimedOut);
+    $message = __('Continue de onde parou, com o que você já consultou.');
+
+    $this->post(route('assistant.messages.store', $conversation), ['text' => $message])
+        ->assertRedirect(route('assistant.show', $conversation));
+
+    expect($tracker->state($conversation))->toMatchArray(['status' => 'running', 'text' => $message]);
+    Queue::assertPushed(RunAssistantTurn::class, fn (RunAssistantTurn $job) => $job->text === $message);
+});
+
+test('the continue message is sent in English when the app is in English', function () {
+    app()->setLocale('en');
+
+    expect(__('Continue de onde parou, com o que você já consultou.'))
+        ->toBe('Continue where you left off, with what you already looked up.');
+});

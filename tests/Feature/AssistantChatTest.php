@@ -9,6 +9,7 @@ use App\Services\Ai\Chat\ChatAgent;
 use App\Services\Ai\Chat\ChatMessage;
 use App\Services\Ai\Chat\ChatModel;
 use App\Services\Ai\Chat\ChatModelAvailability;
+use App\Services\Ai\Chat\ChatModelTimedOut;
 use App\Services\Ai\Chat\ChatModelUnavailable;
 use App\Services\Ai\Chat\ChatReply;
 use App\Services\Ai\Chat\ChatRole;
@@ -164,4 +165,24 @@ test('a conversation about a book keeps telling the model about it in every roun
 
     expect($model->receivedMessages)->toHaveCount(2)
         ->and($model->receivedMessages[1][0]->content)->toContain('aberto no app');
+});
+
+test('continuing after a timed out turn keeps what the model already looked up', function () {
+    queuedBookTitled('Dom Casmurro');
+    $model = new ScriptedChatModel([
+        new ChatReply('', [new ToolCall('get_queue')]),
+        new ChatModelTimedOut,
+        new ChatReply('Você tem 1 livro na fila.'),
+    ]);
+    $conversation = app(ChatConversationService::class)->start('O que tem na fila?');
+    $chat = assistantWith($model);
+
+    $timedOut = $chat->send($conversation, 'O que tem na fila?');
+    $continued = $chat->send($conversation, 'Continue de onde parou, com o que você já consultou.');
+
+    $received = $model->receivedMessages[2];
+    expect($timedOut->outcome)->toBe(AgentOutcome::TimedOut)
+        ->and($continued->outcome)->toBe(AgentOutcome::Answered)
+        ->and(array_map(fn (ChatMessage $message) => $message->role, array_slice($received, 1)))
+        ->toBe([ChatRole::User, ChatRole::Assistant, ChatRole::Tool, ChatRole::User]);
 });

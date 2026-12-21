@@ -12,6 +12,18 @@ export type FailedOutcome = Exclude<
     'answered' | 'model_unavailable'
 >;
 
+const CONTINUABLE_OUTCOMES: readonly FailedOutcome[] = [
+    'timed_out',
+    'no_answer',
+];
+
+export const CONTINUE_MESSAGE =
+    'Continue de onde parou, com o que você já consultou.';
+
+export function isContinuable(outcome: FailedOutcome): boolean {
+    return CONTINUABLE_OUTCOMES.includes(outcome);
+}
+
 export type ConversationNotice =
     | { kind: 'model'; availability: UnavailableAvailability }
     | { kind: 'failure'; outcome: FailedOutcome };

@@ -1133,6 +1133,8 @@
     "Não consegui consultar isso": "I could not look that up",
     "Uma das consultas falhou. Nada foi gravado. Você pode repetir a pergunta ou reformular.": "One of the lookups failed. Nothing was saved. You can repeat the question or rephrase it.",
     "Repetir a pergunta": "Repeat the question",
+    "Continuar de onde parou": "Continue where it left off",
+    "Continue de onde parou, com o que você já consultou.": "Continue where you left off, with what you already looked up.",
     "Confirmar": "Confirm",
     "Confirmar :count": "Confirm :count",
     "Proposta · nada é gravado sem a sua confirmação": "Proposal · nothing is saved without your confirmation",
