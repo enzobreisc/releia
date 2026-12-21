@@ -6,8 +6,31 @@ The quick log page (`/quick-log`) can be served from the Mac and installed on a 
 
 1. Install [Tailscale](https://tailscale.com/download) on the Mac and the phone and sign in to the same account.
 2. Build the front-end assets once (and again after front-end changes): `npm run build`.
-3. Copy `docs/com.releia.quicklog.plist` to `~/Library/LaunchAgents/`, replace `TAILSCALE_IP` with the output of `tailscale ip -4` and `PROJECT_PATH`, `PHP_PATH` and `HOME_PATH` with your paths, then run `launchctl load ~/Library/LaunchAgents/com.releia.quicklog.plist`.
-4. On the phone open `http://TAILSCALE_IP:8000/quick-log` and choose "Add to Home Screen".
+3. Generate and start the background service:
+
+   ```bash
+   php artisan releia:mobile-setup --load
+   ```
+
+   The command reads `docs/com.releia.quicklog.plist`, fills in the Tailscale address (from `tailscale ip -4`), the project path, the PHP binary and your home folder, and writes `~/Library/LaunchAgents/com.releia.quicklog.plist`. At the end it prints the URL to open on the phone and the name of the barcode Shortcut.
+
+   | Option | Effect |
+   | --- | --- |
+   | `--ip=100.x.y.z` | Use this address instead of asking Tailscale (also the way out when the `tailscale` command is not available). |
+   | `--output=PATH` | Write the plist somewhere else. |
+   | `--dry-run` | Print the plist instead of writing it. |
+   | `--force` | Overwrite an existing plist; without it the command refuses. |
+   | `--load` | Run `launchctl load` on the written file (macOS only). |
+
+4. On the phone open `http://TAILSCALE_IP:8000/quick-log` (the command prints the exact URL) and choose "Add to Home Screen".
+
+### Manual setup
+
+If you prefer not to use the command, or need to change something it does not cover:
+
+1. Copy `docs/com.releia.quicklog.plist` to `~/Library/LaunchAgents/`.
+2. Replace `TAILSCALE_IP` with the output of `tailscale ip -4`, and `PROJECT_PATH`, `PHP_PATH` and `HOME_PATH` with your paths.
+3. Run `launchctl load ~/Library/LaunchAgents/com.releia.quicklog.plist`.
 
 The server binds to the Tailscale address only, because the app has no login: nothing outside your tailnet can reach it.
 
