@@ -90,7 +90,10 @@ final class ReadingPresenter
             'page_from' => $session->page_from,
             'page_to' => $session->page_to,
             'pages' => $session->pages(),
+            'is_reread' => $session->is_reread,
             'minutes' => $session->minutes,
+            'started_at' => $session->started_at?->format('H:i'),
+            'ended_at' => $session->ended_at?->format('H:i'),
         ];
     }
 }

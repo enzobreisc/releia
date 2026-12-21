@@ -269,7 +269,7 @@ class StatsService
     public function heatmap(StatsPeriod $period): array
     {
         $pages = $this->inPeriod(ReadingSession::query(), 'read_on', $period)
-            ->selectRaw('date(read_on) AS day, SUM(MAX(page_to - page_from + 1, 0)) AS total')
+            ->selectRaw('date(read_on) AS day, SUM(pages_read) AS total')
             ->groupBy('day')
             ->toBase()
             ->pluck('total', 'day');
@@ -396,7 +396,7 @@ class StatsService
     private function sessionPagesByBucket(StatsPeriod $period, string $format): array
     {
         return $this->inPeriod(ReadingSession::query(), 'read_on', $period)
-            ->selectRaw('strftime(?, read_on) AS bucket, SUM(MAX(page_to - page_from + 1, 0)) AS total', [$format])
+            ->selectRaw('strftime(?, read_on) AS bucket, SUM(pages_read) AS total', [$format])
             ->groupBy('bucket')
             ->toBase()
             ->pluck('total', 'bucket')
@@ -423,7 +423,7 @@ class StatsService
     private function sessionPages(StatsPeriod $period): int
     {
         return (int) $this->inPeriod(ReadingSession::query(), 'read_on', $period)
-            ->selectRaw('COALESCE(SUM(MAX(page_to - page_from + 1, 0)), 0) AS total')
+            ->selectRaw('COALESCE(SUM(pages_read), 0) AS total')
             ->toBase()
             ->value('total');
     }

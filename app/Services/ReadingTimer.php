@@ -44,19 +44,13 @@ class ReadingTimer
     }
 
     /**
-     * The starting page is the last one read; if it is higher than the logged one, the book
-     * advances to it on save (pages read without being logged).
+     * The starting page is the last one read. Above the logged page, the book advances to it on
+     * save (pages read without being logged); below it, the session is a reread.
      */
     public function start(Book $book, int $startPage): void
     {
         $reading = $this->readings->readingFor($book);
         $pages = $book->pages;
-
-        if ($startPage < $reading->current_page) {
-            throw ValidationException::withMessages([
-                'start_page' => __('Você já registrou até a pág. :page.', ['page' => Number::format($reading->current_page)]),
-            ]);
-        }
 
         if ($pages !== null && $startPage >= $pages) {
             throw ValidationException::withMessages([
@@ -125,7 +119,7 @@ class ReadingTimer
         return max(0, $total - $timer['paused_seconds']);
     }
 
-    public function finish(int $pageTo): ?ReadingSession
+    public function finish(int $pageTo, ?int $minutes = null, ?int $pagesRead = null): ?ReadingSession
     {
         $timer = $this->current();
 
@@ -142,17 +136,26 @@ class ReadingTimer
             ]);
         }
 
-        $minutes = max(1, (int) round($this->elapsedSeconds($timer) / 60));
+        $minutes ??= max(1, (int) round($this->elapsedSeconds($timer) / 60));
+        $details = new SessionDetails(
+            pagesRead: $pagesRead,
+            startedAt: CarbonImmutable::parse($timer['started_at']),
+            endedAt: CarbonImmutable::parse($timer['paused_at'] ?? CarbonImmutable::now()),
+        );
 
         // In a transaction: if the session is refused, the starting page is not kept.
-        $session = DB::transaction(function () use ($reading, $timer, $pageTo, $minutes) {
+        $session = DB::transaction(function () use ($reading, $timer, $pageTo, $minutes, $details) {
+            if ($pageTo <= $reading->current_page) {
+                return $this->readings->registerReread($reading, $timer['start_page'], $pageTo, $minutes, Carbon::today(), $details);
+            }
+
             // Pages read before the timer, unlogged: the book advances up to the starting page.
             if ($timer['start_page'] > $reading->current_page) {
                 $reading->current_page = $timer['start_page'];
                 $reading->save();
             }
 
-            return $this->readings->registerSession($reading, $pageTo, $minutes, Carbon::today());
+            return $this->readings->registerSession($reading, $pageTo, $minutes, Carbon::today(), $details);
         });
 
         $this->discard();

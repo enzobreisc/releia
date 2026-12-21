@@ -123,6 +123,7 @@ class SampleLibrary
                 'read_on' => $day,
                 'page_from' => $from,
                 'page_to' => max($from, $to),
+                'pages_read' => max($from, $to) - $from + 1,
                 'minutes' => null,
             ]);
 

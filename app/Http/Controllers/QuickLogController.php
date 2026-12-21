@@ -129,9 +129,11 @@ class QuickLogController extends Controller
     {
         $data = $request->validate([
             'page_to' => ['required', 'integer', 'between:1,20000'],
+            'minutes' => ['nullable', 'integer', 'between:1,1440'],
+            'pages_read' => ['nullable', 'integer', 'between:1,20000'],
         ]);
 
-        $session = $this->timer->finish((int) $data['page_to']);
+        $session = $this->timer->finish((int) $data['page_to'], $data['minutes'] ?? null, $data['pages_read'] ?? null);
 
         if ($session !== null) {
             $this->flashSaved($request, $session);

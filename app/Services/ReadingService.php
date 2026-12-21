@@ -285,7 +285,7 @@ class ReadingService
      * "reading" on its own). Read or abandoned books must go back to "reading"
      * first, so a reading is not reopened by accident.
      */
-    public function registerSession(Reading $reading, int $pageTo, ?int $minutes, Carbon $readOn): ReadingSession
+    public function registerSession(Reading $reading, int $pageTo, ?int $minutes, Carbon $readOn, ?SessionDetails $details = null): ReadingSession
     {
         if (! in_array($reading->status, [ReadingStatus::WantToRead, ReadingStatus::Reading], true)) {
             throw ValidationException::withMessages([
@@ -301,12 +301,17 @@ class ReadingService
             ]);
         }
 
-        return DB::transaction(function () use ($reading, $pageTo, $minutes, $readOn) {
+        return DB::transaction(function () use ($reading, $pageTo, $minutes, $readOn, $details) {
+            $pageFrom = $reading->current_page + 1;
+
             $session = $reading->sessions()->create([
                 'read_on' => $readOn->toDateString(),
-                'page_from' => $reading->current_page + 1,
+                'page_from' => $pageFrom,
                 'page_to' => $pageTo,
+                'pages_read' => $this->pagesReadIn($pageFrom, $pageTo, $details),
                 'minutes' => $minutes,
+                'started_at' => $details?->startedAt,
+                'ended_at' => $details?->endedAt,
             ]);
 
             $reading->current_page = $pageTo;
@@ -320,6 +325,41 @@ class ReadingService
 
             return $session;
         });
+    }
+
+    /**
+     * Pages read again: the range was already behind the reading's current page, so the
+     * reading does not move and its status stays as it is.
+     */
+    public function registerReread(Reading $reading, int $startPage, int $pageTo, ?int $minutes, Carbon $readOn, ?SessionDetails $details = null): ReadingSession
+    {
+        $this->ensureWithinBook($reading, $pageTo);
+
+        if ($pageTo > $reading->current_page) {
+            throw ValidationException::withMessages([
+                'page_to' => __('Uma releitura termina até a pág. :page.', ['page' => Number::format($reading->current_page)]),
+            ]);
+        }
+
+        $pageFrom = $startPage + 1;
+
+        return $reading->sessions()->create([
+            'read_on' => $readOn->toDateString(),
+            'page_from' => $pageFrom,
+            'page_to' => $pageTo,
+            'pages_read' => $this->pagesReadIn($pageFrom, $pageTo, $details),
+            'is_reread' => true,
+            'minutes' => $minutes,
+            'started_at' => $details?->startedAt,
+            'ended_at' => $details?->endedAt,
+        ]);
+    }
+
+    private function pagesReadIn(int $pageFrom, int $pageTo, ?SessionDetails $details): int
+    {
+        $range = max(0, $pageTo - $pageFrom + 1);
+
+        return $details?->pagesRead === null ? $range : max(1, min($range, $details->pagesRead));
     }
 
     /**
@@ -339,11 +379,13 @@ class ReadingService
         $this->ensureWithinBook($reading, $pageTo);
 
         DB::transaction(function () use ($session, $reading, $readOn, $pageTo, $minutes) {
-            $wasLast = $session->page_to === $reading->current_page;
+            $wasLast = ! $session->is_reread && $session->page_to === $reading->current_page;
+            $skipped = $session->pages() < $session->page_to - $session->page_from + 1;
 
             $session->update([
                 'read_on' => $readOn->toDateString(),
                 'page_to' => $pageTo,
+                'pages_read' => $skipped ? min($session->pages_read, $pageTo - $session->page_from + 1) : $pageTo - $session->page_from + 1,
                 'minutes' => $minutes,
             ]);
 
@@ -360,7 +402,7 @@ class ReadingService
     public function deleteSession(ReadingSession $session): void
     {
         $reading = $session->reading;
-        $wasLast = $session->page_to === $reading->current_page;
+        $wasLast = ! $session->is_reread && $session->page_to === $reading->current_page;
 
         DB::transaction(function () use ($session, $reading, $wasLast) {
             $session->delete();
@@ -386,7 +428,7 @@ class ReadingService
 
         $totals = $reading->sessions()
             ->toBase()
-            ->selectRaw('count(distinct date(read_on)) as days, sum(page_to - page_from + 1) as pages_read')
+            ->selectRaw('count(distinct date(read_on)) as days, sum(pages_read) as pages_read')
             ->first();
 
         $days = (int) ($totals->days ?? 0);
@@ -412,7 +454,7 @@ class ReadingService
         $totals = $reading->sessions()
             ->toBase()
             ->whereNotNull('minutes')
-            ->selectRaw('sum(page_to - page_from + 1) as pages, sum(minutes) as minutes')
+            ->selectRaw('sum(pages_read) as pages, sum(minutes) as minutes')
             ->first();
 
         $minutes = (int) ($totals->minutes ?? 0);
@@ -454,7 +496,7 @@ class ReadingService
 
     private function syncCurrentPage(Reading $reading): void
     {
-        $last = $reading->sessions()->max('page_to');
+        $last = $reading->sessions()->where('is_reread', false)->max('page_to');
 
         if ($last !== null) {
             $reading->current_page = (int) $last;
