@@ -4,7 +4,6 @@ use App\Enums\NoteKind;
 use App\Enums\ProposalKind;
 use App\Enums\ProposalStatus;
 use App\Http\Presenters\ChatPresenter;
-use App\Http\Requests\InputLimits;
 use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatProposal;
@@ -13,6 +12,7 @@ use App\Models\Setting;
 use App\Services\Ai\Chat\ChatRole;
 use App\Services\ChatProposalService;
 use App\Services\GoalService;
+use App\Support\InputLimits;
 
 /** @param array<string, mixed> $attributes */
 function storedProposal(ProposalKind $kind, array $attributes): ChatProposal

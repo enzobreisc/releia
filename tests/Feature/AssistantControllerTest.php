@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Requests\InputLimits;
 use App\Jobs\RunAssistantTurn;
 use App\Models\ChatConversation;
 use App\Models\ChatEntry;
@@ -8,6 +7,7 @@ use App\Services\Ai\Chat\AgentOutcome;
 use App\Services\Ai\Chat\AssistantTurnTracker;
 use App\Services\Ai\Chat\ChatModel;
 use App\Services\Ai\Chat\ChatRole;
+use App\Support\InputLimits;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
