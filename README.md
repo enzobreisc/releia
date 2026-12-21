@@ -54,6 +54,8 @@ It is also a portfolio project, so the code is held to a written standard ([CLAU
 ## Features
 
 - **Add books in seconds** by ISBN or title: metadata and covers come from Open Library, Google Books and BrasilAPI, and are cached locally. A cover can also be taken from an Amazon product link.
+- **Find anything from the keyboard**: the command palette searches books and authors as you type, as well as jumping between screens ([details](docs/command-palette.md)).
+- **Start with a sample library**: an empty library opens to a short welcome with three first steps and an opt-in sample library, loaded only when no book exists.
 - **Log reading sessions** on the home page: drag the bar or type the page you are on, use +10, +25 or +50 to jump ahead, and press "I'm done" to finish. Press "Start session" to time the reading. A menu bar window, opened by a global shortcut (`⌘⇧L` by default), logs a session without leaving what you are doing.
 - **Log from your phone**: the same quick log installs on the home screen and talks to the Mac over [Tailscale](https://tailscale.com). See [Mobile](#mobile).
 - **Library** as a cover grid or a bookcase of named shelves: the bookcase starts with five empty shelves, where you create, rename and remove shelves and drag each book wherever you like, in any order; books without a shelf wait in a "No shelf" tray. Spines are drawn from the real edition's cover with a look per publisher.
@@ -63,7 +65,7 @@ It is also a portfolio project, so the code is held to a written standard ([CLAU
 - **Wrapped**: a yearly summary that can be exported as four images.
 - **Profile and Settings**: the profile is a portrait of the reader, with totals, pinned books, the year's spines and reading calendar. Goals, language and the Google Books key live on a Settings page.
 - **Queue, shopping list and suggestions**: plan what to read next, track the lowest price of a wanted edition on Estante Virtual, and get suggestions, each with its reason, from the books you rated highly, the ones you want to read and your shopping list.
-- **Assistant**: a chat about your library, backed by a local model. See [Assistant](#assistant).
+- **Assistant**: a chat about your library, backed by a local model, that can also open on a single book and continue a turn that ran out of time. See [Assistant](#assistant).
 - **Authors and timeline**: per-author reading stats with photos from Open Library or Wikipedia, and a timeline of readings by year.
 - **Bilingual interface** in Portuguese and English, including dates, numbers and money.
 - **Offline first**: everything lives in a local SQLite database and covers are downloaded to disk, so the app keeps working without a connection.
@@ -78,6 +80,16 @@ It is also a portfolio project, so the code is held to a written standard ([CLAU
 | ![Profile](docs/screenshots/profile.png) |                                            |
 
 <sub>Screenshots use the sample library of the web demo (`demo/export/seed.php`).</sub>
+
+<sub>Phone screens (390×844) of the quick log and the barcode flow, from the same sample library.</sub>
+
+| Quick log                                                                                  | Barcode: waiting for a scan                                                                             | Barcode: already in the library                                                                                              | Reading timer                                                                                            |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/mobile/quick-log.png" width="180" alt="Quick log on the phone"> | <img src="docs/screenshots/mobile/quick-log-add.png" width="180" alt="Barcode page waiting for a scan"> | <img src="docs/screenshots/mobile/quick-log-add-owned.png" width="180" alt="Barcode page for a book already in the library"> | <img src="docs/screenshots/mobile/quick-log-timer.png" width="180" alt="Quick log with a running timer"> |
+
+| Command palette                                                                  | Assistant                                            |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| ![Command palette searching books](docs/screenshots/desktop/command-palette.png) | ![Assistant](docs/screenshots/desktop/assistant.png) |
 
 ## Architecture
 
@@ -137,6 +149,8 @@ Technical highlights:
 The Assistant is a chat about your library. It answers from your books, notes, queue, shopping list and reading stats, and it can look up books you do not own, authors, prices and, when you set up web search, the web. The model runs on your Mac through [Ollama](https://ollama.com).
 
 It answers general questions briefly and uses `web_search` for recent facts, news and anything it is not sure about. Answers about books, authors and prices must come from a tool, never from the model's memory. The data that leaves the machine is the search terms sent to Open Library, the ISBN sent to Estante Virtual for prices and, if you configure it, the question terms sent to your own SearXNG instance, which forwards them to the search engines it uses.
+
+On a book page, **Ask the Assistant** opens a conversation about that book: the book is named in the prompt, so "this book" and "it" resolve, and every fact still comes from a tool. When a turn ends because it ran out of time or rounds, **Continue** resumes it without retyping the question ([details](docs/assistant-context.md)).
 
 The Assistant never changes your data on its own. The only tool that writes, `propose_action`, creates a proposal card in the chat, and nothing happens until you confirm it. You can discard the proposal instead.
 
@@ -235,6 +249,7 @@ The quick log (`/quick-log`) is one page with two shells: the menu bar window on
 
 - **Quick log**: records the page you are on, optionally timed with a stopwatch, with touch-sized controls on the phone.
 - **Barcode Shortcut**: the **+ Book** button runs an iOS Shortcut that scans a barcode and opens a confirmation page on the Mac. It looks the ISBN up in the same sources as the desktop app.
+- **Setup command**: `php artisan releia:mobile-setup` fills in the `launchd` agent with your Tailscale address and paths, supports `--dry-run`, and prints the URL to open on the phone.
 - **Lock screen widget**: a [Scriptable](https://scriptable.app) widget shows the running session with a live counter, or the last book read, the last seven days and the streak.
 
 ```mermaid
@@ -343,6 +358,8 @@ In development (`APP_DEBUG=true`) the native app uses `database/nativephp.sqlite
 | `php artisan releia:lookup "…"`           | searches book metadata without saving it                                      |
 | `php artisan releia:fill-shopping-prices` | looks up prices for the shopping list                                         |
 | `php artisan releia:evaluate-assistant`   | runs the fixed assistant questions against the sample library                 |
+| `php artisan releia:mobile-setup`         | writes the phone quick log `launchd` agent with your Tailscale address        |
+| `composer arch`                           | runs only the architecture tests                                              |
 
 ### Project structure
 
@@ -378,6 +395,7 @@ tests/Feature/          behavior tests per feature
 - [Architecture](docs/architecture.md): layers, the page-props contract, the two-shell quick log, the agent loop and the demo.
 - [Decision records](docs/adr/README.md): why the app is built this way, and what it costs.
 - [Mobile quick log](docs/mobile-quick-log.md): Tailscale setup, the barcode Shortcut and the widget.
+- [Command palette](docs/command-palette.md), [Assistant context](docs/assistant-context.md) and [Testing](docs/testing.md).
 - [Web demo](demo/README.md): export, golden pages and tests.
 - [Portfolio notes](docs/PORTFOLIO.md): what would make the project stronger, and how to present it.
 - [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md) and [Security policy](SECURITY.md).

@@ -54,6 +54,8 @@ Também é um projeto de portfólio, então o código segue um padrão escrito (
 ## Funcionalidades
 
 - **Adicione livros em segundos** por ISBN ou título: metadados e capas vêm da Open Library, do Google Books e da BrasilAPI, e ficam em cache local. Uma capa também pode ser tirada de um link de produto da Amazon.
+- **Ache qualquer coisa pelo teclado**: a paleta de comandos busca livros e autores enquanto você digita, além de pular entre telas ([detalhes](docs/command-palette.md)).
+- **Comece com uma biblioteca de exemplo**: com a biblioteca vazia, o app abre com uma boas-vindas curta, três primeiros passos e uma biblioteca de exemplo opcional, carregada só quando não existe nenhum livro.
 - **Registre sessões de leitura** na página inicial: arraste a barra ou digite a página em que você está, use +10, +25 ou +50 para avançar e clique em "Terminei" para concluir. Clique em "Iniciar sessão" para cronometrar a leitura. Uma janela na barra de menu, aberta com um atalho global (`⌘⇧L`, por padrão), registra a sessão sem sair do que você está fazendo.
 - **Registre pelo celular**: o mesmo registro rápido é instalado na tela de início e fala com o Mac pelo [Tailscale](https://tailscale.com). Veja [Celular](#celular).
 - **Biblioteca** em grade de capas ou numa estante de prateleiras nomeadas: a estante começa com cinco prateleiras vazias, onde você cria, renomeia e remove prateleiras e arrasta cada livro para onde quiser, em qualquer ordem; livros sem prateleira ficam na bandeja "Sem prateleira". As lombadas partem da capa real da edição, com um visual por editora.
@@ -63,7 +65,7 @@ Também é um projeto de portfólio, então o código segue um padrão escrito (
 - **Wrapped**: um resumo do ano que pode ser exportado como quatro imagens.
 - **Perfil e Ajustes**: o perfil é um retrato do leitor, com totais, livros fixados, as lombadas do ano e o calendário de leitura. Metas, idioma e a chave do Google Books ficam numa página de Ajustes.
 - **Fila, lista de compras e sugestões**: planeje a próxima leitura, acompanhe o menor preço de uma edição desejada no Estante Virtual e receba sugestões, cada uma com o motivo, a partir dos livros que você avaliou bem, dos que quer ler e da lista de compras.
-- **Assistente**: um chat sobre a sua biblioteca, com um modelo local. Veja [Assistente](#assistente).
+- **Assistente**: um chat sobre a sua biblioteca, com um modelo local, que também abre sobre um livro específico e continua um turno que ficou sem tempo. Veja [Assistente](#assistente).
 - **Autores e linha do tempo**: estatísticas de leitura por autor, com fotos da Open Library ou da Wikipedia, e uma linha do tempo das leituras por ano.
 - **Interface bilíngue** em português e inglês, incluindo datas, números e valores.
 - **Offline primeiro**: tudo fica num banco SQLite local e as capas são baixadas para o disco, então o app continua funcionando sem conexão.
@@ -78,6 +80,16 @@ Também é um projeto de portfólio, então o código segue um padrão escrito (
 | ![Perfil](docs/screenshots/profile.png)     |                                             |
 
 <sub>As telas usam a biblioteca de exemplo da demo web (`demo/export/seed.php`).</sub>
+
+<sub>Telas do celular (390×844) do registro rápido e do fluxo do código de barras, da mesma biblioteca de exemplo.</sub>
+
+| Registro rápido                                                                                | Código de barras: aguardando                                                                                            | Código de barras: já na biblioteca                                                                                                    | Cronômetro                                                                                                              |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/mobile/quick-log.png" width="180" alt="Registro rápido no celular"> | <img src="docs/screenshots/mobile/quick-log-add.png" width="180" alt="Página do código de barras aguardando a leitura"> | <img src="docs/screenshots/mobile/quick-log-add-owned.png" width="180" alt="Página do código de barras de um livro já na biblioteca"> | <img src="docs/screenshots/mobile/quick-log-timer.png" width="180" alt="Registro rápido com o cronômetro em andamento"> |
+
+| Paleta de comandos                                                                  | Assistente                                            |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| ![Paleta de comandos buscando livros](docs/screenshots/desktop/command-palette.png) | ![Assistente](docs/screenshots/desktop/assistant.png) |
 
 ## Arquitetura
 
@@ -137,6 +149,8 @@ Destaques técnicos:
 O Assistente é um chat sobre a sua biblioteca. Ele responde com base nos seus livros, notas, fila, lista de compras e estatísticas de leitura, e pode buscar livros que você não tem, autores, preços e, se você configurar a busca na web, a web. O modelo roda no seu Mac pelo [Ollama](https://ollama.com).
 
 Ele responde de forma breve a perguntas gerais e usa o `web_search` para fatos recentes, notícias e qualquer coisa de que não tenha certeza. Respostas sobre livros, autores e preços precisam vir de uma ferramenta, nunca da memória do modelo. Os dados que saem da máquina são os termos de busca enviados à Open Library, o ISBN enviado ao Estante Virtual para consultar preços e, se você configurar a busca na web, os termos da pergunta enviados à sua própria instância do SearXNG, que os repassa aos buscadores que ele usa.
+
+Na página de um livro, **Perguntar ao assistente** abre uma conversa sobre aquele livro: ele é citado no prompt, então "este livro" e "ele" são resolvidos, e cada fato continua vindo de uma ferramenta. Quando um turno termina por falta de tempo ou de rodadas, **Continuar** o retoma sem digitar a pergunta de novo ([detalhes](docs/assistant-context.md)).
 
 O Assistente nunca altera os seus dados sozinho. A única ferramenta que escreve, o `propose_action`, cria um cartão de proposta no chat, e nada acontece até você confirmar. Você também pode descartar a proposta.
 
@@ -235,6 +249,7 @@ O registro rápido (`/quick-log`) é uma página com dois invólucros: a janela 
 
 - **Registro rápido**: anota a página em que você está, com cronômetro opcional, e tem controles do tamanho do toque no celular.
 - **Atalho do código de barras**: o botão **+ Livro** roda um Atalho do iOS que escaneia o código de barras e abre uma página de confirmação no Mac. Ela busca o ISBN nas mesmas fontes do app de desktop.
+- **Comando de configuração**: `php artisan releia:mobile-setup` preenche o agente do `launchd` com o endereço do Tailscale e os caminhos, aceita `--dry-run` e mostra a URL para abrir no celular.
 - **Widget da tela de bloqueio**: um widget do [Scriptable](https://scriptable.app) mostra a sessão em andamento com um contador ao vivo, ou o último livro lido, os últimos sete dias e a sequência.
 
 ```mermaid
@@ -343,6 +358,8 @@ Em desenvolvimento (`APP_DEBUG=true`) o app nativo usa `database/nativephp.sqlit
 | `php artisan releia:lookup "…"`           | busca metadados de um livro sem salvar                                                            |
 | `php artisan releia:fill-shopping-prices` | busca os preços da lista de compras                                                               |
 | `php artisan releia:evaluate-assistant`   | roda as perguntas fixas do assistente contra a biblioteca de exemplo                              |
+| `php artisan releia:mobile-setup`         | grava o agente `launchd` do registro rápido do celular com o seu endereço do Tailscale            |
+| `composer arch`                           | roda só os testes de arquitetura                                                                  |
 
 ### Estrutura
 
@@ -380,6 +397,7 @@ Os documentos abaixo estão em inglês.
 - [Arquitetura](docs/architecture.md): camadas, o contrato de props das páginas, o registro rápido de dois invólucros, o laço do agente e a demonstração.
 - [Registros de decisão](docs/adr/README.md): por que o app é construído assim e o que isso custa.
 - [Registro rápido no celular](docs/mobile-quick-log.md): configuração do Tailscale, o Atalho do código de barras e o widget.
+- [Paleta de comandos](docs/command-palette.md), [Contexto do assistente](docs/assistant-context.md) e [Testes](docs/testing.md).
 - [Demonstração web](demo/README.md): exportação, páginas de referência e testes.
 - [Notas de portfólio](docs/PORTFOLIO.md): o que deixaria o projeto mais forte e como apresentá-lo.
 - [Contribuição](CONTRIBUTING.md), [Histórico de mudanças](CHANGELOG.md) e [Política de segurança](SECURITY.md).
