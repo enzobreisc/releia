@@ -1,10 +1,10 @@
 <?php
 
 use App\Enums\ReadingStatus;
-use App\Http\Requests\InputLimits;
 use App\Models\Author;
 use App\Models\Book;
 use App\Services\LibrarySearch;
+use App\Support\InputLimits;
 
 /**
  * @param  list<string>  $authors

@@ -4,13 +4,13 @@
 
 ## Keys
 
-| Key | Action |
-| --- | --- |
-| `⌘P` | Open the palette |
+| Key                | Action                                                                    |
+| ------------------ | ------------------------------------------------------------------------- |
+| `⌘P`               | Open the palette                                                          |
 | Type 2+ characters | Matching screens stay first, then a "Livros" group and an "Autores" group |
-| `↓` / `↑` | Move through every group, screens, books and authors |
-| `Enter` | Open the selected screen, book or author |
-| `Esc` | Close |
+| `↓` / `↑`          | Move through every group, screens, books and authors                      |
+| `Enter`            | Open the selected screen, book or author                                  |
+| `Esc`              | Close                                                                     |
 
 With an empty query the palette lists every screen.
 

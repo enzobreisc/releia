@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\InputLimits;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SearchLibraryRequest extends FormRequest
