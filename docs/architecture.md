@@ -70,7 +70,7 @@ The app has no authentication: it is a single-user local app. The only network b
 A page is a React component whose props are exactly what its presenter returns. The contract has three parts:
 
 1. **The controller** calls a presenter and passes the result to `Inertia::render('page-name', [...])`.
-2. **The presenter** (for example [`BookPresenter`](../app/Http/Presenters/BookPresenter.php), [`QueuePresenter`](../app/Http/Presenters/QueuePresenter.php), [`ChatPresenter`](../app/Http/Presenters/ChatPresenter.php)) returns plain arrays with snake_case keys. Money is in cents, dates are ISO strings, and enums are their string values. Presenters format nothing for display; formatting happens in React, through the language the user chose.
+2. **The presenter** (for example [`BookPresenter`](../app/Http/Presenters/BookPresenter.php), [`QueuePresenter`](../app/Http/Presenters/QueuePresenter.php), [`ChatPresenter`](../app/Http/Presenters/ChatPresenter.php)) returns plain arrays. Keys are snake_case (deferred props such as `modelAvailability` are the exception), money is in cents, dates are mostly ISO strings and enums are their string values. Display formatting is mostly left to React, through the language the user chose; the exceptions are labels built on the server, such as the assistant's tool labels and short dates (`DateLabel`), which go through `__()` and the support helpers.
 3. **The page** reads those props through the types in `resources/js/types`.
 
 [`HandleInertiaRequests`](../app/Http/Middleware/HandleInertiaRequests.php) adds the props every page gets: `locale`, `language_tag`, `native` (whether the page is inside the desktop shell), the sidebar `counts`, the current `toast`, the `reading_now` card and `has_live_session`. Slow data uses `Inertia::defer`, as the assistant page does for the model availability check.
@@ -99,19 +99,23 @@ sequenceDiagram
 
     You->>Shortcut: Tap + Book and scan the barcode
     Shortcut->>Mac: Open /quick-log/add?isbn=...
-    Mac->>Lookup: Resolve the ISBN
-    Lookup->>DB: Is it already in the library?
-    alt Already owned
-        Mac-->>You: Notice and a Read again button
-    else Not owned
-        Lookup->>Sources: Find the edition
-        alt Found
-            Mac-->>You: Book to confirm
-            You->>Mac: Choose Want to read, Reading or I've read it
-            Mac->>DB: Save the book
-            Mac-->>You: Books added in this round and Scan the next one
-        else Unknown or invalid code
-            Mac-->>You: Short form or a notice
+    Mac->>Lookup: Resolve the code
+    alt Not a valid ISBN
+        Mac-->>You: Notice, with a field to type the ISBN
+    else Valid ISBN
+        Lookup->>DB: Is it already in the library?
+        alt Already owned
+            Mac-->>You: Notice and a Read again button
+        else Not owned
+            Lookup->>Sources: Find the edition
+            alt Found
+                Mac-->>You: Book to confirm
+                You->>Mac: Choose Want to read, Reading or I've read it
+                Mac->>DB: Save the book
+                Mac-->>You: Books added in this round and Scan the next one
+            else No source knows the ISBN
+                Mac-->>You: Short form with the basics
+            end
         end
     end
 ```
