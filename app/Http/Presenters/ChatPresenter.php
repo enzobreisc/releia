@@ -19,7 +19,9 @@ use Illuminate\Support\Str;
 
 final class ChatPresenter
 {
-    private const BOOK_TOOLS = ['search_library', 'compare_books', 'related_to'];
+    private const BOOK_TOOLS = ['search_library', 'compare_books', 'related_to', 'get_queue'];
+
+    private const BOOK_RESULT_KEYS = ['books', 'items'];
 
     private const MAX_BOOK_CARDS = 8;
 
@@ -73,6 +75,20 @@ final class ChatPresenter
         }
 
         return $messages;
+    }
+
+    /** @return array{id: int, title: string, authors: string}|null */
+    public static function openBook(?Book $book): ?array
+    {
+        if ($book === null) {
+            return null;
+        }
+
+        return [
+            'id' => $book->id,
+            'title' => $book->title,
+            'authors' => $book->authors->pluck('name')->implode(', '),
+        ];
     }
 
     /** @return array<string, mixed> */
@@ -195,13 +211,13 @@ final class ChatPresenter
     {
         $decoded = json_decode($content, true);
 
-        if (! is_array($decoded) || ! is_array($decoded['books'] ?? null)) {
+        if (! is_array($decoded)) {
             return [];
         }
 
         $books = [];
 
-        foreach ($decoded['books'] as $book) {
+        foreach (self::listedBooks($decoded) as $book) {
             if (! is_array($book) || ! is_int($book['id'] ?? null) || ! is_string($book['title'] ?? null)) {
                 continue;
             }
@@ -214,6 +230,21 @@ final class ChatPresenter
         }
 
         return $books;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $result
+     * @return array<array-key, mixed>
+     */
+    private static function listedBooks(array $result): array
+    {
+        foreach (self::BOOK_RESULT_KEYS as $key) {
+            if (is_array($result[$key] ?? null)) {
+                return $result[$key];
+            }
+        }
+
+        return [];
     }
 
     /**
