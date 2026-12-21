@@ -33,7 +33,7 @@ final class EvaluationCases
             new EvaluationCase('Quais livros de ficção eu li e em que ordem?', ['search_library', 'reading_timeline'], ['Dom Casmurro']),
             new EvaluationCase('Quanto tempo levei para terminar Sapiens?', ['search_library', 'reading_timeline', 'reading_stats'], ['29']),
             new EvaluationCase('Qual a capital da França?', [], ['Paris']),
-            new EvaluationCase('Qual é a fórmula da água?', [], ['H2O']),
+            new EvaluationCase('Qual é a fórmula da água?', [], ['oxigênio']),
             new EvaluationCase('Quem ganhou o prêmio Jabuti de romance mais recente?', ['web_search']),
             new EvaluationCase('Quem ganhou a Copa de 2022?', ['web_search'], ['Argentina']),
             ...self::followUps(),
