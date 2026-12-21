@@ -165,3 +165,29 @@ test('a user message starts a new turn so books of the previous turn get no card
     expect($messages[1]['books'])->toHaveCount(1)
         ->and($messages[3]['books'])->toBe([]);
 });
+
+test('every library book named in the answer gets a card carrying the id its link opens', function () {
+    $first = ratedBook('Dom Casmurro', 'Machado de Assis', 5);
+    $second = ratedBook('Memórias Póstumas', 'Machado de Assis', 4);
+    $unnamed = ratedBook('Quincas Borba', 'Machado de Assis', 3);
+
+    $cards = cardsOf(assistantTurn('Dom Casmurro e Memórias Póstumas.', [
+        ['search_library', array_map(bookReference(...), [$first, $second, $unnamed])],
+    ]));
+
+    expect(array_column($cards[1], 'id'))->toBe([$first->id, $second->id]);
+});
+
+test('books of the queue named in the answer get cards', function () {
+    $book = ratedBook('Dom Casmurro', 'Machado de Assis', 5);
+    $conversation = ChatConversation::create(['title' => 'Fila']);
+    $conversation->entries()->create(['role' => ChatRole::User, 'content' => 'O que tem na fila?']);
+    $conversation->entries()->create([
+        'role' => ChatRole::Tool,
+        'content' => json_encode(['count' => 1, 'items' => [['position' => 1, ...bookReference($book)]]], JSON_THROW_ON_ERROR),
+        'tool_name' => 'get_queue',
+    ]);
+    $conversation->entries()->create(['role' => ChatRole::Assistant, 'content' => 'Na fila você tem Dom Casmurro.']);
+
+    expect(array_column(cardsOf($conversation)[1], 'id'))->toBe([$book->id]);
+});

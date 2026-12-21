@@ -156,6 +156,7 @@ Route::post('/assistant', [AssistantController::class, 'store'])->name('assistan
 Route::get('/assistant/{conversation}', [AssistantController::class, 'show'])->whereNumber('conversation')->name('assistant.show');
 Route::post('/assistant/{conversation}/messages', [AssistantController::class, 'send'])->whereNumber('conversation')->name('assistant.messages.store');
 Route::get('/assistant/{conversation}/turn', [AssistantController::class, 'turn'])->whereNumber('conversation')->name('assistant.turn');
+Route::delete('/assistant/{conversation}/book', [AssistantController::class, 'forgetBook'])->whereNumber('conversation')->name('assistant.book.destroy');
 Route::delete('/assistant/{conversation}', [AssistantController::class, 'destroy'])->whereNumber('conversation')->name('assistant.destroy');
 Route::post('/assistant/proposals/confirm', [AssistantProposalController::class, 'confirm'])->name('assistant.proposals.confirm');
 Route::post('/assistant/proposals/discard', [AssistantProposalController::class, 'discard'])->name('assistant.proposals.discard');

@@ -9,7 +9,10 @@ const COUNTER_VISIBLE_FROM_REMAINING = 100;
 
 type SendOptions = { clearsText: boolean };
 
-export function useAssistantComposer(submitUrl: string) {
+export function useAssistantComposer(
+    submitUrl: string,
+    bookId: number | null = null,
+) {
     const [text, setText] = useState('');
     const [serverError, setServerError] = useState<string | null>(null);
     const [isSending, setSending] = useState(false);
@@ -21,7 +24,9 @@ export function useAssistantComposer(submitUrl: string) {
 
         router.post(
             submitUrl,
-            { text: message },
+            bookId === null
+                ? { text: message }
+                : { text: message, book_id: bookId },
             {
                 preserveState: true,
                 preserveScroll: true,

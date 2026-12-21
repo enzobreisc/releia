@@ -1,5 +1,6 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { AssistantFrame } from '@/components/assistant/assistant-frame';
+import { BookContextChip } from '@/components/assistant/book-context-chip';
 import { Composer } from '@/components/assistant/composer';
 import { ConversationsSheetButton } from '@/components/assistant/conversations-sheet-button';
 import { ModelNotice } from '@/components/assistant/model-notice';
@@ -12,10 +13,15 @@ import {
 } from '@/hooks/use-assistant-composer';
 import { useModelAvailability } from '@/hooks/use-model-availability';
 import { useTranslation } from '@/hooks/use-translation';
-import { store } from '@/routes/assistant';
-import type { ConversationCard, SuggestionAvailability } from '@/types';
+import { index, store } from '@/routes/assistant';
+import type {
+    ConversationCard,
+    OpenBook,
+    SuggestionAvailability,
+} from '@/types';
 
 type AssistantProps = {
+    book: OpenBook | null;
     conversations: ConversationCard[];
     modelAvailability?: SuggestionAvailability;
     model: string;
@@ -24,12 +30,13 @@ type AssistantProps = {
 const LOGO_SIZE = 40;
 
 export default function Assistant({
+    book,
     conversations,
     modelAvailability,
     model,
 }: AssistantProps) {
     const { t } = useTranslation();
-    const composer = useAssistantComposer(store.url());
+    const composer = useAssistantComposer(store.url(), book?.id ?? null);
     const availability = useModelAvailability(modelAvailability);
     const isDisabled =
         composer.isSending || availability.unavailability !== null;
@@ -48,6 +55,14 @@ export default function Assistant({
                     {t('Em que posso ajudar?')}
                 </h1>
                 <div className="flex w-full max-w-2xl flex-col gap-3">
+                    {book !== null && (
+                        <div className="flex justify-center">
+                            <BookContextChip
+                                book={book}
+                                onRemove={() => router.visit(index.url())}
+                            />
+                        </div>
+                    )}
                     {availability.unavailability !== null && (
                         <ModelNotice
                             availability={availability.unavailability}
@@ -68,6 +83,7 @@ export default function Assistant({
                         onSubmit={composer.submit}
                     />
                     <StarterQuestions
+                        isAboutBook={book !== null}
                         isDisabled={isDisabled}
                         onChoose={(question) => {
                             composer.changeText(question);

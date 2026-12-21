@@ -7,18 +7,27 @@ const STARTER_QUESTIONS = [
     'Quais autores eu mais li?',
 ] as const;
 
+const BOOK_STARTER_QUESTIONS = [
+    'O que eu anotei sobre este livro?',
+    'Quanto falta para eu terminar?',
+    'Livros parecidos com este',
+] as const;
+
 export function StarterQuestions({
+    isAboutBook,
     isDisabled,
     onChoose,
 }: {
+    isAboutBook: boolean;
     isDisabled: boolean;
     onChoose: (question: string) => void;
 }) {
     const { t } = useTranslation();
+    const questions = isAboutBook ? BOOK_STARTER_QUESTIONS : STARTER_QUESTIONS;
 
     return (
         <ul className="flex flex-wrap justify-center gap-2">
-            {STARTER_QUESTIONS.map((question) => (
+            {questions.map((question) => (
                 <li key={question}>
                     <Button
                         variant="secondary"

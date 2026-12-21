@@ -48,6 +48,8 @@ final class EvaluationCases
             new EvaluationCase('E o Hobbit?', ['search_library'], ['310'], ['Quantas páginas tem Duna?']),
             new EvaluationCase('E para Sapiens?', ['search_library'], ['4'], ['Qual nota eu dei para Torto Arado?']),
             new EvaluationCase('E quais eu abandonei?', ['search_library'], ['Ensaio sobre a cegueira'], ['O que estou lendo agora?']),
+            new EvaluationCase('Quantas páginas tem ele?', ['search_library'], ['688'], [], 'Duna'),
+            new EvaluationCase('Quem escreveu este livro?', ['search_library'], ['Harari'], [], 'Sapiens'),
         ];
     }
 }

@@ -20,9 +20,10 @@ import {
     type RouteContext,
 } from '../server/router';
 import type { ChatConversationRow, DemoState } from '../state/types';
+import { localDateTime } from '../state/dates';
 import { requiredText } from '../support/form-input';
 import { checkMaxLength, FormErrors } from '../support/form-errors';
-import { integerOrNull } from './route-input';
+import { bookIdOf, integerOrNull } from './route-input';
 import { formRefusable } from './flash';
 
 const ASSISTANT_PATH = '/assistant';
@@ -72,6 +73,19 @@ function messageOf(errors: FormErrors, value: unknown): string {
     return text;
 }
 
+/** StoreAssistantMessageRequest: book_id is optional, and when given it is the id of a book that exists. */
+function optionalBookIdOf(
+    state: DemoState,
+    errors: FormErrors,
+    value: unknown,
+): number | null {
+    if (value === null || value === undefined || value === '') {
+        return null;
+    }
+
+    return bookIdOf(state, errors, value);
+}
+
 /**
  * The demo answers with its own note instead of the model: the message and that note are stored
  * as a turn, without tool chips, so the thread looks as the app's does after an answer.
@@ -104,12 +118,14 @@ function startFromStartPage(context: RouteContext) {
     const { state, body, locale } = context;
     const errors = new FormErrors(locale);
     const text = messageOf(errors, body.text);
+    const bookId = optionalBookIdOf(state, errors, body.book_id);
 
     errors.throwIfAny();
 
     const conversation = startConversation(
         state,
         conversationTitleOf(text),
+        bookId,
         new Date(),
     );
 
@@ -135,10 +151,13 @@ function sendInConversation(context: RouteContext) {
     return redirect(conversationPath(conversation.id));
 }
 
-route('GET', ASSISTANT_PATH, ({ state, today }) =>
+route('GET', ASSISTANT_PATH, ({ state, query, today }) =>
     render(
         'assistant',
-        assistantStartPageProps(createReadModel(state, today, new Date())),
+        assistantStartPageProps(
+            createReadModel(state, today, new Date()),
+            integerOrNull(query.get('book')),
+        ),
     ),
 );
 
@@ -158,8 +177,7 @@ route('GET', CONVERSATION_PATH, (context) => {
         'assistant-conversation',
         conversationPageProps(
             createReadModel(state, today, new Date()),
-            conversation.id,
-            conversation.title,
+            conversation,
         ),
     );
 });
@@ -173,6 +191,20 @@ route('GET', `${CONVERSATION_PATH}/turn`, (context) => {
 route('POST', `${CONVERSATION_PATH}/messages`, (context) =>
     formRefusable(() => sendInConversation(context)),
 );
+
+route('DELETE', `${CONVERSATION_PATH}/book`, (context) => {
+    const { state, params } = context;
+    const conversation = conversationOf(state, params);
+
+    if (conversation === undefined) {
+        return notFound(context);
+    }
+
+    conversation.book_id = null;
+    conversation.updated_at = localDateTime(new Date());
+
+    return redirect(conversationPath(conversation.id));
+});
 
 route('DELETE', CONVERSATION_PATH, (context) => {
     const { state, params } = context;
