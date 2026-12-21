@@ -18,6 +18,7 @@ use App\Http\Controllers\LiveSessionController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QueueController;
+use App\Http\Controllers\QuickLogBookController;
 use App\Http\Controllers\QuickLogController;
 use App\Http\Controllers\ReadingController;
 use App\Http\Controllers\ReadingSessionController;
@@ -96,6 +97,8 @@ Route::post('/quick-log/timer/resume', [QuickLogController::class, 'resume'])->n
 Route::post('/quick-log/timer/finish', [QuickLogController::class, 'finish'])->name('quick-log.timer.finish');
 Route::delete('/quick-log/timer', [QuickLogController::class, 'discard'])->name('quick-log.timer.discard');
 Route::post('/quick-log/books', [QuickLogController::class, 'startBook'])->name('quick-log.books');
+Route::get('/quick-log/add', [QuickLogBookController::class, 'show'])->name('quick-log.add');
+Route::post('/quick-log/add', [QuickLogBookController::class, 'store'])->name('quick-log.add.store');
 
 // Profile, settings, timeline and stats
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');

@@ -1,7 +1,9 @@
 import { Link } from '@inertiajs/react';
-import { Chip } from '@/components/form';
+import { buttonClass, Chip } from '@/components/form';
+import { PlusIcon } from '@/components/icons';
 import { useTranslation } from '@/hooks/use-translation';
 import { home } from '@/routes';
+import { SCAN_SHORTCUT_URL } from '@/components/quick-log-add/constants';
 import { formatShortcut } from './format-shortcut';
 import type { QuickLogView } from './quick-log-view';
 
@@ -56,12 +58,25 @@ export function QuickLogHeader({
                     </span>
                 )}
                 {!native && (
-                    <Link
-                        href={home.url()}
-                        className="py-2 text-body font-bold text-link"
-                    >
-                        {t('Fechar')}
-                    </Link>
+                    <>
+                        <a
+                            href={SCAN_SHORTCUT_URL}
+                            className={buttonClass({
+                                variant: 'secondary',
+                                size: 'md',
+                                className: 'min-h-11 gap-1.5',
+                            })}
+                        >
+                            <PlusIcon width={14} height={14} />
+                            {t('Livro')}
+                        </a>
+                        <Link
+                            href={home.url()}
+                            className="py-2 text-body font-bold text-link"
+                        >
+                            {t('Fechar')}
+                        </Link>
+                    </>
                 )}
             </div>
         </header>

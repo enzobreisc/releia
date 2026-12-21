@@ -11,6 +11,18 @@ The quick log page (`/quick-log`) can be served from the Mac and installed on a 
 
 The server binds to the Tailscale address only, because the app has no login: nothing outside your tailnet can reach it.
 
+## Add books with the barcode
+
+The **+ Book** button on the phone quick log runs an iOS Shortcut named `releia-livro`. The Shortcut scans the barcode of a book and opens a confirmation page served by the Mac, which looks the ISBN up in the same sources as the desktop app. A Shortcut file cannot be shipped in the repository, so build it once on the phone:
+
+1. In the Shortcuts app create a shortcut named exactly `releia-livro`.
+2. Add the action **Scan QR or Barcode**.
+3. Add **Open URLs** with `http://TAILSCALE_IP:8000/quick-log/add?isbn=` followed by the scanned code (the **Barcode** variable of the previous action).
+
+The page then shows one of four things: the book to confirm (choose Want to read, Reading or I've read it, which adds the book without a finish date), a notice that the book is already in the library with a **Read again** button, a short form when no source knows the code, or, after each save, the list of books added in the round with **Scan the next one**. Type an ISBN there when the barcode does not scan.
+
+When the Mac is off, asleep or out of the tailnet, the Open URLs step fails and iOS shows its own error: Releia cannot answer a page the Mac does not serve.
+
 ## Lock screen widget
 
 [`docs/scriptable/reading-timer.js`](scriptable/reading-timer.js) is a [Scriptable](https://scriptable.app) widget for the lock screen. While a session runs it shows the book and a live counter; when nothing is running it shows the book you last read, the last seven days and the streak. It reads `GET /quick-log/timer`.
