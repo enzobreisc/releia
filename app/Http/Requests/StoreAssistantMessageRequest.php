@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Book;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreAssistantMessageRequest extends FormRequest
@@ -16,7 +17,10 @@ class StoreAssistantMessageRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['text' => ['required', 'string', 'max:'.InputLimits::CHAT_MESSAGE]];
+        return [
+            'text' => ['required', 'string', 'max:'.InputLimits::CHAT_MESSAGE],
+            'book_id' => ['nullable', 'integer', 'exists:books,id'],
+        ];
     }
 
     /**
@@ -28,6 +32,11 @@ class StoreAssistantMessageRequest extends FormRequest
             'text.required' => __('Escreva uma mensagem.'),
             'text.max' => __('A mensagem pode ter até :max caracteres.'),
         ];
+    }
+
+    public function book(): ?Book
+    {
+        return $this->filled('book_id') ? Book::find($this->integer('book_id')) : null;
     }
 
     public function text(): string

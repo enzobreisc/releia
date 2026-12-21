@@ -130,3 +130,38 @@ test('sending a message moves the conversation updated_at forward', function () 
 
     expect($conversation->refresh()->updated_at->greaterThan($startedAt))->toBeTrue();
 });
+
+test('a conversation about a book tells the model which book is open', function () {
+    $book = Book::factory()->withAuthors(['Frank Herbert'])->create(['title' => 'Duna']);
+    $model = new ScriptedChatModel([new ChatReply('Tem 688 páginas.')]);
+    $conversation = app(ChatConversationService::class)->start('Quantas páginas tem?', $book);
+
+    assistantWith($model)->send($conversation, 'Quantas páginas tem?');
+
+    expect($model->receivedMessages[0][0]->content)->toContain('livro "Duna" de Frank Herbert (id '.$book->id.') aberto no app');
+});
+
+test('a conversation without a book does not mention an open book', function () {
+    Book::factory()->create(['title' => 'Duna']);
+    $model = new ScriptedChatModel([new ChatReply('Oi.')]);
+    $conversation = app(ChatConversationService::class)->start('Oi');
+
+    assistantWith($model)->send($conversation, 'Oi');
+
+    expect($model->receivedMessages[0][0]->content)->not->toContain('aberto no app');
+});
+
+test('a conversation about a book keeps telling the model about it in every round', function () {
+    $book = Book::factory()->create(['title' => 'Duna']);
+    queuedBookTitled('Dom Casmurro');
+    $model = new ScriptedChatModel([
+        new ChatReply('', [new ToolCall('get_queue')]),
+        new ChatReply('Tem um livro na fila.'),
+    ]);
+    $conversation = app(ChatConversationService::class)->start('E a fila?', $book);
+
+    assistantWith($model)->send($conversation, 'E a fila?');
+
+    expect($model->receivedMessages)->toHaveCount(2)
+        ->and($model->receivedMessages[1][0]->content)->toContain('aberto no app');
+});

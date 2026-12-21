@@ -3,7 +3,9 @@
 namespace App\Services\Ai\Chat;
 
 use App\Enums\Locale;
+use App\Models\Book;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Str;
 
 final class ChatSystemPrompt
 {
@@ -50,6 +52,8 @@ final class ChatSystemPrompt
 
     private const SET_GOAL_RULE = '- Para definir ou ajustar a meta de leitura, chame propose_action com kind set_goal e yearly_goal (livros por ano) e/ou daily_goal (páginas por dia).';
 
+    private const OPEN_BOOK = 'O usuário está com o livro "{title}"{authors} (id {id}) aberto no app. "Este livro", "esse livro" e "ele" se referem a esse livro. Ainda assim, use as ferramentas para qualquer fato sobre ele.';
+
     private const RULES = [
         'Regras:',
         '- Use as ferramentas para consultar os dados e afirme somente o que elas retornaram. Nunca responda fatos sobre livros, autores ou preços de memória.',
@@ -79,15 +83,31 @@ final class ChatSystemPrompt
         self::WEB_SEARCH_RULE,
     ];
 
-    public static function for(CarbonInterface $today, ?Locale $locale = null): ChatMessage
+    public static function for(CarbonInterface $today, ?Locale $locale = null, ?Book $openBook = null): ChatMessage
     {
-        $text = implode("\n", [self::INTRODUCTION, self::SCOPE, ...self::RULES]);
+        $text = implode("\n", [self::INTRODUCTION, self::SCOPE, ...self::openBookLines($openBook), ...self::RULES]);
 
         return ChatMessage::system(strtr($text, [
             '{date}' => $today->format(self::DATE_FORMAT),
             '{year}' => (string) $today->year,
             '{language}' => self::languageRule($locale ?? self::currentLocale()),
         ]));
+    }
+
+    /** @return list<string> */
+    private static function openBookLines(?Book $book): array
+    {
+        if ($book === null) {
+            return [];
+        }
+
+        $authors = $book->authors->pluck('name')->implode(', ');
+
+        return [strtr(self::OPEN_BOOK, [
+            '{title}' => Str::squish($book->title),
+            '{authors}' => $authors === '' ? '' : ' de '.Str::squish($authors),
+            '{id}' => (string) $book->id,
+        ])];
     }
 
     private static function languageRule(Locale $locale): string

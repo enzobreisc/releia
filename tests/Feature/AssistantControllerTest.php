@@ -2,6 +2,7 @@
 
 use App\Http\Requests\InputLimits;
 use App\Jobs\RunAssistantTurn;
+use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatEntry;
 use App\Services\Ai\Chat\AgentOutcome;
@@ -166,4 +167,70 @@ test('an unknown conversation answers not found', function () {
     $this->get('/assistant/999')->assertNotFound();
     $this->getJson('/assistant/999/turn')->assertNotFound();
     $this->post('/assistant/999/messages', ['text' => 'Oi'])->assertNotFound();
+});
+
+test('a conversation started with a book is tied to it', function () {
+    $book = Book::factory()->create(['title' => 'Duna']);
+
+    $this->post(route('assistant.store'), ['text' => 'Quanto falta?', 'book_id' => $book->id]);
+
+    expect(ChatConversation::sole()->book_id)->toBe($book->id);
+});
+
+test('a conversation started without a book is tied to none', function () {
+    $this->post(route('assistant.store'), ['text' => 'Quanto falta?']);
+
+    expect(ChatConversation::sole()->book_id)->toBeNull();
+});
+
+test('a conversation cannot be tied to a book that does not exist', function () {
+    $this->post(route('assistant.store'), ['text' => 'Quanto falta?', 'book_id' => 999])
+        ->assertSessionHasErrors('book_id');
+
+    expect(ChatConversation::count())->toBe(0);
+});
+
+test('the start page about a book offers it as the context', function () {
+    $book = Book::factory()->withAuthors(['Frank Herbert'])->create(['title' => 'Duna']);
+
+    $this->get(route('assistant.index', ['book' => $book->id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('book', ['id' => $book->id, 'title' => 'Duna', 'authors' => 'Frank Herbert']));
+});
+
+test('the start page has no book context by default or for an unknown book', function () {
+    $this->get(route('assistant.index'))->assertInertia(fn (Assert $page) => $page->where('book', null));
+    $this->get(route('assistant.index', ['book' => 999]))->assertInertia(fn (Assert $page) => $page->where('book', null));
+});
+
+test('an open conversation shows the book it is about and another conversation shows none', function () {
+    $book = Book::factory()->create(['title' => 'Duna']);
+    $about = ChatConversation::create(['title' => 'Sobre Duna', 'book_id' => $book->id]);
+    $other = assistantConversation('Outra');
+
+    $this->get(route('assistant.show', $about))
+        ->assertInertia(fn (Assert $page) => $page->where('conversation.book.id', $book->id)->where('conversation.book.title', 'Duna'));
+    $this->get(route('assistant.show', $other))
+        ->assertInertia(fn (Assert $page) => $page->where('conversation.book', null));
+});
+
+test('removing the book context clears only that conversation', function () {
+    $book = Book::factory()->create();
+    $about = ChatConversation::create(['title' => 'Sobre', 'book_id' => $book->id]);
+    $sibling = ChatConversation::create(['title' => 'Irmã', 'book_id' => $book->id]);
+
+    $this->delete(route('assistant.book.destroy', $about))->assertRedirect(route('assistant.show', $about));
+
+    expect($about->fresh()->book_id)->toBeNull()
+        ->and($sibling->fresh()->book_id)->toBe($book->id);
+});
+
+test('deleting a book clears the link of its conversations and keeps them', function () {
+    $book = Book::factory()->create();
+    $conversation = ChatConversation::create(['title' => 'Sobre', 'book_id' => $book->id]);
+
+    $book->delete();
+
+    expect($conversation->fresh())->not->toBeNull()
+        ->and($conversation->fresh()->book_id)->toBeNull();
 });

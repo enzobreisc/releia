@@ -20,7 +20,7 @@ final class AssistantChat
         // Stored first, so a proposal made during the turn points at this message.
         $this->conversations->append($conversation, [ChatMessage::user($text)]);
 
-        $result = $this->agent->reply($this->conversations->history($conversation), $progress);
+        $result = $this->agent->reply($this->conversations->history($conversation), $progress, $conversation->book);
 
         $this->conversations->append($conversation, $result->newMessages);
 
