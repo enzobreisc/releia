@@ -74,6 +74,7 @@ export function homeProps(
 
     return {
         reader_name: readerName(model),
+        is_library_empty: model.state.tables.books.length === 0,
         reading: readingsInProgress(model).map((reading) =>
             homeReading(model, reading),
         ),

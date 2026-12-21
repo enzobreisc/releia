@@ -22,6 +22,7 @@ use App\Http\Controllers\QuickLogBookController;
 use App\Http\Controllers\QuickLogController;
 use App\Http\Controllers\ReadingController;
 use App\Http\Controllers\ReadingSessionController;
+use App\Http\Controllers\SampleLibraryController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShelfOrderController;
 use App\Http\Controllers\ShoppingController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\WrappedController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::post('/sample-library', [SampleLibraryController::class, 'store'])->name('sample-library.store');
 
 // Library and books
 Route::get('/library', [LibraryController::class, 'index'])->name('library.index');
