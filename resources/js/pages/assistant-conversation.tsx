@@ -1,4 +1,6 @@
+import { router } from '@inertiajs/react';
 import { AssistantFrame } from '@/components/assistant/assistant-frame';
+import { BookContextChip } from '@/components/assistant/book-context-chip';
 import { Composer } from '@/components/assistant/composer';
 import { ConversationNoticeBox } from '@/components/assistant/conversation-notice';
 import { ConversationsSheetButton } from '@/components/assistant/conversations-sheet-button';
@@ -13,16 +15,18 @@ import { useAssistantTurn } from '@/hooks/use-assistant-turn';
 import { useModelAvailability } from '@/hooks/use-model-availability';
 import { useScrollToLatest } from '@/hooks/use-scroll-to-latest';
 import { conversationNoticeOf } from '@/lib/assistant';
+import { destroy as forgetBook } from '@/routes/assistant/book';
 import { store } from '@/routes/assistant/messages';
 import type {
     AssistantTurn,
     ChatMessage,
     ConversationCard,
+    OpenBook,
     SuggestionAvailability,
 } from '@/types';
 
 type AssistantConversationProps = {
-    conversation: { id: number; title: string };
+    conversation: { id: number; title: string; book: OpenBook | null };
     messages: ChatMessage[];
     conversations: ConversationCard[];
     turn: AssistantTurn;
@@ -62,12 +66,32 @@ export default function AssistantConversation({
         >
             <div className="flex flex-1 flex-col max-md:-mb-42 md:-mb-26">
                 <div className="flex flex-1 flex-col gap-7">
-                    <div className="flex justify-end gap-2">
-                        <ConversationsSheetButton
-                            conversations={conversations}
-                            activeConversationId={conversation.id}
-                        />
-                        <DeleteConversation conversationId={conversation.id} />
+                    <div className="flex items-center justify-between gap-2">
+                        {conversation.book !== null ? (
+                            <BookContextChip
+                                book={conversation.book}
+                                onRemove={() =>
+                                    router.delete(
+                                        forgetBook.url(conversation.id),
+                                        {
+                                            preserveScroll: true,
+                                            preserveState: true,
+                                        },
+                                    )
+                                }
+                            />
+                        ) : (
+                            <span />
+                        )}
+                        <div className="flex gap-2">
+                            <ConversationsSheetButton
+                                conversations={conversations}
+                                activeConversationId={conversation.id}
+                            />
+                            <DeleteConversation
+                                conversationId={conversation.id}
+                            />
+                        </div>
                     </div>
                     <Thread messages={messages} turn={liveTurn}>
                         <ConversationNoticeBox
