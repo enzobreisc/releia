@@ -39,11 +39,11 @@ function accentedChatTool(): ChatTool
     };
 }
 
-test('the registry lists the fifteen tools, each under a unique name', function () {
+test('the registry lists the sixteen tools, each under a unique name', function () {
     $names = array_map(fn (ToolDefinition $definition) => $definition->name, app(ToolRegistry::class)->definitions());
 
-    expect($names)->toHaveCount(15)
-        ->and(array_unique($names))->toHaveCount(15)
+    expect($names)->toHaveCount(16)
+        ->and(array_unique($names))->toHaveCount(16)
         ->and($names)->toEqualCanonicalizing([
             'search_library',
             'get_queue',
@@ -60,11 +60,12 @@ test('the registry lists the fifteen tools, each under a unique name', function 
             'reading_timeline',
             'library_gaps',
             'related_to',
+            'web_search',
         ]);
 });
 
 test('every search tool tells the model to use filters only when the user asks', function () {
-    $toolsWithoutFilters = ['propose_action', 'taste_profile', 'recommend_books', 'compare_books', 'library_gaps', 'related_to'];
+    $toolsWithoutFilters = ['propose_action', 'taste_profile', 'recommend_books', 'compare_books', 'library_gaps', 'related_to', 'web_search'];
     $definitions = array_filter(app(ToolRegistry::class)->definitions(), fn (ToolDefinition $definition): bool => ! in_array($definition->name, $toolsWithoutFilters, true));
     $descriptions = array_map(fn (ToolDefinition $definition) => $definition->description, $definitions);
 

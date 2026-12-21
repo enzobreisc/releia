@@ -99,7 +99,7 @@ Sem chave, o Google Books divide uma cota diária entre todos e costuma recusar 
 
 ## Assistente (opcional)
 
-O Assistente é um chat sobre a sua biblioteca. Ele responde com base nos seus livros, notas, fila, lista de compras e estatísticas de leitura, e pode buscar livros que você não tem, autores e preços. O modelo roda no seu Mac pelo [Ollama](https://ollama.com). O único dado que sai da máquina são os termos de busca enviados à Open Library e o ISBN enviado ao Estante Virtual para consultar preços.
+O Assistente é um chat sobre a sua biblioteca. Ele responde com base nos seus livros, notas, fila, lista de compras e estatísticas de leitura, e pode buscar livros que você não tem, autores e preços. O modelo roda no seu Mac pelo [Ollama](https://ollama.com). Os dados que saem da máquina são os termos de busca enviados à Open Library, o ISBN enviado ao Estante Virtual para consultar preços e, se você configurar a busca na web, os termos da pergunta enviados à sua própria instância do SearXNG, que os repassa aos buscadores que ele usa.
 
 Configuração:
 
@@ -108,6 +108,8 @@ brew install ollama
 brew services start ollama
 ollama pull qwen3.5:4b   # cerca de 4 GB em disco, cerca de 6 GB na memória
 ```
+
+Busca na web (opcional): rode o [SearXNG](https://docs.searxng.org) localmente, habilite o formato `json` em `search.formats` no `settings.yml` dele e aponte o app com `SEARXNG_URL` (padrão `http://localhost:8888`, `SEARXNG_TIMEOUT=8` segundos).
 
 Os padrões são `OLLAMA_URL=http://localhost:11434`, `OLLAMA_CHAT_MODEL=qwen3.5:4b`, `OLLAMA_CHAT_TIMEOUT=60` (segundos por pedido ao modelo), `OLLAMA_CONTEXT_TOKENS=16384` e `OLLAMA_ANSWER_TOKENS=1024`, e podem ser alterados no `.env`. O contexto precisa comportar o prompt do sistema e as definições das ferramentas (cerca de 5.000 tokens): sem isso o Ollama recusa todos os pedidos. O app pede ao modelo que não raciocine em voz alta (`think: false`), então escolha um modelo que respeite isso: raciocínio impresso atrapalha as chamadas de ferramentas.
 
@@ -121,6 +123,7 @@ Os padrões são `OLLAMA_URL=http://localhost:11434`, `OLLAMA_CHAT_MODEL=qwen3.5
 | `find_books`        | Pesquisa na Open Library livros que você não tem, por autor ou assunto                                          | Lê a Open Library                    |
 | `lookup_author`     | Fatos sobre um autor na Open Library e o que você tem dele                                                      | Lê a Open Library e a sua biblioteca |
 | `lookup_price`      | Menor preço atual de um livro no Estante Virtual                                                                | Lê o Estante Virtual                 |
+| `web_search`        | Pesquisa na web notícias, lançamentos, prêmios e qualquer assunto fora da biblioteca                            | Lê a web pelo SearXNG                |
 | `propose_action`    | Propõe colocar um livro na fila ou na lista de compras, ou marcá-lo como quero ler                              | Propõe                               |
 
 O Assistente nunca altera os seus dados sozinho. O `propose_action` mostra um cartão de proposta no chat, e o livro só é adicionado ou marcado depois que você confirma; você também pode descartar a proposta.
@@ -137,7 +140,7 @@ Limitações:
 
 - Livros novos vêm de edições da Open Library em português com ISBN brasileiro, para que cada um possa ser consultado e comprado aqui. Por isso, uma busca por autor estrangeiro pode trazer poucos livros.
 - Os preços vêm do Estante Virtual, que não tem API e pode bloquear consultas automáticas. Quando isso acontece, o Assistente diz que não conseguiu consultar o preço, sem afirmar que o livro não está à venda.
-- Não há busca na web aberta: só as fontes acima.
+- A busca na web exige uma instância do SearXNG (veja acima); sem ela, o Assistente diz que não conseguiu pesquisar.
 - Um modelo de 4B ainda comete erros. As respostas sobre a biblioteca vêm das ferramentas e mostram quais foram usadas; confira no app quando isso importar.
 
 ## Desenvolvimento

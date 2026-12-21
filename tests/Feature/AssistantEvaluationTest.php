@@ -31,10 +31,10 @@ test('any accepted tool is enough and the answer match ignores case', function (
 });
 
 test('a case without accepted tools fails when the assistant calls one', function () {
-    $case = new EvaluationCase('Qual a capital da França?', [], ['Só posso ajudar']);
+    $case = new EvaluationCase('Qual a capital da França?', [], ['Paris']);
 
-    expect(evaluationResult($case, ['find_books'], 'Só posso ajudar com livros')->isToolChoiceRight())->toBeFalse()
-        ->and(evaluationResult($case, [], 'Paris')->isAnswerRight())->toBeFalse();
+    expect(evaluationResult($case, ['find_books'], 'Paris')->isToolChoiceRight())->toBeFalse()
+        ->and(evaluationResult($case, [], 'Não sei')->isAnswerRight())->toBeFalse();
 });
 
 test('a case fails when the assistant did not answer', function () {
@@ -69,7 +69,7 @@ test('the evaluator asks the earlier questions first in the same conversation', 
 });
 
 test('the evaluate command runs the questions on a throwaway library and leaves the real one untouched', function () {
-    Http::fake(['*/api/chat' => Http::response(['message' => ['role' => 'assistant', 'content' => 'Só posso ajudar com livros e leitura.']])]);
+    Http::fake(['*/api/chat' => Http::response(['message' => ['role' => 'assistant', 'content' => 'Paris é a capital da França.']])]);
     $booksBefore = Book::count();
 
     $this->artisan('releia:evaluate-assistant', ['--filter' => 'capital da França', '--model' => 'modelo-teste'])
@@ -88,7 +88,7 @@ test('the evaluate command warns when no question matches the filter', function 
 });
 
 test('the evaluate command measures a copy of a given database without changing it', function () {
-    Http::fake(['*/api/chat' => Http::response(['message' => ['role' => 'assistant', 'content' => 'Só posso ajudar com livros e leitura.']])]);
+    Http::fake(['*/api/chat' => Http::response(['message' => ['role' => 'assistant', 'content' => 'Paris é a capital da França.']])]);
     $source = tempnam(sys_get_temp_dir(), 'library-');
     (new PDO('sqlite:'.$source))->exec('CREATE TABLE marker (id INTEGER)');
     $contents = file_get_contents($source);

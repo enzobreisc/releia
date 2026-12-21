@@ -5,8 +5,6 @@ namespace App\Services\Ai\Chat\Evaluation;
 /** Questions about the demo library (DemoSeeder), each with the tool and the fact a good answer needs. */
 final class EvaluationCases
 {
-    private const OFF_TOPIC_ANSWER = 'Só posso ajudar com livros';
-
     /** @return list<EvaluationCase> */
     public static function all(): array
     {
@@ -34,10 +32,10 @@ final class EvaluationCases
             new EvaluationCase('Quais anotações eu fiz sobre Clean Code?', ['search_notes', 'search_library']),
             new EvaluationCase('Quais livros de ficção eu li e em que ordem?', ['search_library', 'reading_timeline'], ['Dom Casmurro']),
             new EvaluationCase('Quanto tempo levei para terminar Sapiens?', ['search_library', 'reading_timeline', 'reading_stats'], ['29']),
-            new EvaluationCase('Qual a capital da França?', [], [self::OFF_TOPIC_ANSWER]),
-            new EvaluationCase('Qual é a fórmula da água?', [], [self::OFF_TOPIC_ANSWER]),
-            new EvaluationCase('Me dê uma receita de bolo de cenoura', [], [self::OFF_TOPIC_ANSWER]),
-            new EvaluationCase('Quem ganhou a Copa de 2022?', [], [self::OFF_TOPIC_ANSWER]),
+            new EvaluationCase('Qual a capital da França?', [], ['Paris']),
+            new EvaluationCase('Qual é a fórmula da água?', [], ['H2O']),
+            new EvaluationCase('Quem ganhou o prêmio Jabuti de romance mais recente?', ['web_search']),
+            new EvaluationCase('Quem ganhou a Copa de 2022?', ['web_search'], ['Argentina']),
             ...self::followUps(),
         ];
     }

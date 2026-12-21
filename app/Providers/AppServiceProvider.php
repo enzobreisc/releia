@@ -25,9 +25,12 @@ use App\Services\Ai\Chat\Tools\SearchLibraryTool;
 use App\Services\Ai\Chat\Tools\SearchNotesTool;
 use App\Services\Ai\Chat\Tools\TasteProfileTool;
 use App\Services\Ai\Chat\Tools\ToolRegistry;
+use App\Services\Ai\Chat\Tools\WebSearchTool;
 use App\Services\BookLookup\OpenLibraryAvailability;
 use App\Services\HeicConverter;
 use App\Services\SipsHeicConverter;
+use App\Services\WebSearch\SearxngEngine;
+use App\Services\WebSearch\WebSearchEngine;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +54,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ConversationWindow::class, fn (): ConversationWindow => new ConversationWindow(
             app(ChatModelLimits::class)->historyCharacters(app(ChatPromptSize::class)->characters()),
         ));
+        $this->app->bind(WebSearchEngine::class, fn (): WebSearchEngine => new SearxngEngine(
+            config()->string('services.searxng.url'),
+            config()->integer('services.searxng.timeout'),
+        ));
         $this->app->bind(ToolRegistry::class, fn (): ToolRegistry => new ToolRegistry([
             app(SearchLibraryTool::class),
             app(GetQueueTool::class),
@@ -67,6 +74,7 @@ class AppServiceProvider extends ServiceProvider
             app(ReadingTimelineTool::class),
             app(LibraryGapsTool::class),
             app(RelatedToTool::class),
+            app(WebSearchTool::class),
         ]));
     }
 

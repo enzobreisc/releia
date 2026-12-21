@@ -112,6 +112,7 @@ final class ChatPresenter
             'reading_timeline' => __('Consultou a linha do tempo'),
             'library_gaps' => __('Procurou lacunas na biblioteca'),
             'related_to' => __('Buscou livros parecidos'),
+            'web_search' => __('Pesquisou na web'),
             default => __('Consultou os dados'),
         };
     }
@@ -134,6 +135,7 @@ final class ChatPresenter
             'reading_timeline' => __('Consultando a linha do tempo'),
             'library_gaps' => __('Procurando lacunas na biblioteca'),
             'related_to' => __('Buscando livros parecidos'),
+            'web_search' => __('Pesquisando na web'),
             default => __('Consultando os dados'),
         };
     }

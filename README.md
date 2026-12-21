@@ -99,7 +99,7 @@ Without a key, Google Books shares a daily quota among everyone and often refuse
 
 ## Assistant (optional)
 
-The Assistant is a chat about your library. It answers from your books, notes, queue, shopping list and reading stats, and it can look up books you do not own, authors and prices. The model runs on your Mac through [Ollama](https://ollama.com). The only data that leaves the machine is the search terms sent to Open Library and the ISBN sent to Estante Virtual for prices.
+The Assistant is a chat about your library. It answers from your books, notes, queue, shopping list and reading stats, and it can look up books you do not own, authors and prices. The model runs on your Mac through [Ollama](https://ollama.com). The data that leaves the machine is the search terms sent to Open Library, the ISBN sent to Estante Virtual for prices and, when you set up web search, the question terms sent to your own SearXNG instance, which forwards them to the search engines it uses.
 
 Setup:
 
@@ -108,6 +108,8 @@ brew install ollama
 brew services start ollama
 ollama pull qwen3.5:4b   # about 4 GB on disk, about 6 GB in memory
 ```
+
+Web search (optional): run [SearXNG](https://docs.searxng.org) locally, enable the `json` format under `search.formats` in its `settings.yml`, and point the app to it with `SEARXNG_URL` (default `http://localhost:8888`, `SEARXNG_TIMEOUT=8` seconds).
 
 The defaults are `OLLAMA_URL=http://localhost:11434`, `OLLAMA_CHAT_MODEL=qwen3.5:4b`, `OLLAMA_CHAT_TIMEOUT=60` (seconds per model request), `OLLAMA_CONTEXT_TOKENS=16384` and `OLLAMA_ANSWER_TOKENS=1024`, and they can be changed in `.env`. The context must hold the system prompt and the tool definitions (about 5,000 tokens): Ollama rejects every request when it does not. The app asks the model not to think (`think: false`), so pick a model that honors it: printed reasoning gets in the way of tool calls.
 
@@ -121,6 +123,7 @@ The defaults are `OLLAMA_URL=http://localhost:11434`, `OLLAMA_CHAT_MODEL=qwen3.5
 | `find_books`        | Searches Open Library for books you do not have, by author or subject                    | Reads Open Library                  |
 | `lookup_author`     | Facts about an author from Open Library, and what you have by them                       | Reads Open Library and your library |
 | `lookup_price`      | Lowest current price of a book at Estante Virtual                                        | Reads Estante Virtual               |
+| `web_search`        | Searches the web for news, releases, awards and anything outside the library             | Reads the web through SearXNG       |
 | `propose_action`    | Proposes adding a book to the queue or shopping list, or marking it as want to read      | Proposes                            |
 
 The Assistant never changes your data on its own. `propose_action` shows a proposal card in the chat, and the book is added or marked only after you confirm it; you can also discard the proposal.
@@ -137,7 +140,7 @@ Limitations:
 
 - New books come from Open Library editions in Portuguese with a Brazilian ISBN, so each one can be looked up and bought here. That is why a search by a foreign author can return only a few books.
 - Prices come from Estante Virtual, which has no API and may block automated requests. When that happens, the Assistant says it could not check the price, without saying the book is unavailable.
-- There is no search of the open web: only the sources above.
+- Web search needs a SearXNG instance (see below); without one, the Assistant says it could not search.
 - A 4B model still makes mistakes. Answers about your library come from the tools and are shown with the tools used; check them against the page when it matters.
 
 ## Development

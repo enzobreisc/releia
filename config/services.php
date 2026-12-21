@@ -49,6 +49,11 @@ return [
         'answer_tokens' => (int) env('OLLAMA_ANSWER_TOKENS', 1024),
     ],
 
+    'searxng' => [
+        'url' => env('SEARXNG_URL', 'http://localhost:8888'),
+        'timeout' => (int) env('SEARXNG_TIMEOUT', 8),
+    ],
+
     'google_books' => [
         // Optional: without a key the quota is shared and usually returns 429.
         'key' => env('GOOGLE_BOOKS_API_KEY'),
