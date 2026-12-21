@@ -30,6 +30,7 @@ import {
 } from '../server/router';
 import { formRefusable, refusable } from './flash';
 import {
+    adjustmentsOf,
     bookIdOf,
     optionalMinutesOf,
     pageNumberOf,
@@ -166,7 +167,12 @@ function timerFinishAction(ctx: RouteContext): RouteResult {
 
     errors.throwIfAny();
 
-    const session = finishTimer(state, pageTo, clockOf(ctx));
+    const session = finishTimer(
+        state,
+        pageTo,
+        clockOf(ctx),
+        adjustmentsOf(body),
+    );
 
     if (session !== null) {
         flashSaved(state, session, today);

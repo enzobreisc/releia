@@ -687,7 +687,7 @@ describe('quick log (POST /quick-log, timer)', () => {
         });
     });
 
-    it('refuses a timer that starts before the logged page', () => {
+    it('accepts a timer that starts before the logged page as a reread', () => {
         const response = send(
             'POST',
             '/quick-log/timer',
@@ -695,9 +695,7 @@ describe('quick log (POST /quick-log, timer)', () => {
             QUICK_LOG,
         );
 
-        expectFieldErrors(response, {
-            start_page: `Você já registrou até a pág. ${LAST_PAGE_BEFORE_FINISH}.`,
-        });
+        expectNoErrors(response);
     });
 
     it('refuses a timer that starts on the last page of the book', () => {

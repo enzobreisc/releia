@@ -94,7 +94,12 @@ export type ReadingSessionRow = {
     read_on: string;
     page_from: number;
     page_to: number;
+    /** Rows exported before these columns existed fall back to the page range. */
+    pages_read?: number;
+    is_reread?: boolean;
     minutes: number | null;
+    started_at?: string | null;
+    ended_at?: string | null;
     created_at: string;
     updated_at: string;
 };

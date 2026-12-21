@@ -114,6 +114,20 @@ export function bookIdOf(
 }
 
 /** The optional minutes of a session: blank is none, otherwise 1 to 1440. */
+/** FinishLiveSessionRequest: the reader's corrections to the minutes and the pages actually read. */
+export function adjustmentsOf(body: Record<string, unknown>): {
+    minutes?: number;
+    pagesRead?: number;
+} {
+    const minutes = integerOrNull(body.minutes);
+    const pagesRead = integerOrNull(body.pages_read);
+
+    return {
+        minutes: minutes !== null && minutes >= 1 ? minutes : undefined,
+        pagesRead: pagesRead !== null && pagesRead >= 1 ? pagesRead : undefined,
+    };
+}
+
 export function optionalMinutesOf(
     errors: FormErrors,
     value: unknown,

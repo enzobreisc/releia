@@ -10,6 +10,7 @@ import { bookRowOf } from './rows';
 import {
     changeReadingStatus,
     readingForBook,
+    registerReread,
     registerSession,
     reject,
     touch,
@@ -18,6 +19,15 @@ import {
 const MILLISECONDS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 const MINIMUM_MINUTES = 1;
+
+/** SessionReviewLimits::toArray */
+export const SESSION_REVIEW_LIMITS = {
+    max_seconds: 3 * 3600,
+    max_pages_per_hour: 150,
+    min_pages_for_pace: 20,
+};
+
+export type SessionAdjustments = { minutes?: number; pagesRead?: number };
 
 export type TimerClock = { now: Date; today: string };
 
@@ -39,7 +49,7 @@ export function elapsedSeconds(timer: LiveTimerState, now: Date): number {
     );
 }
 
-/** ReadingTimer::start: the timer begins on the page the reader is on, and a "want to read" book starts reading. */
+/** ReadingTimer::start: the timer begins on the given page (below the logged one is a reread), and a "want to read" book starts reading. */
 export function startTimer(
     state: DemoState,
     start: TimerStart,
@@ -47,12 +57,6 @@ export function startTimer(
 ): void {
     const reading = readingForBook(state, start.bookId);
     const { pages } = bookRowOf(state, start.bookId);
-
-    if (start.startPage < reading.current_page) {
-        reject(state, 'start_page', 'Você já registrou até a pág. :page.', {
-            page: reading.current_page,
-        });
-    }
 
     if (pages !== null && start.startPage >= pages) {
         reject(state, 'start_page', 'O livro tem :pages páginas.', { pages });
@@ -72,7 +76,7 @@ export function startTimer(
     };
 }
 
-/** ReadingTimer::movePage: the page stays between the starting page and the book's last page. */
+/** ReadingTimer::movePage: the page stays inside the book; going below the starting page moves the start down (a reread). */
 export function moveTimerPage(state: DemoState, page: number): void {
     const timer = state.runtime.liveTimer;
 
@@ -81,7 +85,8 @@ export function moveTimerPage(state: DemoState, page: number): void {
     }
 
     const { pages } = bookRowOf(state, timer.book_id);
-    timer.page = Math.max(timer.start_page, Math.min(pages ?? page, page));
+    timer.page = Math.max(0, Math.min(pages ?? page, page));
+    timer.start_page = Math.min(timer.start_page, timer.page);
 }
 
 export function pauseTimer(state: DemoState, now: Date): void {
@@ -138,6 +143,7 @@ export function finishTimer(
     state: DemoState,
     pageTo: number,
     clock: TimerClock,
+    adjustments: SessionAdjustments = {},
 ): ReadingSessionRow | null {
     const timer = state.runtime.liveTimer;
 
@@ -151,14 +157,37 @@ export function finishTimer(
         });
     }
 
-    const minutes = Math.max(
-        MINIMUM_MINUTES,
-        phpRound(elapsedSeconds(timer, clock.now) / SECONDS_PER_MINUTE),
-    );
+    const minutes =
+        adjustments.minutes ??
+        Math.max(
+            MINIMUM_MINUTES,
+            phpRound(elapsedSeconds(timer, clock.now) / SECONDS_PER_MINUTE),
+        );
     const reading = readingForBook(state, timer.book_id);
-    const session = registerFromStartPage(reading, timer.start_page, () =>
-        registerSession(state, reading.id, pageTo, minutes, clock.today),
-    );
+    const details = {
+        pagesRead: adjustments.pagesRead,
+        startedAt: timer.started_at,
+        endedAt: timer.paused_at ?? appIsoTimestamp(clock.now),
+    };
+    const session =
+        pageTo <= reading.current_page
+            ? registerReread(
+                  state,
+                  reading,
+                  { startPage: timer.start_page, pageTo, minutes },
+                  clock.today,
+                  details,
+              )
+            : registerFromStartPage(reading, timer.start_page, () =>
+                  registerSession(
+                      state,
+                      reading.id,
+                      pageTo,
+                      minutes,
+                      clock.today,
+                      details,
+                  ),
+              );
 
     state.runtime.liveTimer = null;
 

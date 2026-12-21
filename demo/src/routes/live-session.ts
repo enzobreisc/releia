@@ -31,7 +31,7 @@ import {
     successNotice,
     translateFor,
 } from './flash';
-import { pageNumberOf, type PageMessages } from './route-input';
+import { adjustmentsOf, pageNumberOf, type PageMessages } from './route-input';
 import { FormErrors } from '../support/form-errors';
 
 const LIVE_SESSION_PATH = '/live-session';
@@ -151,7 +151,12 @@ function finishAction(ctx: RouteContext): RouteResult {
         return redirect(HOME_PATH);
     }
 
-    const session = finishTimer(state, timer.page, clockOf(ctx));
+    const session = finishTimer(
+        state,
+        timer.page,
+        clockOf(ctx),
+        adjustmentsOf(body),
+    );
 
     if (session === null) {
         return redirect(HOME_PATH);
