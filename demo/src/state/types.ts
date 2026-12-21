@@ -164,6 +164,7 @@ export type RecommendationRow = {
 export type ChatConversationRow = {
     id: number;
     title: string;
+    book_id: number | null;
     created_at: string;
     updated_at: string;
 };

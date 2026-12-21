@@ -97,6 +97,11 @@ function removeBooks(state: DemoState, ids: ReadonlySet<number>): void {
             ? { ...item, book_id: null }
             : item,
     );
+    tables.chat_conversations = tables.chat_conversations.map((conversation) =>
+        conversation.book_id !== null && ids.has(conversation.book_id)
+            ? { ...conversation, book_id: null }
+            : conversation,
+    );
     tables.chat_proposals = tables.chat_proposals.map((proposal) =>
         proposal.book_id !== null && ids.has(proposal.book_id)
             ? { ...proposal, book_id: null }

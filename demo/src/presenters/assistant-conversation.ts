@@ -1,10 +1,16 @@
 import { shortDate, type Locale } from '@/lib/i18n';
-import type { AssistantTurn, ChatMessage, ConversationCard } from '@/types';
+import type {
+    AssistantTurn,
+    ChatMessage,
+    ConversationCard,
+    OpenBook,
+} from '@/types';
+import { authorNamesOf } from '../domain/books';
 import { recentConversationsOf } from '../domain/chat-rows';
 import type { ReadModel } from '../domain/read-model';
 import { OLLAMA_MODEL } from '../support/ollama-model';
 import { dayOf } from '../support/day';
-import type { DemoState } from '../state/types';
+import type { ChatConversationRow, DemoState } from '../state/types';
 import { chatMessagesOf } from './assistant-messages';
 
 const RECENT_LIMIT = 20;
@@ -30,8 +36,26 @@ export function conversationCardsOf(
     }));
 }
 
+/** ChatPresenter::openBook: a book that no longer exists is no context. */
+export function openBookOf(
+    model: ReadModel,
+    bookId: number | null,
+): OpenBook | null {
+    const book = bookId === null ? undefined : model.bookById.get(bookId);
+
+    if (book === undefined) {
+        return null;
+    }
+
+    return {
+        id: book.id,
+        title: book.title,
+        authors: authorNamesOf(model, book.id),
+    };
+}
+
 type ConversationPageProps = {
-    conversation: { id: number; title: string };
+    conversation: { id: number; title: string; book: OpenBook | null };
     messages: ChatMessage[];
     conversations: ConversationCard[];
     turn: AssistantTurn;
@@ -40,12 +64,15 @@ type ConversationPageProps = {
 
 export function conversationPageProps(
     model: ReadModel,
-    conversationId: number,
-    title: string,
+    conversation: ChatConversationRow,
 ): ConversationPageProps {
     return {
-        conversation: { id: conversationId, title },
-        messages: chatMessagesOf(model, conversationId),
+        conversation: {
+            id: conversation.id,
+            title: conversation.title,
+            book: openBookOf(model, conversation.book_id),
+        },
+        messages: chatMessagesOf(model, conversation.id),
         conversations: conversationCardsOf(model.state, model.locale),
         turn: IDLE_TURN,
         model: OLLAMA_MODEL,
