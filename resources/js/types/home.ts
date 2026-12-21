@@ -33,6 +33,7 @@ export type CalendarSummary = {
 
 export type HomeProps = {
     reader_name: string | null;
+    is_library_empty: boolean;
     reading: HomeReading[];
     goal: YearGoal;
     today: HomeToday;

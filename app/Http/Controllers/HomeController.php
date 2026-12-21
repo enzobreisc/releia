@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Presenters\LiveSessionPresenter;
 use App\Http\Presenters\RecommendationPresenter;
 use App\Services\DashboardService;
+use App\Services\LibraryService;
 use App\Services\ProfileService;
 use App\Services\ReadingActivity;
 use App\Services\ReadingTimer;
@@ -24,6 +25,7 @@ class HomeController extends Controller
         RecommendationService $suggestions,
         ProfileService $profile,
         StatsService $stats,
+        LibraryService $library,
     ): Response {
         $today = Carbon::today();
         $yearPeriod = StatsPeriod::year($today->year);
@@ -31,6 +33,7 @@ class HomeController extends Controller
 
         return Inertia::render('home', [
             'reader_name' => $profile->reader()['name'],
+            'is_library_empty' => $library->isEmpty(),
             'reading' => $dashboard->homeReadings(),
             'goal' => $dashboard->yearGoal($today),
             'today' => [

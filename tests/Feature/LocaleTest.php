@@ -85,3 +85,13 @@ it('has an English translation for every literal key used on the server', functi
 
     expect($missing)->toBe([]);
 });
+
+it('translates the sample library notices', function () {
+    Setting::put(Locale::SETTING, 'en');
+
+    $this->post(route('sample-library.store'))
+        ->assertSessionHas('toast.title', 'Sample library loaded');
+
+    $this->post(route('sample-library.store'))
+        ->assertSessionHas('toast.title', 'The sample library can only be loaded into an empty library');
+});
