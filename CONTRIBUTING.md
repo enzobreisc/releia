@@ -17,7 +17,7 @@ The assistant is optional. To work on it, install [Ollama](https://ollama.com) a
 
 ## Quality gates
 
-Everything below must pass before a pull request is ready. CI runs the first three through `composer ci:check`.
+Everything below must pass before a pull request is ready. CI runs `composer ci:check`, which is `npm run check`, `npm run types:check` and `composer test` (Pint in check mode, PHPStan and Pest).
 
 ```bash
 vendor/bin/pint --dirty                       # format PHP (composer lint)
