@@ -8,19 +8,19 @@ The quick log page (`/quick-log`) can be served from the Mac and installed on a 
 2. Build the front-end assets once (and again after front-end changes): `npm run build`.
 3. Generate and start the background service:
 
-   ```bash
-   php artisan releia:mobile-setup --load
-   ```
+    ```bash
+    php artisan releia:mobile-setup --load
+    ```
 
-   The command reads `docs/com.releia.quicklog.plist`, fills in the Tailscale address (from `tailscale ip -4`), the project path, the PHP binary and your home folder, and writes `~/Library/LaunchAgents/com.releia.quicklog.plist`. At the end it prints the URL to open on the phone and the name of the barcode Shortcut.
+    The command reads `docs/com.releia.quicklog.plist`, fills in the Tailscale address (from `tailscale ip -4`), the project path, the PHP binary and your home folder, and writes `~/Library/LaunchAgents/com.releia.quicklog.plist`. At the end it prints the URL to open on the phone and the name of the barcode Shortcut.
 
-   | Option | Effect |
-   | --- | --- |
-   | `--ip=100.x.y.z` | Use this address instead of asking Tailscale (also the way out when the `tailscale` command is not available). |
-   | `--output=PATH` | Write the plist somewhere else. |
-   | `--dry-run` | Print the plist instead of writing it. |
-   | `--force` | Overwrite an existing plist; without it the command refuses. |
-   | `--load` | Run `launchctl load` on the written file (macOS only). |
+    | Option           | Effect                                                                                                         |
+    | ---------------- | -------------------------------------------------------------------------------------------------------------- |
+    | `--ip=100.x.y.z` | Use this address instead of asking Tailscale (also the way out when the `tailscale` command is not available). |
+    | `--output=PATH`  | Write the plist somewhere else.                                                                                |
+    | `--dry-run`      | Print the plist instead of writing it.                                                                         |
+    | `--force`        | Overwrite an existing plist; without it the command refuses.                                                   |
+    | `--load`         | Run `launchctl load` on the written file (macOS only).                                                         |
 
 4. On the phone open `http://TAILSCALE_IP:8000/quick-log` (the command prints the exact URL) and choose "Add to Home Screen".
 
