@@ -248,19 +248,23 @@ sequenceDiagram
 
     You->>Shortcut: Tap + Book and scan the barcode
     Shortcut->>Mac: Open /quick-log/add?isbn=...
-    Mac->>Lookup: Resolve the ISBN
-    Lookup->>DB: Is it already in the library?
-    alt Already owned
-        Mac-->>You: Notice and a Read again button
-    else Not owned
-        Lookup->>Sources: Find the edition
-        alt Found
-            Mac-->>You: Book to confirm
-            You->>Mac: Choose Want to read, Reading or I've read it
-            Mac->>DB: Save the book
-            Mac-->>You: Books added in this round and Scan the next one
-        else Unknown or invalid code
-            Mac-->>You: Short form or a notice
+    Mac->>Lookup: Resolve the code
+    alt Not a valid ISBN
+        Mac-->>You: Notice, with a field to type the ISBN
+    else Valid ISBN
+        Lookup->>DB: Is it already in the library?
+        alt Already owned
+            Mac-->>You: Notice and a Read again button
+        else Not owned
+            Lookup->>Sources: Find the edition
+            alt Found
+                Mac-->>You: Book to confirm
+                You->>Mac: Choose Want to read, Reading or I've read it
+                Mac->>DB: Save the book
+                Mac-->>You: Books added in this round and Scan the next one
+            else No source knows the ISBN
+                Mac-->>You: Short form with the basics
+            end
         end
     end
 ```

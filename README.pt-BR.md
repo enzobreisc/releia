@@ -248,19 +248,23 @@ sequenceDiagram
 
     You->>Shortcut: Toca em + Livro e escaneia o código de barras
     Shortcut->>Mac: Abre /quick-log/add?isbn=...
-    Mac->>Lookup: Resolve o ISBN
-    Lookup->>DB: Já está na biblioteca?
-    alt Já é seu
-        Mac-->>You: Aviso e botão Ler de novo
-    else Não é seu
-        Lookup->>Sources: Procura a edição
-        alt Encontrado
-            Mac-->>You: Livro para confirmar
-            You->>Mac: Escolhe Quero ler, Lendo ou Já li
-            Mac->>DB: Salva o livro
-            Mac-->>You: Livros adicionados na rodada e Escanear o próximo
-        else Código desconhecido ou inválido
-            Mac-->>You: Formulário curto ou um aviso
+    Mac->>Lookup: Resolve o código
+    alt Não é um ISBN válido
+        Mac-->>You: Aviso, com um campo para digitar o ISBN
+    else ISBN válido
+        Lookup->>DB: Já está na biblioteca?
+        alt Já é seu
+            Mac-->>You: Aviso e botão Ler de novo
+        else Não é seu
+            Lookup->>Sources: Procura a edição
+            alt Encontrado
+                Mac-->>You: Livro para confirmar
+                You->>Mac: Escolhe Quero ler, Lendo ou Já li
+                Mac->>DB: Salva o livro
+                Mac-->>You: Livros adicionados na rodada e Escanear o próximo
+            else Nenhuma fonte conhece o ISBN
+                Mac-->>You: Formulário curto com o básico
+            end
         end
     end
 ```
