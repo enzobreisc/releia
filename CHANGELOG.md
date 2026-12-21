@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to Releia are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). Dates are those of the git tags; versions without a tag use the date of their version-bump commit.
+All notable changes to Releia are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses MAJOR.MINOR.PATCH version numbers. Dates are those of the git tags; versions without a tag use the date of their version-bump commit.
 
-Releases before 1.0.0 were a single reader's working versions, and 0.1.0 and 0.3.0 were never released.
+Releases before 1.0.0 were working versions of a personal app. Versions 0.1.0 and 0.3.0 have no tag or version-bump commit. Minor and patch numbers are not strictly tied to the kind of change: some features shipped as patch releases.
 
 ## [Unreleased]
 
@@ -102,15 +102,14 @@ Releases before 1.0.0 were a single reader's working versions, and 0.1.0 and 0.3
 
 ### Added
 
-- Log the current page directly from the home page, and from the quick log.
+- Log the current page directly in the quick log.
 - The profile shows the reader, and settings have their own page.
 - On phones, the quick log sits in the tab bar and the rest is listed under **Mais**.
 
 ### Changed
 
-- A design system across the app: type scale, button sizes, chips, shared dialog footer, corner radii and one verb per action.
-- Redesigned covers view, bookcase, book page, add book (one page), timeline, authors, queue, shopping list, statistics, Wrapped and profile.
-- Spine colors are read from each cover.
+- The screens follow the design system: one type scale and label style, corner radii from the kit scale, one back trail and header line, shared pills and status icons, and one verb per action across the copy.
+- Typographic covers are toned by title and show the author, and dialogs with several fields edit in one centered dialog.
 
 ### Fixed
 
@@ -302,6 +301,7 @@ Releases before 1.0.0 were a single reader's working versions, and 0.1.0 and 0.3
 - The quick log installs on the phone home screen as a web app and has touch-sized controls.
 - The quick log exposes its timer state for a lock screen widget, with a Scriptable script and a link to refresh it.
 - Shopping list: mark items to buy now, buy or delete in bulk, and organize the list into buy now, wishlist and bought.
+- MIT license.
 
 ### Fixed
 
@@ -322,7 +322,7 @@ First tagged release.
 - Menu bar quick log with a global shortcut and a timer.
 - Interface in Portuguese and English, with dates, numbers and money by language.
 - Night theme.
-- NativePHP desktop shell, MIT license, and CI with Pint, PHPStan, Pest and the front-end checks.
+- NativePHP desktop shell, and CI with Pint, PHPStan, Pest and the front-end checks.
 
 [Unreleased]: https://github.com/enzobreisc/releia/compare/v1.3.1...HEAD
 [1.3.1]: https://github.com/enzobreisc/releia/compare/v1.3.0...v1.3.1
