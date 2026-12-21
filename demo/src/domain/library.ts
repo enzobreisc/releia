@@ -63,7 +63,7 @@ function likeTermPattern(term: string): RegExp {
     return new RegExp(source, 'su');
 }
 
-function matchesEveryTerm(book: BookRow, query: string): boolean {
+export function matchesEveryTerm(book: BookRow, query: string): boolean {
     return normalizeSearch(query)
         .split(' ')
         .filter((term) => term !== '')

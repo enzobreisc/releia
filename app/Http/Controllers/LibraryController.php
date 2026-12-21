@@ -21,7 +21,6 @@ class LibraryController extends Controller
 {
     public function index(Request $request, ShelfOrder $shelfOrder, Bookcase $bookcase, DashboardService $dashboard): Response
     {
-        $search = Book::normalizeSearch((string) $request->string('q'));
         $genre = $request->string('genre')->toString();
         $shelf = ReadingStatus::tryFrom($request->string('shelf')->toString());
         $sort = LibrarySort::tryFrom($request->string('sort')->toString()) ?? LibrarySort::Recent;
@@ -30,11 +29,7 @@ class LibraryController extends Controller
             ->with(['authors', 'currentReading'])
             ->withCount('readings')
             ->addSelect(['current_rating' => Reading::currentRatingOfBook()])
-            ->when($search !== '', function (Builder $query) use ($search) {
-                foreach (explode(' ', $search) as $term) {
-                    $query->where('search_text', 'like', '%'.$term.'%');
-                }
-            })
+            ->matchingSearch((string) $request->string('q'))
             ->when($genre !== '', fn (Builder $query) => $query->where('genre', $genre))
             ->when($shelf, fn (Builder $query, ReadingStatus $shelf) => $query->whereIn(
                 'books.id',

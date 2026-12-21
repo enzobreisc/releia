@@ -28,4 +28,6 @@ final class InputLimits
 
     /** The local model has a 4096-token window: a longer message would crowd out the conversation. */
     public const CHAT_MESSAGE = 1000;
+
+    public const SEARCH_QUERY = 100;
 }

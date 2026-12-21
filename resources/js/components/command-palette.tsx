@@ -1,10 +1,21 @@
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { PaletteResults } from '@/components/command-palette/palette-results';
 import { SearchIcon } from '@/components/icons';
+import {
+    MIN_SEARCH_LENGTH,
+    useLibrarySearch,
+} from '@/hooks/use-library-search';
 import { useTranslation } from '@/hooks/use-translation';
 import { commandItems } from '@/lib/navigation';
-import { cn } from '@/lib/utils';
+import {
+    buildPaletteEntries,
+    normalizeForMatch,
+    type PaletteEntry,
+} from '@/lib/palette-entries';
+
+const MAX_QUERY_LENGTH = 100;
 
 type CommandPaletteProps = {
     onClose: () => void;
@@ -14,10 +25,20 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState(0);
     const { t } = useTranslation();
+    const listboxId = useId();
+    const optionPrefix = useId();
+    const search = useLibrarySearch(query);
 
-    const results = commandItems.filter((item) =>
-        normalize(t(item.title)).includes(normalize(query)),
+    const screens = commandItems.filter((item) =>
+        normalizeForMatch(t(item.title)).includes(
+            normalizeForMatch(query.trim()),
+        ),
     );
+    const entries = buildPaletteEntries(screens, search.books, search.authors);
+    const activeIndex = Math.max(0, Math.min(selected, entries.length - 1));
+    const activeEntry: PaletteEntry | undefined = entries[activeIndex];
+    const optionId = (entry: PaletteEntry) => `${optionPrefix}-${entry.id}`;
+    const isSearching = query.trim().length >= MIN_SEARCH_LENGTH;
 
     function go(href: string) {
         onClose();
@@ -27,13 +48,13 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
     function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
         if (event.key === 'ArrowDown') {
             event.preventDefault();
-            setSelected((i) => Math.min(i + 1, results.length - 1));
+            setSelected(Math.min(activeIndex + 1, entries.length - 1));
         } else if (event.key === 'ArrowUp') {
             event.preventDefault();
-            setSelected((i) => Math.max(i - 1, 0));
-        } else if (event.key === 'Enter' && results[selected]) {
+            setSelected(Math.max(activeIndex - 1, 0));
+        } else if (event.key === 'Enter' && activeEntry) {
             event.preventDefault();
-            go(results[selected].href);
+            go(activeEntry.href);
         } else if (event.key === 'Escape') {
             event.preventDefault();
             onClose();
@@ -60,58 +81,36 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
                     <input
                         autoFocus
                         type="text"
+                        maxLength={MAX_QUERY_LENGTH}
+                        role="combobox"
+                        aria-expanded="true"
+                        aria-controls={listboxId}
+                        aria-autocomplete="list"
+                        aria-activedescendant={
+                            activeEntry ? optionId(activeEntry) : undefined
+                        }
                         value={query}
                         onChange={(event) => {
                             setQuery(event.target.value);
                             setSelected(0);
                         }}
                         onKeyDown={onKeyDown}
-                        placeholder={t('Ir para…')}
-                        aria-label={t('Buscar telas')}
+                        placeholder={t('Buscar livros, autores e telas…')}
+                        aria-label={t('Buscar livros, autores e telas')}
                         className="h-13 flex-1 bg-transparent text-body font-semibold text-text outline-none placeholder:text-faint"
                     />
                 </label>
-                <ul
-                    role="listbox"
-                    aria-label={t('Telas')}
-                    className="max-h-80 overflow-y-auto p-2"
-                >
-                    {results.map((item, index) => (
-                        <li
-                            key={item.href}
-                            role="option"
-                            aria-selected={index === selected}
-                        >
-                            <button
-                                type="button"
-                                onClick={() => go(item.href)}
-                                onMouseEnter={() => setSelected(index)}
-                                className={cn(
-                                    'flex w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left text-body font-semibold',
-                                    index === selected
-                                        ? 'bg-active text-text'
-                                        : 'text-nav',
-                                )}
-                            >
-                                <item.icon />
-                                {t(item.title)}
-                            </button>
-                        </li>
-                    ))}
-                    {results.length === 0 && (
-                        <li className="px-3 py-2.5 text-body font-medium text-muted">
-                            {t('nada encontrado')}
-                        </li>
-                    )}
-                </ul>
+                <PaletteResults
+                    listboxId={listboxId}
+                    entries={entries}
+                    activeIndex={activeIndex}
+                    hasHeadings={isSearching}
+                    status={search.status}
+                    optionId={optionId}
+                    onSelect={go}
+                    onHover={setSelected}
+                />
             </div>
         </div>
     );
-}
-
-function normalize(value: string): string {
-    return value
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .toLowerCase();
 }
