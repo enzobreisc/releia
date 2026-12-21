@@ -83,7 +83,9 @@ class ReadingTimer
         $lastPage = Book::query()->whereKey($timer['book_id'])->value('pages');
         $upperBound = $lastPage === null ? $page : (int) $lastPage;
 
-        Setting::put(self::SETTING, [...$timer, 'page' => max($timer['start_page'], min($upperBound, $page))]);
+        $page = max(0, min($upperBound, $page));
+
+        Setting::put(self::SETTING, [...$timer, 'start_page' => min($timer['start_page'], $page), 'page' => $page]);
     }
 
     public function pause(): void

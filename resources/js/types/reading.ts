@@ -31,7 +31,10 @@ export type ReadingSession = {
     page_from: number;
     page_to: number;
     pages: number;
+    is_reread: boolean;
     minutes: number | null;
+    started_at: string | null;
+    ended_at: string | null;
 };
 
 export type YearGoal = {

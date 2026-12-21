@@ -14,6 +14,7 @@ use App\Services\DashboardService;
 use App\Services\ReadingActivity;
 use App\Services\ReadingService;
 use App\Services\ReadingTimer;
+use App\Services\SessionReviewLimits;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -51,6 +52,7 @@ class QuickLogController extends Controller
                 'page' => $timer['page'],
                 'elapsed' => $this->timer->elapsedSeconds($timer),
                 'paused' => $timer['paused_at'] !== null,
+                'review' => SessionReviewLimits::toArray(),
             ],
             'week' => $activity->lastWeekLevels($today),
             'streak' => $this->dashboard->streak($today),

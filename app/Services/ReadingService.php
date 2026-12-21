@@ -309,6 +309,7 @@ class ReadingService
                 'page_from' => $pageFrom,
                 'page_to' => $pageTo,
                 'pages_read' => $this->pagesReadIn($pageFrom, $pageTo, $details),
+                'is_reread' => false,
                 'minutes' => $minutes,
                 'started_at' => $details?->startedAt,
                 'ended_at' => $details?->endedAt,

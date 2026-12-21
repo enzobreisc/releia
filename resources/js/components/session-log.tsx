@@ -84,11 +84,21 @@ function SessionRow({
                     page: `${session.page_from} → ${session.page_to}`,
                 })}
             </span>
-            <span className="text-link">+{number(session.pages)}</span>
+            <span className="text-link">
+                +{number(session.pages)}
+                {session.is_reread && (
+                    <span className="ml-1.5 text-muted">{t('releitura')}</span>
+                )}
+            </span>
             <span className="text-muted">
                 {session.minutes === null
                     ? '—'
                     : t(':minutes min', { minutes: session.minutes })}
+                {session.started_at !== null && session.ended_at !== null && (
+                    <span className="ml-1.5">
+                        {session.started_at}–{session.ended_at}
+                    </span>
+                )}
             </span>
             {!readOnly && (
                 <span className="flex gap-4 font-sans text-caption font-semibold">

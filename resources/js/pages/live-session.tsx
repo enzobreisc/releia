@@ -9,6 +9,7 @@ import { useLeaveOnEscape } from '@/hooks/use-leave-on-escape';
 import { useLiveSessionActions } from '@/hooks/use-live-session-actions';
 import { useNow } from '@/hooks/use-now';
 import { useSessionProgress } from '@/hooks/use-session-progress';
+import { useSessionReview } from '@/hooks/use-session-review';
 import { useTranslation } from '@/hooks/use-translation';
 import { show as showBook } from '@/routes/books';
 import type { LiveSessionDay, LiveSessionTimer, ReadingSummary } from '@/types';
@@ -38,7 +39,8 @@ export default function LiveSession({
     const seconds = useElapsed(timer);
     const now = useNow();
     const progress = useSessionProgress({ reading, timer, pagesPerHour, now });
-    const actions = useLiveSessionActions(progress.isOnLastPage);
+    const review = useSessionReview(timer.review, seconds, progress.gained);
+    const actions = useLiveSessionActions(progress.isOnLastPage, review);
     const bookUrl = showBook.url(reading.book_id);
 
     useLeaveOnEscape(bookUrl);
@@ -68,6 +70,7 @@ export default function LiveSession({
                     timer={timer}
                     seconds={seconds}
                     progress={progress}
+                    review={review}
                     actions={actions}
                 />
             </main>

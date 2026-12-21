@@ -1,3 +1,4 @@
+import type { SessionReviewLimits } from '@/lib/session';
 import type { ReadingSummary } from '@/types';
 
 export type Timer = {
@@ -6,6 +7,7 @@ export type Timer = {
     page: number;
     elapsed: number;
     paused: boolean;
+    review: SessionReviewLimits;
 };
 
 export type AvailableBook = { id: number; title: string };

@@ -203,3 +203,13 @@ test('o cronômetro entrega os limites da revisão de sessão', function () {
             ->where('timer.review.max_seconds', 10800)
             ->where('timer.review.max_pages_per_hour', 150));
 });
+
+test('voltar abaixo da página inicial move o início do cronômetro para uma releitura', function () {
+    $book = timerBookAt(80);
+    $this->post(route('quick-log.timer.start'), ['book_id' => $book->id, 'start_page' => 80]);
+
+    app(ReadingTimer::class)->movePage(60);
+
+    expect(app(ReadingTimer::class)->current())
+        ->toMatchArray(['start_page' => 60, 'page' => 60]);
+});

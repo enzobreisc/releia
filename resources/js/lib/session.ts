@@ -3,6 +3,14 @@ const MINUTES_PER_HOUR = 60;
 
 export const PAGE_BUMPS = [10, 25, 50];
 
+export type SessionReviewLimits = {
+    max_seconds: number;
+    max_pages_per_hour: number;
+    min_pages_for_pace: number;
+};
+
+export type SessionReviewReason = 'too_long' | 'too_fast';
+
 export const MIN_SESSION_MINUTES = 1;
 export const MAX_SESSION_MINUTES = 1440;
 
@@ -35,6 +43,25 @@ export function sessionMinutes(totalSeconds: number): number {
         MIN_SESSION_MINUTES,
         Math.round(totalSeconds / SECONDS_PER_MINUTE),
     );
+}
+
+/** Why a session deserves a second look before it is saved, if it does. */
+export function reviewReason(
+    limits: SessionReviewLimits,
+    seconds: number,
+    pagesGained: number,
+): SessionReviewReason | null {
+    if (seconds > limits.max_seconds) {
+        return 'too_long';
+    }
+
+    const hours = seconds / (SECONDS_PER_MINUTE * MINUTES_PER_HOUR);
+    const isFast =
+        pagesGained >= limits.min_pages_for_pace &&
+        pagesGained / Math.max(hours, 1 / MINUTES_PER_HOUR) >
+            limits.max_pages_per_hour;
+
+    return isFast ? 'too_fast' : null;
 }
 
 export function minutesToRead(pagesLeft: number, pagesPerHour: number): number {

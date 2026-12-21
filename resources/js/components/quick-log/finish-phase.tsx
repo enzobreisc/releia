@@ -2,6 +2,7 @@ import { Button } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { useFinishSessionForm } from '@/hooks/use-finish-session-form';
 import type { ReadingSummary } from '@/types';
+import { SessionReviewFields } from '@/components/session-review-fields';
 import { DiscardButton } from './discard-button';
 import { PageField } from './page-field';
 import { resumeTimer } from './session-requests';
@@ -43,6 +44,18 @@ export function FinishPhase({
                 error={session.pageError}
                 onChange={session.setPageInput}
             />
+
+            {session.reason !== null && (
+                <SessionReviewFields
+                    reason={session.reason}
+                    pagesGained={session.gained}
+                    seconds={timer.elapsed}
+                    minutes={session.minutes}
+                    pagesRead={session.pagesRead}
+                    onMinutesChange={session.setMinutes}
+                    onPagesReadChange={session.setPagesRead}
+                />
+            )}
 
             <div className="mt-auto flex flex-col gap-2">
                 <Button type="submit" size="lg" disabled={session.isProcessing}>
