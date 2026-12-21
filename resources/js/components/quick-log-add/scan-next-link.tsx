@@ -14,7 +14,7 @@ export function ScanNextLink({
             className={buttonClass({
                 variant,
                 size: 'lg',
-                className: 'justify-center',
+                className: 'w-full justify-center',
             })}
         >
             {label}
