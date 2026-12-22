@@ -72,6 +72,9 @@
         "types:check": [
             "phpstan analyse --memory-limit=512M"
         ],
+        "arch": [
+            "@php artisan test --testsuite=Arch"
+        ],
         "test": [
             "@php artisan config:clear --ansi",
             "@lint:check",

@@ -6,6 +6,8 @@ use App\Enums\BookSource;
 use App\Support\BookIdentity;
 use Database\Factories\BookFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -135,6 +137,25 @@ class Book extends Model
         ])));
 
         $this->save();
+    }
+
+    /**
+     * Every word of the search must appear in the title, subtitle, authors or ISBN, ignoring accents and case.
+     *
+     * @param  Builder<Book>  $query
+     */
+    #[Scope]
+    protected function matchingSearch(Builder $query, string $search): void
+    {
+        $normalized = self::normalizeSearch($search);
+
+        if ($normalized === '') {
+            return;
+        }
+
+        foreach (explode(' ', $normalized) as $term) {
+            $query->where('search_text', 'like', '%'.$term.'%');
+        }
     }
 
     public static function normalizeSearch(string $value): string

@@ -18,9 +18,12 @@ use App\Http\Controllers\LiveSessionController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QueueController;
+use App\Http\Controllers\QuickLogBookController;
 use App\Http\Controllers\QuickLogController;
 use App\Http\Controllers\ReadingController;
 use App\Http\Controllers\ReadingSessionController;
+use App\Http\Controllers\SampleLibraryController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShelfOrderController;
 use App\Http\Controllers\ShoppingController;
@@ -34,6 +37,10 @@ use App\Http\Controllers\WrappedController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::post('/sample-library', [SampleLibraryController::class, 'store'])->name('sample-library.store');
+
+// Global search
+Route::get('/search', SearchController::class)->name('search');
 
 // Library and books
 Route::get('/library', [LibraryController::class, 'index'])->name('library.index');
@@ -96,6 +103,8 @@ Route::post('/quick-log/timer/resume', [QuickLogController::class, 'resume'])->n
 Route::post('/quick-log/timer/finish', [QuickLogController::class, 'finish'])->name('quick-log.timer.finish');
 Route::delete('/quick-log/timer', [QuickLogController::class, 'discard'])->name('quick-log.timer.discard');
 Route::post('/quick-log/books', [QuickLogController::class, 'startBook'])->name('quick-log.books');
+Route::get('/quick-log/add', [QuickLogBookController::class, 'show'])->name('quick-log.add');
+Route::post('/quick-log/add', [QuickLogBookController::class, 'store'])->name('quick-log.add.store');
 
 // Profile, settings, timeline and stats
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
@@ -151,6 +160,7 @@ Route::post('/assistant', [AssistantController::class, 'store'])->name('assistan
 Route::get('/assistant/{conversation}', [AssistantController::class, 'show'])->whereNumber('conversation')->name('assistant.show');
 Route::post('/assistant/{conversation}/messages', [AssistantController::class, 'send'])->whereNumber('conversation')->name('assistant.messages.store');
 Route::get('/assistant/{conversation}/turn', [AssistantController::class, 'turn'])->whereNumber('conversation')->name('assistant.turn');
+Route::delete('/assistant/{conversation}/book', [AssistantController::class, 'forgetBook'])->whereNumber('conversation')->name('assistant.book.destroy');
 Route::delete('/assistant/{conversation}', [AssistantController::class, 'destroy'])->whereNumber('conversation')->name('assistant.destroy');
 Route::post('/assistant/proposals/confirm', [AssistantProposalController::class, 'confirm'])->name('assistant.proposals.confirm');
 Route::post('/assistant/proposals/discard', [AssistantProposalController::class, 'discard'])->name('assistant.proposals.discard');

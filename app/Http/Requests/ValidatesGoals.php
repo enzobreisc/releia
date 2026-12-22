@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Support\InputLimits;
+
 trait ValidatesGoals
 {
     /**

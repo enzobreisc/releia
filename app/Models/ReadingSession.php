@@ -10,23 +10,36 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Pages read = page_to - page_from + 1, both ends included.
+ * page_from..page_to is the position the session covered, both ends included. pages_read is what
+ * counts as read: the whole range unless the reader said part of it was skipped. A reread does not
+ * move the reading's current page.
  *
  * @property int $id
  * @property int $reading_id
  * @property Carbon $read_on
  * @property int $page_from
  * @property int $page_to
+ * @property int $pages_read
+ * @property bool $is_reread
  * @property int|null $minutes
+ * @property Carbon|null $started_at
+ * @property Carbon|null $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Reading $reading
  */
-#[Fillable(['read_on', 'page_from', 'page_to', 'minutes'])]
+#[Fillable(['read_on', 'page_from', 'page_to', 'pages_read', 'is_reread', 'minutes', 'started_at', 'ended_at'])]
 class ReadingSession extends Model
 {
     /** @use HasFactory<ReadingSessionFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $session): void {
+            $session->pages_read ??= max(0, $session->page_to - $session->page_from + 1);
+        });
+    }
 
     /**
      * @return array<string, string>
@@ -37,7 +50,11 @@ class ReadingSession extends Model
             'read_on' => 'date',
             'page_from' => 'integer',
             'page_to' => 'integer',
+            'pages_read' => 'integer',
+            'is_reread' => 'boolean',
             'minutes' => 'integer',
+            'started_at' => 'datetime',
+            'ended_at' => 'datetime',
         ];
     }
 
@@ -51,6 +68,6 @@ class ReadingSession extends Model
 
     public function pages(): int
     {
-        return max(0, $this->page_to - $this->page_from + 1);
+        return $this->pages_read;
     }
 }

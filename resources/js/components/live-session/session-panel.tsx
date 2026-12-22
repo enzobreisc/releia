@@ -1,3 +1,4 @@
+import { SessionReviewPrompt } from '@/components/live-session/session-review-prompt';
 import { FinishBookPrompt } from '@/components/live-session/finish-book-prompt';
 import { SessionControls } from '@/components/live-session/session-controls';
 import { SessionHeading } from '@/components/live-session/session-heading';
@@ -5,6 +6,7 @@ import { SessionHintBar } from '@/components/live-session/session-hint-bar';
 import { SessionProgressBar } from '@/components/session-progress-bar';
 import type { LiveSessionActions } from '@/hooks/use-live-session-actions';
 import type { SessionProgress } from '@/hooks/use-session-progress';
+import type { SessionReview } from '@/hooks/use-session-review';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatStopwatch } from '@/lib/session';
 import type { LiveSessionTimer, ReadingSummary } from '@/types';
@@ -14,6 +16,7 @@ type SessionPanelProps = {
     timer: LiveSessionTimer;
     seconds: number;
     progress: SessionProgress;
+    review: SessionReview;
     actions: LiveSessionActions;
 };
 
@@ -22,6 +25,7 @@ export function SessionPanel({
     timer,
     seconds,
     progress,
+    review,
     actions,
 }: SessionPanelProps) {
     const { t } = useTranslation();
@@ -52,7 +56,17 @@ export function SessionPanel({
                 />
             )}
 
-            {actions.isFinishPromptOpen ? (
+            {actions.isReviewOpen && review.reason !== null ? (
+                <SessionReviewPrompt
+                    reason={review.reason}
+                    pagesGained={progress.gained}
+                    seconds={seconds}
+                    review={review}
+                    disabled={actions.isFinishing}
+                    onConfirm={actions.confirmReview}
+                    onBack={actions.closeReview}
+                />
+            ) : actions.isFinishPromptOpen ? (
                 <FinishBookPrompt
                     title={reading.title}
                     pages={progress.gained}
@@ -69,6 +83,15 @@ export function SessionPanel({
                     actions={actions}
                 />
             )}
+
+            {timer.start_page < reading.current_page &&
+                timer.page <= reading.current_page && (
+                    <p className="text-caption font-semibold text-muted">
+                        {t(
+                            'Releitura: estas páginas já estavam registradas e não avançam o livro.',
+                        )}
+                    </p>
+                )}
 
             <SessionHintBar gained={progress.gained} />
         </section>

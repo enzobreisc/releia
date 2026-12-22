@@ -31,6 +31,12 @@ export type AssistantBook = {
     status_label: string | null;
 };
 
+export type OpenBook = {
+    id: number;
+    title: string;
+    authors: string;
+};
+
 export type ProposalActions = {
     isBusy: boolean;
     onConfirm: (ids: number[]) => void;

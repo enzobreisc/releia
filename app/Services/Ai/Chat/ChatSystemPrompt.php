@@ -3,7 +3,9 @@
 namespace App\Services\Ai\Chat;
 
 use App\Enums\Locale;
+use App\Models\Book;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Str;
 
 final class ChatSystemPrompt
 {
@@ -11,13 +13,12 @@ final class ChatSystemPrompt
 
     private const INTRODUCTION = 'Você é o assistente do Releia, um app de biblioteca pessoal. Hoje é {date}. {language}';
 
-    private const OFF_TOPIC_ANSWER = 'Só posso ajudar com livros e leitura.';
-
-    private const SCOPE = 'Você ajuda com livros, autores, preços, a biblioteca, as leituras, as notas, a fila e as compras do usuário. '.
-        'Toda pergunta que cite um livro ou um autor está no escopo e deve ser respondida com uma ferramenta. '.
+    private const SCOPE = 'Você é especialista em livros, autores, preços, na biblioteca, nas leituras, nas notas, na fila e nas compras do usuário, mas conversa sobre qualquer assunto. '.
+        'Toda pergunta que cite um livro ou um autor deve ser respondida com uma ferramenta. '.
         'Nunca recuse antes de chamar uma ferramenta. '.
-        'Perguntas de conhecimento geral (geografia, ciência, história, receitas, notícias, programação) não são sobre livros: não as responda, mesmo que você saiba a resposta. '.
-        'Para elas, responda exatamente: "{off_topic}"';
+        'Perguntas fora de livros, como conhecimento geral, podem ser respondidas de forma breve; para fatos recentes, notícias ou qualquer dúvida de que você não tenha certeza, chame web_search.';
+
+    private const WEB_SEARCH_RULE = '- Para notícias, lançamentos, prêmios, fatos recentes ou assuntos fora da biblioteca, chame web_search e responda só com o que os resultados dizem, citando a fonte pelo título.';
 
     private const PROPOSE_ACTION_RULE = '- Para colocar um livro na fila, adicioná-lo à lista de compras ou marcá-lo como quero ler, chame propose_action; ela só cria uma proposta que o usuário confirma pela tela. Nunca tente checar duplicatas por conta própria.';
 
@@ -51,6 +52,8 @@ final class ChatSystemPrompt
 
     private const SET_GOAL_RULE = '- Para definir ou ajustar a meta de leitura, chame propose_action com kind set_goal e yearly_goal (livros por ano) e/ou daily_goal (páginas por dia).';
 
+    private const OPEN_BOOK = 'O usuário está com o livro "{title}"{authors} (id {id}) aberto no app. "Este livro", "esse livro" e "ele" se referem a esse livro. Ainda assim, use as ferramentas para qualquer fato sobre ele.';
+
     private const RULES = [
         'Regras:',
         '- Use as ferramentas para consultar os dados e afirme somente o que elas retornaram. Nunca responda fatos sobre livros, autores ou preços de memória.',
@@ -77,18 +80,34 @@ final class ChatSystemPrompt
         self::CHANGE_STATUS_RULE,
         self::ADD_NOTE_RULE,
         self::SET_GOAL_RULE,
+        self::WEB_SEARCH_RULE,
     ];
 
-    public static function for(CarbonInterface $today, ?Locale $locale = null): ChatMessage
+    public static function for(CarbonInterface $today, ?Locale $locale = null, ?Book $openBook = null): ChatMessage
     {
-        $text = implode("\n", [self::INTRODUCTION, self::SCOPE, ...self::RULES]);
+        $text = implode("\n", [self::INTRODUCTION, self::SCOPE, ...self::openBookLines($openBook), ...self::RULES]);
 
         return ChatMessage::system(strtr($text, [
             '{date}' => $today->format(self::DATE_FORMAT),
             '{year}' => (string) $today->year,
-            '{off_topic}' => self::OFF_TOPIC_ANSWER,
             '{language}' => self::languageRule($locale ?? self::currentLocale()),
         ]));
+    }
+
+    /** @return list<string> */
+    private static function openBookLines(?Book $book): array
+    {
+        if ($book === null) {
+            return [];
+        }
+
+        $authors = $book->authors->pluck('name')->implode(', ');
+
+        return [strtr(self::OPEN_BOOK, [
+            '{title}' => Str::squish($book->title),
+            '{authors}' => $authors === '' ? '' : ' de '.Str::squish($authors),
+            '{id}' => (string) $book->id,
+        ])];
     }
 
     private static function languageRule(Locale $locale): string

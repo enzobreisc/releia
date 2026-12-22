@@ -1,6 +1,8 @@
 import { afterAll, describe, expect, it } from 'vite-plus/test';
 import {
     elapsedSeconds,
+    finishTimer,
+    moveTimerPage,
     pauseTimer,
     resumeTimer,
     startTimer,
@@ -55,5 +57,53 @@ describe('reading timer', () => {
         resumeTimer(state, at(300));
 
         expect(elapsedSeconds(timer, at(360))).toBe(120);
+    });
+
+    it('saves a session that ends behind the logged page as a reread', () => {
+        resetDemoState({ locale: 'en' });
+
+        const state = getState();
+        const clock = { now: START, today: TODAY };
+        startTimer(state, { bookId: BOOK_ID, startPage: 20 }, clock);
+        moveTimerPage(state, 50);
+
+        const session = finishTimer(state, 50, clock);
+
+        expect(session?.is_reread).toBe(true);
+        expect(session?.page_from).toBe(21);
+        expect(session?.pages_read).toBe(30);
+        expect(state.runtime.liveTimer).toBeNull();
+    });
+
+    it('counts only the pages the reader says were read', () => {
+        resetDemoState({ locale: 'en' });
+
+        const state = getState();
+        const clock = { now: START, today: TODAY };
+        startTimer(state, { bookId: BOOK_ID, startPage: START_PAGE }, clock);
+
+        const session = finishTimer(state, START_PAGE + 100, clock, {
+            minutes: 50,
+            pagesRead: 35,
+        });
+
+        expect(session?.pages_read).toBe(35);
+        expect(session?.minutes).toBe(50);
+        expect(session?.is_reread).toBe(false);
+    });
+
+    it('moves the starting page down when the reader steps back', () => {
+        resetDemoState({ locale: 'en' });
+
+        const state = getState();
+        startTimer(
+            state,
+            { bookId: BOOK_ID, startPage: START_PAGE },
+            { now: START, today: TODAY },
+        );
+        moveTimerPage(state, START_PAGE - 10);
+
+        expect(runningTimer(state).start_page).toBe(START_PAGE - 10);
+        expect(runningTimer(state).page).toBe(START_PAGE - 10);
     });
 });

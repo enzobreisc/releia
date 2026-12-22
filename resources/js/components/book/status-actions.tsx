@@ -1,12 +1,14 @@
+import { Link } from '@inertiajs/react';
 import { BookMenu } from '@/components/book/book-menu';
 import { FIRST_READING_NUMBER } from '@/components/book/constants';
 import { StatusMenu } from '@/components/book/status-menu';
-import { Button } from '@/components/form';
+import { Button, buttonClass } from '@/components/form';
 import { QueueButton } from '@/components/queue-button';
 import type { Status } from '@/components/status';
 import type { DialogState } from '@/hooks/use-book-dialogs';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ReadingActions } from '@/lib/reading-actions';
+import { index as assistantIndex } from '@/routes/assistant';
 import type { BookDetail, ReadingHistory } from '@/types';
 
 export function StatusActions({
@@ -50,6 +52,16 @@ export function StatusActions({
                     className="h-12 max-md:flex-1"
                 />
             )}
+            <Link
+                href={assistantIndex.url({ query: { book: book.id } })}
+                className={buttonClass({
+                    variant: 'secondary',
+                    size: 'lg',
+                    className: 'max-md:flex-1',
+                })}
+            >
+                {t('Perguntar ao assistente')}
+            </Link>
             <BookMenu
                 bookId={book.id}
                 hasSpine={book.spine_url !== null}

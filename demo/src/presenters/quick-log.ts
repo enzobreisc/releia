@@ -11,7 +11,7 @@ import { nextInQueue } from '../domain/queue';
 import type { ReadModel } from '../domain/read-model';
 import { readingSpanDays } from '../domain/progress';
 import { readingOf } from '../domain/readings';
-import { elapsedSeconds } from '../domain/reading-timer';
+import { elapsedSeconds, SESSION_REVIEW_LIMITS } from '../domain/reading-timer';
 import { readSetting } from '../domain/settings';
 import { appIsoTimestamp } from '../support/app-time';
 import { compareAsciiNoCase } from '../support/collections';
@@ -27,6 +27,7 @@ type QuickLogTimer = {
     page: number;
     elapsed: number;
     paused: boolean;
+    review: typeof SESSION_REVIEW_LIMITS;
 };
 
 type QuickLogStatus =
@@ -75,6 +76,7 @@ function quickLogTimer(
         page: timer.page,
         elapsed: elapsedSeconds(timer, now),
         paused: timer.paused_at !== null,
+        review: SESSION_REVIEW_LIMITS,
     };
 }
 

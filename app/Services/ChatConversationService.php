@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatEntry;
 use App\Services\Ai\Chat\ChatMessage;
@@ -22,9 +23,14 @@ class ChatConversationService
 
     private const HISTORY_TURNS = 12;
 
-    public function start(string $firstMessage): ChatConversation
+    public function start(string $firstMessage, ?Book $book = null): ChatConversation
     {
-        return ChatConversation::create(['title' => $this->titleFrom($firstMessage)]);
+        return ChatConversation::create(['title' => $this->titleFrom($firstMessage), 'book_id' => $book?->id]);
+    }
+
+    public function forgetBook(ChatConversation $conversation): void
+    {
+        $conversation->update(['book_id' => null]);
     }
 
     /** @return list<ChatMessage> */

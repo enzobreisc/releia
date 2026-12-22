@@ -33,6 +33,14 @@ function newestFirst(
     );
 }
 
+const CLOCK_START = 11;
+const CLOCK_END = 16;
+
+/** HH:mm of an app timestamp, which is already in the app's timezone. */
+function clockOf(timestamp: string | null | undefined): string | null {
+    return timestamp ? timestamp.slice(CLOCK_START, CLOCK_END) : null;
+}
+
 /** The hash is a display label derived from the id, styled like a commit hash. */
 export function readingSession(session: ReadingSessionRow): ReadingSession {
     return {
@@ -41,8 +49,11 @@ export function readingSession(session: ReadingSessionRow): ReadingSession {
         read_on: dayOf(session.read_on),
         page_from: session.page_from,
         page_to: session.page_to,
-        pages: Math.max(0, rawSessionPages(session)),
+        pages: rawSessionPages(session),
+        is_reread: Boolean(session.is_reread),
         minutes: session.minutes,
+        started_at: clockOf(session.started_at),
+        ended_at: clockOf(session.ended_at),
     };
 }
 

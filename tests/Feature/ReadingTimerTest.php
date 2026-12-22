@@ -3,6 +3,8 @@
 use App\Enums\ReadingStatus;
 use App\Models\Book;
 use App\Models\ReadingSession;
+use App\Services\ReadingActivity;
+use App\Services\ReadingService;
 use App\Services\ReadingTimer;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -104,11 +106,9 @@ test('começar numa página adiante faz o livro avançar até ela ao salvar', fu
         ->and($session->minutes)->toBe(1);
 });
 
-test('timer recusa página inicial antes da registrada e página final que não avança', function () {
+test('timer recusa página inicial do fim do livro e página final que não avança', function () {
     $book = timerBookAt(32, 96);
 
-    $this->post(route('quick-log.timer.start'), ['book_id' => $book->id, 'start_page' => 20])
-        ->assertSessionHasErrors('start_page');
     $this->post(route('quick-log.timer.start'), ['book_id' => $book->id, 'start_page' => 96])
         ->assertSessionHasErrors('start_page');
 
@@ -146,4 +146,70 @@ test('a leitura do dia oferece livros de quero ler e começa um', function () {
     $this->post(route('quick-log.books'), ['book_id' => $want->id])->assertRedirect(route('quick-log'));
 
     expect($want->currentReading->refresh()->status)->toBe(ReadingStatus::Reading);
+});
+
+test('terminar antes da página registrada salva uma releitura sem mover o livro', function () {
+    $book = timerBookAt(100);
+
+    $this->post(route('quick-log.timer.start'), ['book_id' => $book->id, 'start_page' => 40]);
+    Carbon::setTestNow('2026-10-14 20:30:00');
+    $this->post(route('quick-log.timer.finish'), ['page_to' => 70])->assertSessionHasNoErrors();
+
+    $session = ReadingSession::sole();
+
+    expect($session->is_reread)->toBeTrue()
+        ->and($session->page_from)->toBe(41)
+        ->and($session->page_to)->toBe(70)
+        ->and($session->pages())->toBe(30)
+        ->and($session->started_at?->format('H:i'))->toBe('20:00')
+        ->and($session->ended_at?->format('H:i'))->toBe('20:30')
+        ->and($book->currentReading->refresh()->current_page)->toBe(100);
+});
+
+test('apagar a última sessão não leva a página para o fim de uma releitura', function () {
+    $book = timerBookAt(0);
+    $reading = $book->currentReading;
+    $service = app(ReadingService::class);
+    $service->registerSession($reading, 50, null, Carbon::today());
+    $last = $service->registerSession($reading->refresh(), 100, null, Carbon::today());
+    $service->registerReread($reading->refresh(), 20, 60, null, Carbon::today());
+
+    $service->deleteSession($last);
+
+    expect($reading->refresh()->current_page)->toBe(50);
+});
+
+test('páginas informadas como lidas valem mais do que o salto e entram nas estatísticas', function () {
+    $book = timerBookAt(10);
+
+    $this->post(route('quick-log.timer.start'), ['book_id' => $book->id, 'start_page' => 10]);
+    $this->post(route('quick-log.timer.finish'), ['page_to' => 110, 'pages_read' => 35, 'minutes' => 50]);
+
+    $session = ReadingSession::sole();
+
+    expect($session->page_to)->toBe(110)
+        ->and($session->pages())->toBe(35)
+        ->and($session->minutes)->toBe(50)
+        ->and($book->currentReading->refresh()->current_page)->toBe(110)
+        ->and(app(ReadingActivity::class)->pagesOn(Carbon::today()))->toBe(35);
+});
+
+test('o cronômetro entrega os limites da revisão de sessão', function () {
+    $book = timerBookAt(32);
+    $this->post(route('quick-log.timer.start'), ['book_id' => $book->id, 'start_page' => 32]);
+
+    $this->get(route('live-session.show'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('timer.review.max_seconds', 10800)
+            ->where('timer.review.max_pages_per_hour', 150));
+});
+
+test('voltar abaixo da página inicial move o início do cronômetro para uma releitura', function () {
+    $book = timerBookAt(80);
+    $this->post(route('quick-log.timer.start'), ['book_id' => $book->id, 'start_page' => 80]);
+
+    app(ReadingTimer::class)->movePage(60);
+
+    expect(app(ReadingTimer::class)->current())
+        ->toMatchArray(['start_page' => 60, 'page' => 60]);
 });

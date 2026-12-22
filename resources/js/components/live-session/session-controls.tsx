@@ -27,7 +27,7 @@ export function SessionControls({
             />
             <PageStepper
                 page={timer.page}
-                canGoBack={timer.page > timer.start_page}
+                canGoBack={timer.page > 0}
                 canGoForward={!progress.isOnLastPage}
                 onMovePage={actions.moveToPage}
             />

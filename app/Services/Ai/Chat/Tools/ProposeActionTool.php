@@ -5,7 +5,6 @@ namespace App\Services\Ai\Chat\Tools;
 use App\Enums\ProposalKind;
 use App\Enums\ReadingStatus;
 use App\Enums\RecommendationStatus;
-use App\Http\Requests\InputLimits;
 use App\Models\Book;
 use App\Models\ChatConversation;
 use App\Models\ChatEntry;
@@ -17,6 +16,7 @@ use App\Services\Ai\Chat\ToolDefinition;
 use App\Services\BookLookup\BookCandidate;
 use App\Services\ChatProposalService;
 use App\Services\Recommendation\CandidateRecords;
+use App\Support\InputLimits;
 
 final class ProposeActionTool implements ChatTool
 {

@@ -21,6 +21,11 @@ class LibraryService
         private readonly ReadingService $readings,
     ) {}
 
+    public function isEmpty(): bool
+    {
+        return ! Book::query()->exists();
+    }
+
     /**
      * @return Collection<int, Book>
      */

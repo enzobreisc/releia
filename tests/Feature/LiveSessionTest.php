@@ -63,7 +63,7 @@ test('starting on another book leaves the running session untouched', function (
     expect(app(ReadingTimer::class)->current()['book_id'])->toBe($reading->id);
 });
 
-test('the live page stays between the starting page and the last page of the book', function () {
+test('the live page stays inside the book and stepping back moves the start down', function () {
     $book = liveSessionBook(64);
     startLiveSession($book);
 
@@ -71,7 +71,7 @@ test('the live page stays between the starting page and the last page of the boo
     expect(app(ReadingTimer::class)->current()['page'])->toBe(70);
 
     $this->patch(route('live-session.page'), ['page' => 12]);
-    expect(app(ReadingTimer::class)->current()['page'])->toBe(64);
+    expect(app(ReadingTimer::class)->current())->toMatchArray(['page' => 12, 'start_page' => 12]);
 
     $this->patch(route('live-session.page'), ['page' => 500]);
     expect(app(ReadingTimer::class)->current()['page'])->toBe(96);

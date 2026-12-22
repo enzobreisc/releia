@@ -106,7 +106,7 @@ class LiveSessionController extends Controller
             return to_route('home');
         }
 
-        $session = $this->timer->finish($timer['page']);
+        $session = $this->timer->finish($timer['page'], $request->integer('minutes') ?: null, $request->integer('pages_read') ?: null);
 
         if ($session === null) {
             return to_route('home');

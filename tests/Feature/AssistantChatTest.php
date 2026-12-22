@@ -9,6 +9,7 @@ use App\Services\Ai\Chat\ChatAgent;
 use App\Services\Ai\Chat\ChatMessage;
 use App\Services\Ai\Chat\ChatModel;
 use App\Services\Ai\Chat\ChatModelAvailability;
+use App\Services\Ai\Chat\ChatModelTimedOut;
 use App\Services\Ai\Chat\ChatModelUnavailable;
 use App\Services\Ai\Chat\ChatReply;
 use App\Services\Ai\Chat\ChatRole;
@@ -129,4 +130,59 @@ test('sending a message moves the conversation updated_at forward', function () 
     assistantWith($model)->send($conversation, 'Oi');
 
     expect($conversation->refresh()->updated_at->greaterThan($startedAt))->toBeTrue();
+});
+
+test('a conversation about a book tells the model which book is open', function () {
+    $book = Book::factory()->withAuthors(['Frank Herbert'])->create(['title' => 'Duna']);
+    $model = new ScriptedChatModel([new ChatReply('Tem 688 páginas.')]);
+    $conversation = app(ChatConversationService::class)->start('Quantas páginas tem?', $book);
+
+    assistantWith($model)->send($conversation, 'Quantas páginas tem?');
+
+    expect($model->receivedMessages[0][0]->content)->toContain('livro "Duna" de Frank Herbert (id '.$book->id.') aberto no app');
+});
+
+test('a conversation without a book does not mention an open book', function () {
+    Book::factory()->create(['title' => 'Duna']);
+    $model = new ScriptedChatModel([new ChatReply('Oi.')]);
+    $conversation = app(ChatConversationService::class)->start('Oi');
+
+    assistantWith($model)->send($conversation, 'Oi');
+
+    expect($model->receivedMessages[0][0]->content)->not->toContain('aberto no app');
+});
+
+test('a conversation about a book keeps telling the model about it in every round', function () {
+    $book = Book::factory()->create(['title' => 'Duna']);
+    queuedBookTitled('Dom Casmurro');
+    $model = new ScriptedChatModel([
+        new ChatReply('', [new ToolCall('get_queue')]),
+        new ChatReply('Tem um livro na fila.'),
+    ]);
+    $conversation = app(ChatConversationService::class)->start('E a fila?', $book);
+
+    assistantWith($model)->send($conversation, 'E a fila?');
+
+    expect($model->receivedMessages)->toHaveCount(2)
+        ->and($model->receivedMessages[1][0]->content)->toContain('aberto no app');
+});
+
+test('continuing after a timed out turn keeps what the model already looked up', function () {
+    queuedBookTitled('Dom Casmurro');
+    $model = new ScriptedChatModel([
+        new ChatReply('', [new ToolCall('get_queue')]),
+        new ChatModelTimedOut,
+        new ChatReply('Você tem 1 livro na fila.'),
+    ]);
+    $conversation = app(ChatConversationService::class)->start('O que tem na fila?');
+    $chat = assistantWith($model);
+
+    $timedOut = $chat->send($conversation, 'O que tem na fila?');
+    $continued = $chat->send($conversation, 'Continue de onde parou, com o que você já consultou.');
+
+    $received = $model->receivedMessages[2];
+    expect($timedOut->outcome)->toBe(AgentOutcome::TimedOut)
+        ->and($continued->outcome)->toBe(AgentOutcome::Answered)
+        ->and(array_map(fn (ChatMessage $message) => $message->role, array_slice($received, 1)))
+        ->toBe([ChatRole::User, ChatRole::Assistant, ChatRole::Tool, ChatRole::User]);
 });

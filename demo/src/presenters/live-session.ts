@@ -10,7 +10,7 @@ import { bookOf } from '../domain/books';
 import { dailyGoal } from '../domain/dashboard';
 import { pagesPerHour } from '../domain/progress';
 import type { ReadModel } from '../domain/read-model';
-import { elapsedSeconds } from '../domain/reading-timer';
+import { elapsedSeconds, SESSION_REVIEW_LIMITS } from '../domain/reading-timer';
 import { readingSummary } from './reading';
 
 /** LiveSessionPresenter::timer. The page counts from the elapsed time the server computes. */
@@ -21,6 +21,7 @@ function liveSessionTimer(timer: LiveTimerState, now: Date): LiveSessionTimer {
         started_at: timer.started_at,
         elapsed: elapsedSeconds(timer, now),
         paused: timer.paused_at !== null,
+        review: SESSION_REVIEW_LIMITS,
     };
 }
 

@@ -30,4 +30,5 @@ test('the newer tools show their own labels', function (string $tool, string $do
     'reading_timeline' => ['reading_timeline', 'Consultou a linha do tempo', 'Consultando a linha do tempo'],
     'library_gaps' => ['library_gaps', 'Procurou lacunas na biblioteca', 'Procurando lacunas na biblioteca'],
     'related_to' => ['related_to', 'Buscou livros parecidos', 'Buscando livros parecidos'],
+    'web_search' => ['web_search', 'Pesquisou na web', 'Pesquisando na web'],
 ]);

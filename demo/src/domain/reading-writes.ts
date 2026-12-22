@@ -8,6 +8,7 @@ import type {
     ReadingStatus,
 } from '../state/types';
 import { removeRows } from './cascade';
+import { rawSessionPages } from './readings';
 import { bookRowOf, readingRowOf, sessionRowOf } from './rows';
 import { addToQueue, nextRowId, removeBookFromQueue } from './queue-writes';
 import { localDateTime } from '../state/dates';
@@ -479,11 +480,17 @@ function ensureWithinBook(
     }
 }
 
+export type SessionDetails = {
+    pagesRead?: number;
+    startedAt?: string;
+    endedAt?: string;
+};
+
 /** ReadingService::syncCurrentPage: the current page follows the last logged session. */
 function syncCurrentPage(state: DemoState, reading: ReadingRow): void {
-    const pages = sessionsOfReadingRows(state, reading.id).map(
-        (session) => session.page_to,
-    );
+    const pages = sessionsOfReadingRows(state, reading.id)
+        .filter((session) => !session.is_reread)
+        .map((session) => session.page_to);
 
     if (pages.length > 0) {
         reading.current_page = Math.max(...pages);
@@ -501,6 +508,7 @@ export function registerSession(
     pageTo: number,
     minutes: number | null,
     today: string,
+    details: SessionDetails = {},
 ): ReadingSessionRow {
     const reading = readingRowOf(state, readingId);
 
@@ -527,7 +535,11 @@ export function registerSession(
         read_on: startOfDay(today),
         page_from: reading.current_page + 1,
         page_to: pageTo,
+        pages_read: pagesReadIn(reading.current_page + 1, pageTo, details),
+        is_reread: false,
         minutes,
+        started_at: details.startedAt ?? null,
+        ended_at: details.endedAt ?? null,
         created_at: stamp,
         updated_at: stamp,
     };
@@ -542,6 +554,56 @@ export function registerSession(
     }
 
     return session;
+}
+
+/** ReadingService::registerReread: pages behind the current page, which do not move the reading. */
+export function registerReread(
+    state: DemoState,
+    reading: ReadingRow,
+    reread: { startPage: number; pageTo: number; minutes: number | null },
+    today: string,
+    details: SessionDetails = {},
+): ReadingSessionRow {
+    ensureWithinBook(state, reading, reread.pageTo);
+
+    if (reread.pageTo > reading.current_page) {
+        reject(state, 'page_to', 'Uma releitura termina até a pág. :page.', {
+            page: reading.current_page,
+        });
+    }
+
+    const stamp = localDateTime(new Date());
+    const session: ReadingSessionRow = {
+        id: nextRowId(state.tables.reading_sessions),
+        reading_id: reading.id,
+        read_on: startOfDay(today),
+        page_from: reread.startPage + 1,
+        page_to: reread.pageTo,
+        pages_read: pagesReadIn(reread.startPage + 1, reread.pageTo, details),
+        is_reread: true,
+        minutes: reread.minutes,
+        started_at: details.startedAt ?? null,
+        ended_at: details.endedAt ?? null,
+        created_at: stamp,
+        updated_at: stamp,
+    };
+
+    state.tables.reading_sessions.push(session);
+
+    return session;
+}
+
+/** ReadingService::pagesReadIn: the reader can say fewer pages were read than the range crossed. */
+function pagesReadIn(
+    pageFrom: number,
+    pageTo: number,
+    details: SessionDetails,
+): number {
+    const range = Math.max(0, pageTo - pageFrom + 1);
+
+    return details.pagesRead === undefined
+        ? range
+        : Math.max(1, Math.min(range, details.pagesRead));
 }
 
 /** ReadingService::updateSession: the starting page stays as logged; the end page can move. */
@@ -563,10 +625,16 @@ export function updateSession(
 
     ensureWithinBook(state, reading, pageTo);
 
-    const wasLast = session.page_to === reading.current_page;
+    const wasLast =
+        !session.is_reread && session.page_to === reading.current_page;
+    const range = session.page_to - session.page_from + 1;
+    const hasSkipped = rawSessionPages(session) < range;
 
     session.read_on = startOfDay(readOn);
     session.page_to = pageTo;
+    session.pages_read = hasSkipped
+        ? Math.min(rawSessionPages(session), pageTo - session.page_from + 1)
+        : pageTo - session.page_from + 1;
     session.minutes = minutes;
     touch(session);
 
@@ -581,7 +649,8 @@ export function updateSession(
 export function deleteSession(state: DemoState, sessionId: number): void {
     const session = sessionRowOf(state, sessionId);
     const reading = readingRowOf(state, session.reading_id);
-    const wasLast = session.page_to === reading.current_page;
+    const wasLast =
+        !session.is_reread && session.page_to === reading.current_page;
 
     removeRows(state, 'reading_sessions', new Set([sessionId]));
 

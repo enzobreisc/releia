@@ -1,6 +1,6 @@
 import { Button } from '@/components/form';
 import { useTranslation } from '@/hooks/use-translation';
-import type { FailedOutcome } from '@/lib/assistant';
+import { isContinuable, type FailedOutcome } from '@/lib/assistant';
 import { NoticeBox } from './notice-box';
 
 type Translate = ReturnType<typeof useTranslation>['t'];
@@ -43,10 +43,12 @@ export function TurnFailureNotice({
     outcome,
     isDisabled,
     onRetry,
+    onContinue,
 }: {
     outcome: FailedOutcome;
     isDisabled: boolean;
     onRetry: () => void;
+    onContinue: () => void;
 }) {
     const { t } = useTranslation();
     const copy = failureCopy(outcome, t);
@@ -55,15 +57,25 @@ export function TurnFailureNotice({
         <NoticeBox>
             <p className="text-body font-extrabold">{copy.title}</p>
             <p className="text-body text-secondary">{copy.body}</p>
-            <Button
-                variant="secondary"
-                size="sm"
-                className="self-start"
-                disabled={isDisabled}
-                onClick={onRetry}
-            >
-                {t('Repetir a pergunta')}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+                {isContinuable(outcome) && (
+                    <Button
+                        size="sm"
+                        disabled={isDisabled}
+                        onClick={onContinue}
+                    >
+                        {t('Continuar de onde parou')}
+                    </Button>
+                )}
+                <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={isDisabled}
+                    onClick={onRetry}
+                >
+                    {t('Repetir a pergunta')}
+                </Button>
+            </div>
         </NoticeBox>
     );
 }

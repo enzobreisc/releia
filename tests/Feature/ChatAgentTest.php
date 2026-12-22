@@ -113,6 +113,7 @@ test('the agent offers every registered tool definition to the model', function 
         'reading_timeline',
         'library_gaps',
         'related_to',
+        'web_search',
     ]);
 });
 

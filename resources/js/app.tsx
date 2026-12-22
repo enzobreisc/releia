@@ -1,7 +1,7 @@
 import { createInertiaApp, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 
-const SIDEBARLESS_PAGES = ['quick-log', 'live-session'];
+const SIDEBARLESS_PAGES = ['quick-log', 'quick-log-add', 'live-session'];
 
 const appName = import.meta.env.VITE_APP_NAME || 'releia';
 

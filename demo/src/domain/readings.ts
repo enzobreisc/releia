@@ -28,9 +28,12 @@ export function readingOrdinal(model: ReadModel, reading: ReadingRow): number {
     ).length;
 }
 
-/** Unclamped, as the SQL sums of the progress queries count them. */
+/** ReadingSession::pages: what counts as read, which is the whole range unless some pages were skipped. */
 export function rawSessionPages(session: ReadingSessionRow): number {
-    return session.page_to - session.page_from + 1;
+    return (
+        session.pages_read ??
+        Math.max(0, session.page_to - session.page_from + 1)
+    );
 }
 
 export function uniqueDays(sessions: readonly ReadingSessionRow[]): string[] {

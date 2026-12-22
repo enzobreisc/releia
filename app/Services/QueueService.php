@@ -102,7 +102,7 @@ class QueueService
         $from = $today->copy()->subDays(self::PACE_WINDOW_DAYS - 1)->toDateString();
 
         $pagesPerDay = DB::table('reading_sessions')
-            ->selectRaw('date(read_on) as day, sum(page_to - page_from + 1) as pages')
+            ->selectRaw('date(read_on) as day, sum(pages_read) as pages')
             ->whereDate('read_on', '>=', $from)
             ->whereDate('read_on', '<=', $today->toDateString())
             ->groupBy('day')

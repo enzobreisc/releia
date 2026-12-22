@@ -18,7 +18,7 @@ class ReadingActivity
     {
         return ReadingSession::query()
             ->whereRaw('date(read_on) between ? and ?', [$from->toDateString(), $to->toDateString()])
-            ->selectRaw('date(read_on) as day, sum(page_to - page_from + 1) as pages')
+            ->selectRaw('date(read_on) as day, sum(pages_read) as pages')
             ->groupBy('day')
             ->pluck('pages', 'day')
             ->map(fn ($pages) => (int) $pages)
@@ -35,7 +35,7 @@ class ReadingActivity
     {
         $totals = ReadingSession::query()
             ->toBase()
-            ->selectRaw('count(distinct date(read_on)) as days, sum(page_to - page_from + 1) as pages')
+            ->selectRaw('count(distinct date(read_on)) as days, sum(pages_read) as pages')
             ->first();
 
         $days = (int) ($totals->days ?? 0);

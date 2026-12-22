@@ -4,7 +4,7 @@ import type {
     TimelineYear,
 } from '@/types';
 import { authorNamesOf, bookCoverUrl } from '../domain/books';
-import { sessionsOf } from '../domain/readings';
+import { rawSessionPages, sessionsOf } from '../domain/readings';
 import type { ReadModel } from '../domain/read-model';
 import { timelineYears, type TimelineEntry } from '../domain/timeline';
 import { compareText } from '../support/collections';
@@ -14,11 +14,6 @@ type TimelineProps = {
     today: string;
     years: TimelineYear[];
 };
-
-/** ReadingSession::pages, clamped at zero. */
-function sessionPages(pageFrom: number, pageTo: number): number {
-    return Math.max(0, pageTo - pageFrom + 1);
-}
 
 /** TimelinePresenter::dailyPages */
 function dailyPagesOf(
@@ -31,8 +26,7 @@ function dailyPagesOf(
         const day = dayOf(session.read_on);
         pagesByDay.set(
             day,
-            (pagesByDay.get(day) ?? 0) +
-                sessionPages(session.page_from, session.page_to),
+            (pagesByDay.get(day) ?? 0) + rawSessionPages(session),
         );
     }
 

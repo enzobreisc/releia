@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai\Chat;
 
+use App\Models\Book;
 use App\Services\Ai\Chat\Tools\ToolRegistry;
 use Illuminate\Support\Carbon;
 
@@ -19,7 +20,7 @@ final class ChatAgent
     ) {}
 
     /** @param list<ChatMessage> $history the conversation so far WITHOUT the system message, ending with the new user message */
-    public function reply(array $history, AgentProgress $progress = new NullAgentProgress): AgentResult
+    public function reply(array $history, AgentProgress $progress = new NullAgentProgress, ?Book $openBook = null): AgentResult
     {
         $deadline = microtime(true) + $this->maxSeconds;
         $definitions = $this->tools->definitions();
@@ -32,17 +33,17 @@ final class ChatAgent
                 }
 
                 $reply = $this->model->reply(
-                    $this->conversationFor($history, $produced),
+                    $this->conversationFor($history, $produced, $openBook),
                     $this->toolsForRound($round, $definitions),
                     $progress->textStreamed(...),
                 );
 
                 if (! $reply->hasToolCalls()) {
-                    return $this->answer($this->composeFinalAnswer($history, $reply, $produced, $progress), $produced);
+                    return $this->answer($this->composeFinalAnswer($history, $reply, $produced, $progress, $openBook), $produced);
                 }
 
                 if ($this->repeatsEarlierCalls($reply->toolCalls, $produced)) {
-                    return $this->answer($this->replyWithoutTools($history, $produced, $progress), $produced);
+                    return $this->answer($this->replyWithoutTools($history, $produced, $progress, $openBook), $produced);
                 }
 
                 $produced = $this->runCalls($reply, $produced, $progress);
@@ -76,18 +77,18 @@ final class ChatAgent
      * @param  list<ChatMessage>  $produced
      * @return list<ChatMessage>
      */
-    private function conversationFor(array $history, array $produced): array
+    private function conversationFor(array $history, array $produced, ?Book $openBook): array
     {
-        return [ChatSystemPrompt::for(Carbon::now()), ...$this->window->fit([...$history, ...$produced])];
+        return [ChatSystemPrompt::for(Carbon::now(), null, $openBook), ...$this->window->fit([...$history, ...$produced])];
     }
 
     /**
      * @param  list<ChatMessage>  $history
      * @param  list<ChatMessage>  $produced
      */
-    private function replyWithoutTools(array $history, array $produced, AgentProgress $progress): ChatReply
+    private function replyWithoutTools(array $history, array $produced, AgentProgress $progress, ?Book $openBook): ChatReply
     {
-        return $this->model->reply($this->conversationFor($history, $produced), [], $progress->textStreamed(...));
+        return $this->model->reply($this->conversationFor($history, $produced, $openBook), [], $progress->textStreamed(...));
     }
 
     /**
@@ -96,13 +97,13 @@ final class ChatAgent
      * @param  list<ChatMessage>  $history
      * @param  list<ChatMessage>  $produced
      */
-    private function composeFinalAnswer(array $history, ChatReply $draft, array $produced, AgentProgress $progress): ChatReply
+    private function composeFinalAnswer(array $history, ChatReply $draft, array $produced, AgentProgress $progress, ?Book $openBook): ChatReply
     {
         if ($produced === [] || ! $this->isTwoPassEnabled()) {
             return $draft;
         }
 
-        $final = $this->replyWithoutTools($history, $produced, $progress);
+        $final = $this->replyWithoutTools($history, $produced, $progress, $openBook);
 
         return trim($final->content) === '' ? $draft : $final;
     }

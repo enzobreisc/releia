@@ -5,8 +5,8 @@ namespace App\Services\Ai\Chat\Tools;
 use App\Enums\NoteKind;
 use App\Enums\ProposalKind;
 use App\Enums\ReadingStatus;
-use App\Http\Requests\InputLimits;
 use App\Models\Reading;
+use App\Support\InputLimits;
 
 final class ProposalPayload
 {

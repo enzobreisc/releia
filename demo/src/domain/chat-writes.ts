@@ -29,6 +29,7 @@ export function conversationTitleOf(message: string): string {
 export function startConversation(
     state: DemoState,
     title: string,
+    bookId: number | null,
     now: Date,
 ): ChatConversationRow {
     const { chat_conversations: conversations } = state.tables;
@@ -36,6 +37,7 @@ export function startConversation(
     const conversation = {
         id: nextRowId(conversations),
         title,
+        book_id: bookId,
         created_at: stamp,
         updated_at: stamp,
     };

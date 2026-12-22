@@ -1,3 +1,5 @@
+import type { SessionReviewLimits } from '@/lib/session';
+
 export type LiveSessionTimer = {
     start_page: number;
     /** Page where the reader is now, kept by the server so a reload does not lose it. */
@@ -5,6 +7,7 @@ export type LiveSessionTimer = {
     started_at: string;
     elapsed: number;
     paused: boolean;
+    review: SessionReviewLimits;
 };
 
 export type LiveSessionDay = {
